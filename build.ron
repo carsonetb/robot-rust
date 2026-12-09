@@ -1,7 +1,7 @@
 BuildInfo(
     wpilib_version: "2026.2.1",
     ctre_version: "26.3.0",
-    revlib_version: "26.0.5",
+    revlib_version: "2026.0.5",
 
     libraries: [
         // link order DOES matter
@@ -50,7 +50,7 @@ BuildInfo(
             lib: "visa",
             rio_only: true,
         ),
-    ]
+    ],
 
     remote_objects: [
         (
@@ -252,92 +252,77 @@ BuildInfo(
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
             package: "api-cpp",
             source: CTRE,
-            rio_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
             package: "wpiapi-cpp",
             source: CTRE,
-            rio_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
             package: "tools",
             source: CTRE,
-            rio_only: true,
         ),
 
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "wpiapi-cpp-sim",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "tools-sim",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simTalonSRX",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simVictorSPX",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simPigeonIMU",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProTalonFX",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProTalonFXS",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProCANcoder",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProPigeon2",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProCANrange",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProCANdi",
             source: CTRE,
-            simulation_only: true,
         ),
         (
             namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
             package: "simProCANdle",
             source: CTRE,
-            simulation_only: true,
         ),
 
         (
