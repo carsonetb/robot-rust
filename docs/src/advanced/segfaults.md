@@ -2,17 +2,10 @@
 
 [Segfaults](https://en.wikipedia.org/wiki/Segmentation_fault) are a failure condition that occurs when the program tries to read memory that it doesn't have access to. Most of the time, this means a [pointer](<https://en.wikipedia.org/wiki/Pointer_(computer_programming)>) that should have pointed to data actually pointed to [`NULL`](https://en.wikipedia.org/wiki/Null_pointer). A segfault is similar to the `NullPointerException` in Java.
 
-One frustrating thing about segfaults in compiled programs is that, by default, when they occur no debug information is printed. Only the text `Segmentation fault (core dumped)` prints, and the program exits. After this occured once, I installed a simple signal handler into the library so that instead this is the text you will see:
+Unfortunately, it is not possible (as far as I know) to capture usable debug information after a segmentation fault, so all you will see is this:
 
 ```
-====================================
-FATAL CRASH: SIGSEGV (Segmentation Fault); Signal 11.
-Sorry about this! This probably indicates a bug with the C/C++ bindings.
-This bug should be reported.
-If you're at a competition, try to run the program once more, and if it fails, switch to a backup.
-====================================
-
-<rust stack trace here>
+Segmentation fault (core dumped).
 ```
 
 ## Causes

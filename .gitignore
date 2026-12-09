@@ -7,3 +7,5 @@
 compile_flags.txt
 *.wpilog
 *.json
+
+/headers_new

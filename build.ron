@@ -1,0 +1,387 @@
+BuildInfo(
+    wpilib_version: "2026.2.1",
+    ctre_version: "26.3.0",
+    revlib_version: "26.0.5",
+
+    libraries: [
+        // link order DOES matter
+        (
+            lib: "CTRE_Phoenix6_WPI",
+            rio_only: true,
+        ),
+        (
+            lib: "CTRE_Phoenix6",
+            rio_only: true,
+        ),
+        (
+            lib: "CTRE_Phoenix6_WPISim",
+            simulation_only: true,
+        ),
+        (
+            lib: "CTRE_PhoenixTools",
+            rio_only: true,
+        ),
+        (
+            lib: "CTRE_PhoenixTools_Sim",
+            simulation_only: true,
+        ),
+
+        ( lib: "REVLib" ),
+        ( lib: "REVLibWpi" ),
+        ( lib: "REVLibDriver" ),
+        ( lib: "BackendDriver" ),
+
+        ( lib: "wpilibc" ),
+        ( lib: "wpimath" ),
+        ( lib: "ntcore" ),
+        ( lib: "wpinet" ),
+        ( lib: "wpiHal" ),
+        ( lib: "wpiutil" ),
+
+        (
+            lib: "RoboRIO_FRC_ChipObject",
+            rio_only: true,
+        ),
+        (
+            lib: "FRC_NetworkCommunication",
+            rio_only: true,
+        ),
+        (
+            lib: "visa",
+            rio_only: true,
+        ),
+    ]
+
+    remote_objects: [
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "api-cpp",
+            lib: "CTRE_Phoenix6",
+            source: CTRE,
+            rio_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "wpiapi-cpp",
+            lib: "CTRE_Phoenix6_WPI",
+            source: CTRE,
+            rio_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "tools",
+            lib: "CTRE_PhoenixTools",
+            source: CTRE,
+            rio_only: true,
+        ),
+
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "wpiapi-cpp-sim",
+            lib: "CTRE_Phoenix6_WPISim",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "tools-sim",
+            lib: "CTRE_PhoenixTools_Sim",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simTalonSRX",
+            lib: "CTRE_SimTalonSRX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simVictorSPX",
+            lib: "CTRE_SimVictorSPX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simPigeonIMU",
+            lib: "CTRE_SimPigeonIMU",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProTalonFX",
+            lib: "CTRE_SimProTalonFX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProTalonFXS",
+            lib: "CTRE_SimProTalonFXS",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANcoder",
+            lib: "CTRE_SimProCANcoder",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProPigeon2",
+            lib: "CTRE_SimProPigeon2",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANrange",
+            lib: "CTRE_SimProCANrange",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANdi",
+            lib: "CTRE_SimProCANdi",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANdle",
+            lib: "CTRE_SimProCANdle",
+            source: CTRE,
+            simulation_only: true,
+        ),
+
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "RevLibWpiBackendDriver",
+            lib: "REVLibWpi",
+            source: REV,
+        ),
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "RevLibBackendDriver",
+            lib: "BackendDriver",
+            source: REV,
+        ),
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "REVLib-driver",
+            lib: "REVLibDriver",
+            source: REV,
+        ),
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "REVLib-cpp",
+            lib: "REVLib",
+            source: REV,
+        ),
+    ],
+
+    local_objects: [
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/hal",
+            package: "hal-cpp",
+            lib: "wpiHal",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpilibc",
+            package: "wpilibc-cpp",
+            lib: "wpilibc",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpimath",
+            package: "wpimath-cpp",
+            lib: "wpimath",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpinet",
+            package: "wpinet-cpp",
+            lib: "wpinet",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpiutil",
+            package: "wpiutil-cpp",
+            lib: "wpiutil",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/ntcore",
+            package: "ntcore-cpp",
+            source: WPI,
+            lib: "ntcore",
+        ),
+
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/ni-libraries",
+            package: "visa",
+            lib: "visa",
+            source: WPI,
+            rio_only: true,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/ni-libraries",
+            package: "chipobject",
+            lib: "RoboRIO_FRC_ChipObject",
+            source: WPI,
+            rio_only: true,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/ni-libraries",
+            package: "netcomm",
+            lib: "FRC_NetworkCommunication",
+            source: WPI,
+            rio_only: true,
+        ),
+    ],
+
+    remote_headers: [
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "api-cpp",
+            source: CTRE,
+            rio_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "wpiapi-cpp",
+            source: CTRE,
+            rio_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6",
+            package: "tools",
+            source: CTRE,
+            rio_only: true,
+        ),
+
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "wpiapi-cpp-sim",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "tools-sim",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simTalonSRX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simVictorSPX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simPigeonIMU",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProTalonFX",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProTalonFXS",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANcoder",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProPigeon2",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANrange",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANdi",
+            source: CTRE,
+            simulation_only: true,
+        ),
+        (
+            namespace: "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim",
+            package: "simProCANdle",
+            source: CTRE,
+            simulation_only: true,
+        ),
+
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "REVLib-driver",
+            source: REV,
+        ),
+        (
+            namespace: "https://maven.revrobotics.com/com/revrobotics/frc",
+            package: "REVLib-cpp",
+            source: REV,
+        ),
+    ],
+
+    local_headers: [
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/hal",
+            package: "hal-cpp",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpilibc",
+            package: "wpilibc-cpp",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpimath",
+            package: "wpimath-cpp",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpinet",
+            package: "wpinet-cpp",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/wpiutil",
+            package: "wpiutil-cpp",
+            source: WPI,
+        ),
+        (
+            namespace: "wpilib/2026/maven/edu/wpi/first/ntcore",
+            package: "ntcore-cpp",
+            source: WPI,
+        ),
+    ]
+)
