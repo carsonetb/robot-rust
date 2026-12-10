@@ -1,10 +1,10 @@
 [package]
 name = "robot-rust"
-version = "0.5.0"
+version = "0.6.0+wpilib-2026.2.1"
 edition = "2024"
 license = "MIT"
 description = "The robot-rust project, bindings for wpilib, ctre, and rev in rust."
-homepage = "https://github.com/carsonetb/robot-rust"
+homepage = "https://carsonetb.github.io/robot-rust"
 repository = "https://github.com/carsonetb/robot-rust"
 exclude = ["*.so", "*.so.*"]
 
@@ -18,26 +18,25 @@ home = "0.5"
 
 [dependencies]
 autocxx = "0.30.0"
-cxx = "1.0.202"
+cxx = "1.0.206"
 frc_autolog_macro = "0.1"
 uom = "0.38.0"
-bevy_ecs = { version = "0.20.0", features = ["debug", "trace"] }
+bevy_ecs = { version = "0.20.1", features = ["debug", "trace"] }
 num-traits = "0.2.19"
 num-derive = "0.5.1"
 derive_more = { version = "2.1.1", features = ["full"] }
 nalgebra = "0.35.0"
-ordered-float = "5.5.0"
+ordered-float = "5.5.1"
 num_enum = "0.7.6"
-glam = "0.34.1"
+glam = "0.34.3"
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
-paste = "1.0.15"
 
 [target.'cfg(not(all(target_arch = "arm", target_os = "linux")))'.dependencies]
 eframe = "0.37"
 winit = "0.30"
 gilrs = "0.11"
-rand = "0.10.3"
+rand = "0.10.5"
 rand_distr = "0.6.0"
 
 # [profile.dev]
