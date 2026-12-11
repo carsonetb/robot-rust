@@ -1,5 +1,9 @@
 # Getting Started
 
+There are a few dependencies that need to be installed on your system, and won't be installed automatically.
+
+## WPILib
+
 All you need installed is WPILib. If it's already installed it should appear in your home directory. You can follow the official guide [here](https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-2/wpilib-setup.html). This library officially supports Linux and MacOS, and Windows support is planned.
 
 You will also need to add the WPILib compiler toolchain to your PATH. On Mac and Linux, you have to add some code to the `.zshrc` or `.bashrc` file in your home directory. Open it in a text editor and add this line to the end:
@@ -16,6 +20,10 @@ Thirdly, you will need to install the Rust target for the roboRIO. To do this, y
 ```bash
 rustup target add arm-unknown-linux-gnueabi
 ```
+
+## LLVM
+
+The [LLVM](https://llvm.org/) project provides a compiler (clang) and a linker that allows the project to link to third-party C and C++ code. Make sure `clang` is installed on your system. If it's not, the build error should be relatively self-explanatory.
 
 ## Project setup
 
