@@ -1,0 +1,94 @@
+//! Classes for motor controllers connected to the PWM ports on the RIO.
+
+use crate::ffi;
+use crate::units::*;
+
+pub struct PWMMotorController {
+    motor: cxx::UniquePtr<ffi::PWMMotorController>,
+}
+
+impl PWMMotorController {
+    pub fn spark(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_spark(autocxx::c_int(channel)) }
+    }
+
+    pub fn talon(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_talon(autocxx::c_int(channel)) }
+    }
+
+    pub fn koors40(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_koors40(autocxx::c_int(channel)) }
+    }
+
+    pub fn victor_sp(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_victorsp(autocxx::c_int(channel)) }
+    }
+
+    pub fn victor_spx(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_victorspx(autocxx::c_int(channel)) }
+    }
+
+    pub fn venom(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_venom(autocxx::c_int(channel)) }
+    }
+
+    pub fn talon_srx(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_talonsrx(autocxx::c_int(channel)) }
+    }
+
+    pub fn talon_fx(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_talonfx(autocxx::c_int(channel)) }
+    }
+
+    pub fn spark_max(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_sparkmax(autocxx::c_int(channel)) }
+    }
+
+    pub fn spark_flex(channel: i32) -> Self {
+        Self { motor: ffi::pwm::create_sparkflex(autocxx::c_int(channel)) }
+    }
+
+    pub fn set(&mut self, value: f64) {
+        self.motor.pin_mut().Set(value);
+    }
+
+    pub fn set_voltage(&mut self, voltage: Voltage) {
+        ffi::pwm::set_voltage(self.motor.pin_mut(), voltage.value);
+    }
+
+    pub fn get(&self) -> f64 {
+        self.motor.Get()
+    }
+
+    pub fn get_voltage(&self) -> Voltage {
+        ffi::pwm::get_voltage(&self.motor).volts()
+    }
+
+    pub fn set_inverted(&mut self, inverted: bool) {
+        self.motor.pin_mut().SetInverted(inverted);
+    }
+
+    pub fn get_inverted(&self) -> bool {
+        self.motor.GetInverted()
+    }
+
+    pub fn disable(&mut self) {
+        self.motor.pin_mut().Disable();
+    }
+
+    pub fn stop_motor(&mut self) {
+        self.motor.pin_mut().StopMotor();
+    }
+
+    pub fn get_channel(&self) -> i32 {
+        self.motor.GetChannel().0
+    }
+
+    pub fn enable_deadband_elimination(&mut self, enabled: bool) {
+        self.motor.pin_mut().EnableDeadbandElimination(enabled);
+    }
+
+    pub fn add_follower(&mut self, follower: &mut PWMMotorController) {
+        self.motor.pin_mut().AddFollower(follower.motor.pin_mut());
+    }
+}

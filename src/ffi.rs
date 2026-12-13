@@ -29,6 +29,9 @@ autocxx::include_cpp! {
     #include "frc/event/BooleanEvent.h"
     #include "frc/kinematics/ChassisSpeeds.h"
     #include "frc/DriverStation.h"
+
+    #include "pwm_helpers.hpp"
+    #include "frc/motorcontrol/PWMMotorController.h"
     #include "frc/motorcontrol/Spark.h"
 
     #include "ctre/phoenix6/TalonFX.hpp"
@@ -57,6 +60,20 @@ autocxx::include_cpp! {
     block!("frc::EventLoop")
 
     generate!("frc::ChassisSpeeds")
+
+    generate!("pwm::set_voltage")
+    generate!("pwm::get_voltage")
+    generate!("pwm::create_spark")
+    generate!("pwm::create_talon")
+    generate!("pwm::create_koors40")
+    generate!("pwm::create_victorsp")
+    generate!("pwm::create_victorspx")
+    generate!("pwm::create_venom")
+    generate!("pwm::create_talonsrx")
+    generate!("pwm::create_talonfx")
+    generate!("pwm::create_sparkmax")
+    generate!("pwm::create_sparkflex")
+    generate!("frc::PWMMotorController")
 
     generate!("chooser::ChooserHandle")
     generate!("chooser::chooser_create")
@@ -386,4 +403,10 @@ pub use ffi::ctre::phoenix6::signals::{
     FeedbackSensorSourceValue, InvertedValue, NeutralModeValue, SensorDirectionValue,
 };
 pub use ffi::frc::{DriverStation, XboxController};
-pub use ffi::frc::Spark;
+pub use ffi::frc::PWMMotorController;
+
+pub mod pwm {
+    use super::ffi;
+
+    pub use ffi::pwm::*;
+}

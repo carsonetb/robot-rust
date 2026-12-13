@@ -40,3 +40,4 @@ pub use frc_autolog_macro::AutoLog;
 #[allow(unused)]
 pub(crate) use tracing::{Level, debug_span, error_span, info_span, trace_span, warn_span};
 pub use tracing::{debug, error, event, info, span, trace, warn};
+pub use crate::pwm::PWMMotorController;
