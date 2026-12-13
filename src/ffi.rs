@@ -29,6 +29,7 @@ autocxx::include_cpp! {
     #include "frc/event/BooleanEvent.h"
     #include "frc/kinematics/ChassisSpeeds.h"
     #include "frc/DriverStation.h"
+    #include "frc/motorcontrol/Spark.h"
 
     #include "ctre/phoenix6/TalonFX.hpp"
     #include "ctre/phoenix6/CANcoder.hpp"
@@ -384,5 +385,5 @@ pub use ffi::ctre::phoenix6::configs::{
 pub use ffi::ctre::phoenix6::signals::{
     FeedbackSensorSourceValue, InvertedValue, NeutralModeValue, SensorDirectionValue,
 };
-pub use ffi::frc::DriverStation;
-pub use ffi::frc::XboxController;
+pub use ffi::frc::{DriverStation, XboxController};
+pub use ffi::frc::Spark;
