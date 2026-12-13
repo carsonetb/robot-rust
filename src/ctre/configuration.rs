@@ -246,7 +246,9 @@ pub struct CurrentLimitsConfigs {
 
 impl CurrentLimitsConfigs {
     pub fn new() -> Self {
-        Self { conf: ffi::CurrentLimitsConfigs::new().within_unique_ptr() }
+        Self {
+            conf: ffi::CurrentLimitsConfigs::new().within_unique_ptr(),
+        }
     }
 
     pub fn with_stator_current_limit(mut self, value: Amps) -> Self {
@@ -286,7 +288,9 @@ pub struct TorqueCurrentConfigs {
 
 impl TorqueCurrentConfigs {
     pub fn new() -> Self {
-        Self { conf: ffi::TorqueCurrentConfigs::new().within_unique_ptr() }
+        Self {
+            conf: ffi::TorqueCurrentConfigs::new().within_unique_ptr(),
+        }
     }
 
     pub fn with_peak_forward_torque_current(mut self, value: Amps) -> Self {

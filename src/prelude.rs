@@ -27,6 +27,7 @@ pub use crate::math::{
     Acceleration2, Pose2D, RobotAcceleration2D, RobotVelocity2D, Rotation2D, Vec2, Velocity2,
     timestamp,
 };
+pub use crate::pwm::PWMMotorController;
 pub use crate::rev::SparkMax;
 pub use crate::sim::runtime::BasicRuntime;
 pub use crate::units::revolution_per_second_cubed::revolution_per_second_cubed;
@@ -40,4 +41,3 @@ pub use frc_autolog_macro::AutoLog;
 #[allow(unused)]
 pub(crate) use tracing::{Level, debug_span, error_span, info_span, trace_span, warn_span};
 pub use tracing::{debug, error, event, info, span, trace, warn};
-pub use crate::pwm::PWMMotorController;

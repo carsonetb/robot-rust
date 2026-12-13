@@ -23,7 +23,11 @@ rustup target add arm-unknown-linux-gnueabi
 
 ## LLVM
 
-The [LLVM](https://llvm.org/) project provides a compiler (clang) and a linker that allows the project to link to third-party C and C++ code. Make sure `clang` is installed on your system. If it's not, the build error should be relatively self-explanatory.
+The [LLVM](https://llvm.org/) project provides a compiler (clang) that allows the project to link to third-party C and C++ code. Make sure `clang` is installed on your system. If it's not, the build error should be relatively self-explanatory.
+
+## GCC
+
+In order to link when compiling for the roboRIO, the `arm-linux-gnueabi-gcc` compiler toolchain is required. The package may be different depending on your system. If the `arm-linux-gnueabi-g++` command works, it's installed.
 
 ## Project setup
 

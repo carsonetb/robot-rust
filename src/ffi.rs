@@ -299,6 +299,9 @@ pub mod talon {
 
     pub use ffi::ctre::phoenix6::controls::{MotionMagicVoltage, PositionVoltage, VelocityVoltage};
     pub use ffi::ctre::phoenix6::hardware::TalonFX;
+    pub use ffi::ctre_helpers::currentlimits::{
+        set_stator, set_supply, set_supply_lower, set_supply_lower_time,
+    };
     pub use ffi::ctre_helpers::talonfx::feedback::{
         set_remote_sensor_id, set_rotor_offset, set_rotor_to_sensor_ratio,
         set_sensor_to_mechanism_ratio, set_velocity_filter_time_constant,
@@ -310,12 +313,6 @@ pub mod talon {
     pub use ffi::ctre_helpers::talonfx::slot0::{
         set_kA, set_kD, set_kG, set_kI, set_kP, set_kS, set_kV,
     };
-    pub use ffi::ctre_helpers::currentlimits::{
-        set_stator, set_supply, set_supply_lower, set_supply_lower_time
-    };
-    pub use ffi::ctre_helpers::torquecurrent::{
-        set_peak_forward, set_neutral_deadband, set_peak_reverse
-    };
     pub use ffi::ctre_helpers::talonfx::{
         coast, get_acceleration, get_configurator, get_device_temp, get_duty_cycle, get_kt, get_kv,
         get_output_voltage, get_position, get_stall_current, get_stator_current,
@@ -323,6 +320,9 @@ pub mod talon {
         positionvoltage_create, positionvoltage_update, set, set_motionmagic_voltage, set_position,
         set_position_voltage, set_velocity_voltage, set_voltage, velocityvoltage_create,
         velocityvoltage_update,
+    };
+    pub use ffi::ctre_helpers::torquecurrent::{
+        set_neutral_deadband, set_peak_forward, set_peak_reverse,
     };
 }
 
@@ -394,16 +394,16 @@ pub use ffi::chooser::{
 };
 pub use ffi::ctre::phoenix::StatusCode;
 pub use ffi::ctre::phoenix6::configs::{
-    CANcoderConfiguration, CANcoderConfigurator, ClosedLoopGeneralConfigs, FeedbackConfigs,
-    GyroTrimConfigs, MagnetSensorConfigs, MotionMagicConfigs, MotorOutputConfigs, MountPoseConfigs,
-    Pigeon2Configuration, Pigeon2Configurator, Pigeon2FeaturesConfigs, Slot0Configs,
-    TalonFXConfiguration, TalonFXConfigurator, CurrentLimitsConfigs, TorqueCurrentConfigs,
+    CANcoderConfiguration, CANcoderConfigurator, ClosedLoopGeneralConfigs, CurrentLimitsConfigs,
+    FeedbackConfigs, GyroTrimConfigs, MagnetSensorConfigs, MotionMagicConfigs, MotorOutputConfigs,
+    MountPoseConfigs, Pigeon2Configuration, Pigeon2Configurator, Pigeon2FeaturesConfigs,
+    Slot0Configs, TalonFXConfiguration, TalonFXConfigurator, TorqueCurrentConfigs,
 };
 pub use ffi::ctre::phoenix6::signals::{
     FeedbackSensorSourceValue, InvertedValue, NeutralModeValue, SensorDirectionValue,
 };
-pub use ffi::frc::{DriverStation, XboxController};
 pub use ffi::frc::PWMMotorController;
+pub use ffi::frc::{DriverStation, XboxController};
 
 pub mod pwm {
     use super::ffi;

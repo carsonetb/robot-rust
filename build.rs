@@ -323,6 +323,8 @@ fn main() -> miette::Result<()> {
     println!("cargo:rerun-if-changed=include");
     println!("cargo:rerun-if-changed=wrapper.h");
 
+    println!("Build C bindings");
+
     let target = if is_roborio {
         "arm-linux-gnueabi"
     } else {
@@ -345,7 +347,7 @@ fn main() -> miette::Result<()> {
         .or_else(|_| env::var("USERPROFILE"))
         .unwrap();
 
-    // Build CTRE bindings
+    println!("Build C++ bindings");
 
     let (arg1, arg2, arg3, arg4) = (
         format!(
