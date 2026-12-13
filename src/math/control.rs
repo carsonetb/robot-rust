@@ -152,6 +152,7 @@ impl PIDController {
 /// ## Warning
 ///
 /// Ported manually from WPILib, this type may not work as intended.
+#[derive(Debug, Clone)]
 pub struct SimpleMotorFeedforward {
     /// Ks, the static friction coefficient, which is the voltage required to
     /// get the motor turning as slow as possible.
@@ -229,5 +230,89 @@ impl SimpleMotorFeedforward {
         } else {
             self.exponential = (-(self.v / self.a) * self.dt.get::<second>()).exp();
         }
+    }
+}
+
+/// Computes feedforward outputs for a simple elevator
+/// (modeled as a motor acting against the force of gravity).
+#[derive(Debug, Clone)]
+pub struct ElevatorFeedfoward {
+    pub s: f64,
+    pub g: f64,
+    pub v: f64,
+    pub a: f64,
+    pub dt: Time,
+}
+
+impl ElevatorFeedfoward {
+    pub fn new(s: f64, g: f64, mut v: f64, mut a: f64, mut dt: Time) -> Self {
+        if v < 0.0 {
+            v = 0.0;
+            warn!("Got a value of kV which was less than 0.0, defaulting to 0.0.");
+        }
+        if a < 0.0 {
+            a = 0.0;
+            warn!("Got a value of kA which was less than 0.0, defaulting to 0.0.");
+        }
+        if dt < 0.0.seconds() {
+            dt = 0.0.seconds();
+            warn!("Got a value of dt which was less than 0.0, defaulting to 0.0.");
+        }
+        Self { s, g, v, a, dt }
+    }
+
+    pub fn calculate(&self, current: Velocity, next: Velocity) -> Voltage {
+        if self.a < 1e-9 {
+            (self.s * next.signum().value + self.g + self.v * next.value).volts()
+        } else {
+            let a = -self.v / self.a;
+            let b = 1.0 / self.a;
+            let a_d = (a * self.dt.value).exp();
+            let b_d = if a > -1e-9 {
+                b * self.dt.value
+            } else {
+                1.0 / a * (a_d - 1.0) * b
+            };
+            (self.g
+                + self.s * current.signum().value
+                + 1.0 / b_d * (next.value - a_d * current.value))
+                .volts()
+        }
+    }
+
+    pub fn max_achievable_velocity(
+        &self,
+        max_voltage: Voltage,
+        acceleration: Acceleration,
+    ) -> Velocity {
+        ((max_voltage.value - self.s - self.g - self.a * acceleration.value) / self.v)
+            .meters_per_second()
+    }
+
+    pub fn min_achievable_velocity(
+        &self,
+        max_voltage: Voltage,
+        acceleration: Acceleration,
+    ) -> Velocity {
+        ((-max_voltage.value + self.s - self.g - self.a * acceleration.value) / self.v)
+            .meters_per_second()
+    }
+
+    pub fn max_achievable_acceleration(
+        &self,
+        max_voltage: Voltage,
+        velocity: Velocity,
+    ) -> Acceleration {
+        ((max_voltage.value - self.s * velocity.signum().value - self.g - self.v * velocity.value)
+            / self.a)
+            .meters_per_second_squared()
+    }
+
+    pub fn min_achievable_acceleration(
+        &self,
+        max_voltage: Voltage,
+        velocity: Velocity,
+    ) -> Acceleration {
+        self.max_achievable_acceleration(-max_voltage, velocity)
     }
 }

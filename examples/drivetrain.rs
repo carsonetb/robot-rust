@@ -99,8 +99,8 @@ impl TurningMotor for Mk5nTurningMotor {
     }
 
     fn set_target(&mut self, target: Angle) {
-        self.motor
-            .set_position_voltage(self.control.with_position(target));
+        // self.motor
+        //     .set_position_voltage(self.control.with_position(target));
     }
 
     fn simulate(&mut self) {
