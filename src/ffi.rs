@@ -18,6 +18,8 @@ pub use bindings::*;
 autocxx::include_cpp! {
     #include "chooser_helpers.hpp"
 
+    #include "limelight_helpers.h"
+
     #include "ctre/phoenix6/sim/TalonFXSimState.hpp"
     #include "sim_helpers.hpp"
 
@@ -60,6 +62,90 @@ autocxx::include_cpp! {
     block!("frc::EventLoop")
 
     generate!("frc::ChassisSpeeds")
+
+    generate!("LimelightHelpers::PoseEstimate")
+    generate_pod!("LimelightHelpers::RawDetection")
+    generate_pod!("LimelightHelpers::RawTarget")
+    generate_pod!("LimelightHelpers::RawFiducial")
+    generate_pod!("LimelightHelpers::IMUData")
+    generate!("LimelightHelpers::Flush")
+    generate!("LimelightHelpers::getLimelightNTDouble")
+    generate!("LimelightHelpers::getLimelightNTDoubleArray")
+    generate!("LimelightHelpers::getLimelightNTString")
+    generate!("LimelightHelpers::getLimelightNTStringArray")
+    generate!("LimelightHelpers::setLimelightNTDouble")
+    generate!("LimelightHelpers::setLimelightNTDoubleArray")
+    generate!("LimelightHelpers::getTV")
+    generate!("LimelightHelpers::getTX")
+    generate!("LimelightHelpers::getTY")
+    generate!("LimelightHelpers::getTXNC")
+    generate!("LimelightHelpers::getTYNC")
+    generate!("LimelightHelpers::getTA")
+    generate!("LimelightHelpers::getT2DArray")
+    generate!("LimelightHelpers::getTargetCount")
+    generate!("LimelightHelpers::getClassifierClassIndex")
+    generate!("LimelightHelpers::getDetectorClassIndex")
+    generate!("LimelightHelpers::getClassifierClass")
+    generate!("LimelightHelpers::getDetectorClass")
+    generate!("LimelightHelpers::getLatency_Pipeline")
+    generate!("LimelightHelpers::getLatency_Capture")
+    generate!("LimelightHelpers::getCurrentPipelineIndex")
+    generate!("LimelightHelpers::getCurrentPipelineType")
+    generate!("LimelightHelpers::getJSONDump")
+    generate!("LimelightHelpers::getBotpose")
+    generate!("LimelightHelpers::getBotpose_wpiRed")
+    generate!("LimelightHelpers::getBotpose_wpiBlue")
+    generate!("LimelightHelpers::getBotpose_TargetSpace")
+    generate!("LimelightHelpers::getCameraPose_TargetSpace")
+    generate!("LimelightHelpers::getCameraPose_RobotSpace")
+    generate!("LimelightHelpers::getTargetPose_CameraSpace")
+    generate!("LimelightHelpers::getTargetPose_RobotSpace")
+    generate!("LimelightHelpers::getTargetColor")
+    generate!("LimelightHelpers::getFiducialID")
+    generate!("LimelightHelpers::getNeuralClassID")
+    generate!("LimelightHelpers::getRawBarcodeData")
+    generate!("LimelightHelpers::getHeartbeat")
+    generate!("LimelightHelpers::getCornerCoordinates")
+    generate!("LimelightHelpers::setPipelineIndex")
+    generate!("LimelightHelpers::setPriorityTagID")
+    generate!("LimelightHelpers::setLEDMode_PipelineControl")
+    generate!("LimelightHelpers::setLEDMode_ForceOff")
+    generate!("LimelightHelpers::setLEDMode_ForceBlink")
+    generate!("LimelightHelpers::setLEDMode_ForceOn")
+    generate!("LimelightHelpers::setStreamMode_Standard")
+    generate!("LimelightHelpers::setStreamMode_PiPMain")
+    generate!("LimelightHelpers::setStreamMode_PiPSecondary")
+    generate!("LimelightHelpers::setCropWindow")
+    generate!("LimelightHelpers::SetRobotOrientation")
+    generate!("LimelightHelpers::SetRobotOrientation_NoFlush")
+    generate!("LimelightHelpers::setKeystone")
+    generate!("LimelightHelpers::SetIMUMode")
+    generate!("LimelightHelpers::SetIMUAssistAlpha")
+    generate!("LimelightHelpers::SetThrottle")
+    generate!("LimelightHelpers::SetFiducial3DOffset")
+    generate!("LimelightHelpers::SetFiducialIDFiltersOverride")
+    generate!("LimelightHelpers::SetFiducialDownscalingOverride")
+    generate!("LimelightHelpers::setCameraPose_RobotSpace")
+    generate!("LimelightHelpers::setPythonScriptData")
+    generate!("LimelightHelpers::getPythonScriptData")
+    generate!("LimelightHelpers::triggerSnapshot")
+    generate!("LimelightHelpers::setRewindEnabled")
+    generate!("LimelightHelpers::triggerRewindCapture")
+    generate!("LimelightHelpers::validPoseEstimate")
+    generate!("LimelightHelpers::PrintPoseEstimate")
+    generate!("LimelightHelpers::getBotPoseEstimate_wpiBlue")
+    generate!("LimelightHelpers::getBotPoseEstimate_wpiRed")
+    generate!("LimelightHelpers::getBotPoseEstimate_wpiBlue_MegaTag2")
+    generate!("LimelightHelpers::getBotPoseEstimate_wpiRed_MegaTag2")
+    generate!("LimelightHelpers::getRawFiducials")
+    generate!("LimelightHelpers::getRawDetections")
+    generate!("LimelightHelpers::getRawTargets")
+    generate!("LimelightHelpers::getIMUData")
+    generate!("LimelightHelpers::SetupPortForwarding")
+    generate!("LimelightHelpers::SetupPortForwardingUSB")
+
+    generate!("LimelightHelpers::LimelightResultsClass")
+    generate!("LimelightHelpers::getLatestResults")
 
     generate!("pwm::set_voltage")
     generate!("pwm::get_voltage")
@@ -409,4 +495,8 @@ pub mod pwm {
     use super::ffi;
 
     pub use ffi::pwm::*;
+}
+
+pub mod limelight {
+    pub use super::ffi::LimelightHelpers::*;
 }

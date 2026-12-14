@@ -41,6 +41,7 @@ pub mod ffi;
 pub mod hal;
 pub mod hid;
 pub mod interface;
+pub mod limelight;
 pub mod logging;
 pub mod math;
 pub mod prelude;
