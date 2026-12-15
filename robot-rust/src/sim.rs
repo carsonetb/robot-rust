@@ -59,3 +59,9 @@ impl DriverStationSim {
         self.mode = Mode::Disabled;
     }
 }
+
+impl Default for DriverStationSim {
+    fn default() -> Self {
+        Self::new()
+    }
+}

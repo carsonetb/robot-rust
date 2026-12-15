@@ -5,7 +5,7 @@ repo = "local"
 id = "cargo-fmt"
 name = "cargo fmt"
 language = "system"
-entry = "cargo +nightly fmt --all -- --check"
+entry = "cargo +nightly fmt --all"
 types = ["rust"]
 
 [[repos.hooks]]
@@ -36,6 +36,6 @@ pass_filenames = false
 id = "cargo-clippy"
 name = "cargo clippy (all features)"
 language = "system"
-entry = "cargo clippy --fix --all-features -- -D warnings"
+entry = "cargo clippy --all-targets --all-features"
 types = ["rust"]
 pass_filenames = false

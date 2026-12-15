@@ -16,7 +16,7 @@ impl<T: Clone> TimeInterpolatableBuffer<T> {
     }
 
     pub fn add_sample(&mut self, time: Time, sample: T) {
-        if self.past_snapshots.len() == 0 || time > self.past_snapshots.last().unwrap().0 {
+        if self.past_snapshots.is_empty() || time > self.past_snapshots.last().unwrap().0 {
             self.past_snapshots.push((time, sample));
         } else {
             let first_after = self.past_snapshots.partition_point(|(t, _)| *t <= time);

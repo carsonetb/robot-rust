@@ -1,4 +1,4 @@
-///! Wrappers for Hardware Abstraction Layer (HAL) functionality.
+//! Wrappers for Hardware Abstraction Layer (HAL) functionality.
 use std::{ffi::CStr, mem, ptr::null_mut};
 
 use num_enum::TryFromPrimitive;

@@ -1,4 +1,4 @@
-///! Driver station utility functions.
+//! Driver station utility functions.
 use std::ffi::CString;
 
 use crate::ffi;

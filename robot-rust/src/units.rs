@@ -37,7 +37,7 @@ pub mod revolution_per_second_squared {
     unit! {
         system: uom::si;
         quantity: uom::si::angular_acceleration;
-        @revolution_per_second_squared: 6.283185307179586;
+        @revolution_per_second_squared: 6.283_185_5;
         "rev/s^2", "revolution per second squared", "revolutions per second squared";
     }
 }
@@ -46,7 +46,7 @@ pub mod revolution_per_second_cubed {
     unit! {
         system: uom::si;
         quantity: uom::si::angular_jerk;
-        @revolution_per_second_cubed: 6.283185307179586;
+        @revolution_per_second_cubed: 6.283_185_5;
         "rev/s^3", "revolution per second cubed", "revolutions per second cubed";
     }
 }
@@ -55,7 +55,7 @@ pub mod rpm {
     unit! {
         system: uom::si;
         quantity: uom::si::angular_velocity;
-        @rpm: 1.047_197_551_196_597_7E-1;
+        @rpm: 1.047_197_6E-1;
         "rpm", "rotation per minute", "rotations per minute";
     }
 }

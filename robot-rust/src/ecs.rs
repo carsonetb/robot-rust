@@ -198,11 +198,9 @@ impl<R: SimRuntime> State<R> {
 
     /// Step the program once. This is useful for testing.
     pub fn step(&mut self, model: Model, comms: &Arc<Mutex<GUICommunicator>>) {
-        if model == Model::Competition {
-            if !ds::refresh() {
-                warn!("DS failed to refresh data.");
-                return;
-            }
+        if model == Model::Competition && !ds::refresh() {
+            warn!("DS failed to refresh data.");
+            return;
         }
 
         let mode = if model == Model::Competition {

@@ -24,11 +24,10 @@ impl NetworkTablesInstance {
     }
 
     pub fn get_topic(&self, name: &str) -> NetworkTablesTopic {
-        let out = NetworkTablesTopic::new(
+        NetworkTablesTopic::new(
             unsafe { NT_GetTopic(self.inst, &str_to_wpi(name)) },
             name.to_string(),
-        );
-        out
+        )
     }
 
     // pub fn get_entry(&'_ self, name: &str) -> NetworkTablesEntry<'_> {
@@ -85,7 +84,7 @@ impl NetworkTablesTopic {
     }
 
     pub fn publisher<T: Loggable>(&'_ self) -> NetworkTablesPublisher {
-        let out = NetworkTablesPublisher::new(unsafe {
+        NetworkTablesPublisher::new(unsafe {
             NT_Publish(
                 self.topic,
                 T::NT_TYPE as u32,
@@ -105,8 +104,7 @@ impl NetworkTablesTopic {
                     hidden: 0,
                 },
             )
-        });
-        out
+        })
     }
 }
 
@@ -114,7 +112,7 @@ pub struct NetworkTablesPublisher {
     pub(crate) publisher: NT_Publisher,
 }
 
-impl<'t> NetworkTablesPublisher {
+impl NetworkTablesPublisher {
     pub(crate) fn new(publisher: NT_Publisher) -> Self {
         Self { publisher }
     }
