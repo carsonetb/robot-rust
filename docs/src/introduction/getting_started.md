@@ -29,6 +29,10 @@ The [LLVM](https://llvm.org/) project provides a compiler (clang) that allows th
 
 In order to link when compiling for the roboRIO, the `arm-linux-gnueabi-gcc` compiler toolchain is required. The package may be different depending on your system. If the `arm-linux-gnueabi-g++` command works, it's installed.
 
+## CLI Helper
+
+The project comes with a CLI helper which deploys to the robot for you and ensures you have the correct environment. You can install it by running `cargo install cargo-robot-rust`.
+
 ## Project setup
 
 Let's create a new project. You can call it whatever you want, but I'm going to call it `robot`. In the directory you want your project directory to go in, run:
@@ -44,15 +48,13 @@ $ cd robot
 $ cargo add robot-rust --rename frc
 ```
 
-Now, to make sure cross-compiling to the roboRIO target goes smoothly, copy the `.cargo/config.toml` from the [GitHub repository](https://github.com/carsonetb/robot-rust) into your project.
-
 You can now open up the `src/main.rs` file that Cargo generated. You should see the typical "Hello, World" main function. This would be enough if we were running it on our own computer, but we need more code to run it on the robot! First, import the `robot-rust` prelude:
 
 ```Rust
 use frc::prelude::*;
 ```
 
-Virtually every type and function you will ever need to use gets imported with the prelude. CTRE and REV each have their own preludes, though.
+Almost every type and function you will ever need to use gets imported with the prelude. CTRE and REV each have their own preludes, though.
 
 Now, we need to create a new `State`. In the main function, you will configure this state and then run it. The state is what holds all the resources and systems that you create for your project.
 
@@ -89,27 +91,14 @@ Each chapter where you learn to write code has a corresponding file in the [exam
 
 ## Deploying code
 
-Provided is a `deploy.sh` script that will automatically build and deploy the program to your robot. You can find it in the [GitHub repository](https://github.com/carsonetb/robot-rust). Download it and put it in your project directory, and run the following command to make it executable:
+Assuming you installed the CLI helper, there is only one thing you need to add to `Cargo.toml` before you can deploy to the robot using `cargo robot deploy`, which is your team number:
 
-```Bash
-$ chmod +x deploy.sh
+```toml
+[package.metadata.robot-rust]
+team = 3636
 ```
 
-Use your perferred text editor to open `deploy.sh`
-
-You will need to edit the variables set in the program:
-
-- Update `PROJECT_NAME` to be the name of your project (in this case we called it `robot`).
-- Update `TEAM` to be your team number
-- Update `ROBOT_IP` to be the IP address of the roboRIO when it is connected to your computer. If the script fails, it is most likely that this is wrong or the robot isn't connected properly. You can run `ping IP_HERE` to test if the address is working.
-
-Once these variables are set properly, save `deploy.sh`. You can run the deploy script, which will handle building, deploying, and running the robot program on the RIO.
-
-```Bash
-$ ./deploy.sh
-```
-
-If this works, the easiest way to see that the code ran is by looking in the DriverStation. Otherwise, if you know how you can look at the log file on the RIO.
+The script uses this to construct the IP of the RIO. For example, `3636` becomes `10.36.36.2`.
 
 ## Viewing documentation
 

@@ -63,6 +63,9 @@ This resource can be added to `state` like so (you can set the CAN ID and CAN Bu
 state.insert_resource(MyMotor(TalonFX::new(1, "*")));
 ```
 
+> [!NOTE]
+> To use the `Deref` and `DerefMut` derive macros, you need to add `derive_more` using `cargo add derive_more --features deref`.
+
 The resource we've added will now be available for use in systems. We can now write a system that will use it.
 
 ## Using a resource
