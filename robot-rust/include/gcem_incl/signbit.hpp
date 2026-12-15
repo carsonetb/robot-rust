@@ -35,7 +35,7 @@ namespace gcem
  */
 
 template <typename T>
-constexpr 
+constexpr
 bool
 signbit(const T x)
 noexcept

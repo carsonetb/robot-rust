@@ -63,7 +63,7 @@ noexcept
                 GCLIM<T>::quiet_NaN() :
             //
             x < T(0) ? \
-                - asin_compute(-x) : 
+                - asin_compute(-x) :
                   asin_compute(x) );
 }
 

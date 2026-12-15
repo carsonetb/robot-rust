@@ -34,7 +34,7 @@ namespace internal
 template<typename T1, typename T2>
 constexpr T1 pow_integral_compute(const T1 base, const T2 exp_term) noexcept;
 
-// integral-valued powers using method described in 
+// integral-valued powers using method described in
 // https://en.wikipedia.org/wiki/Exponentiation_by_squaring
 
 template<typename T1, typename T2>
@@ -58,7 +58,7 @@ noexcept
 {
     return( exp_term < T2(0) ? \
             //
-                T1(1) / pow_integral_compute(base, - exp_term) : 
+                T1(1) / pow_integral_compute(base, - exp_term) :
             //
                 pow_integral_compute_recur(base,T1(1),exp_term) );
 }

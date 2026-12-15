@@ -37,9 +37,9 @@ round_int(const T x)
 noexcept
 {
     return( abs(x - internal::floor_check(x)) >= T(0.5) ? \
-            // if 
+            // if
                 internal::floor_check(x) + sgn(x) : \
-            // else 
+            // else
                 internal::floor_check(x) );
 }
 

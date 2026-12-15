@@ -26,9 +26,9 @@ public:
      * effective frequency range is 10-20000 Hz.  Any nonzero frequency less than 10
      * Hz will be capped to 10 Hz.  Any frequency above 20 kHz will be capped to 20
      * kHz.
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      */
     units::frequency::hertz_t AudioFrequency;
 
@@ -49,7 +49,7 @@ public:
 
     /**
      * \brief Plays a single tone at the user specified frequency.
-     * 
+     *
      * \param AudioFrequency Sound frequency to play.  A value of zero will silence
      *                       the device. The effective frequency range is 10-20000
      *                       Hz.  Any nonzero frequency less than 10 Hz will be
@@ -71,7 +71,7 @@ public:
     {
         return "MusicTone";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AudioFrequency parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -80,9 +80,9 @@ public:
      * effective frequency range is 10-20000 Hz.  Any nonzero frequency less than 10
      * Hz will be capped to 10 Hz.  Any frequency above 20 kHz will be capped to 20
      * kHz.
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      *
      * \param newAudioFrequency Parameter to modify
      * \returns Itself
@@ -133,4 +133,3 @@ public:
 }
 }
 }
-

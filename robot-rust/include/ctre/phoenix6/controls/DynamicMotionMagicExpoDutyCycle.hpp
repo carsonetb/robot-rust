@@ -24,14 +24,14 @@ namespace controls {
  * motion profile.  This dynamic request allows runtime changes to the profile
  * kV, kA, and (optional) Cruise Velocity.  Users can optionally provide a duty
  * cycle feedforward.
- * 
+ *
  * Motion Magic® Expo produces a motion profile in real-time while attempting to honor the specified Cruise
  * Velocity (optional) and the mechanism kV and kA.  Note that unlike the slot gains, the Expo_kV and Expo_kA
  * parameters are always in output units of Volts.
- * 
+ *
  * Setting the Cruise Velocity to 0 will allow the profile to run to the max possible velocity based on
  * Expo_kV.  This control mode does not use the Acceleration or Jerk configs.
- * 
+ *
  * Target position can be changed on-the-fly and Motion Magic® will do its best to adjust the profile. This
  * control mode is duty cycle based, so relevant closed-loop gains will use fractional duty cycle for the
  * numerator:  +1.0 represents full forward output.
@@ -42,50 +42,50 @@ class DynamicMotionMagicExpoDutyCycle final : public ControlRequest {
 public:
     /**
      * \brief Position to drive toward in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      */
     units::angle::turn_t Position;
     /**
      * \brief Mechanism kV for profiling.  Unlike the kV slot gain, this is always
      * in units of V/rps.
-     * 
+     *
      * This represents the amount of voltage necessary to hold a velocity.  In terms
      * of the Motion Magic® Expo profile, a higher kV results in a slower maximum
      * velocity.
-     * 
+     *
      * - Units: V/rps
-     * 
+     *
      */
     ctre::unit::volts_per_turn_per_second_t kV;
     /**
      * \brief Mechanism kA for profiling.  Unlike the kA slot gain, this is always
      * in units of V/rps².
-     * 
-     * This represents the amount of voltage necessary to achieve an acceleration. 
+     *
+     * This represents the amount of voltage necessary to achieve an acceleration.
      * In terms of the Motion Magic® Expo profile, a higher kA results in a slower
      * acceleration.
-     * 
+     *
      * - Units: V/rps²
-     * 
+     *
      */
     ctre::unit::volts_per_turn_per_second_squared_t kA;
     /**
      * \brief Cruise velocity for profiling.  The signage does not matter as the
      * device will use the absolute value for profile generation.  Setting this to 0
      * will allow the profile to run to the max possible velocity based on Expo_kV.
-     * 
+     *
      * - Units: rotations per second
-     * 
+     *
      */
     units::angular_velocity::turns_per_second_t Velocity = 0_tps;
     /**
      * \brief Set to true to use FOC commutation (requires Phoenix Pro), which
      * increases peak power by ~15% on supported devices (see
      * hardware#traits#SupportsFOC). Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -97,9 +97,9 @@ public:
     /**
      * \brief Feedforward to apply in fractional units between -1 and +1. This is
      * added to the output of the onboard feedforward terms.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      */
     units::dimensionless::scalar_t FeedForward = 0.0;
     /**
@@ -131,21 +131,21 @@ public:
      * \brief Set to true to ignore hardware limit switches and the
      * LimitForwardMotion and LimitReverseMotion parameters, instead allowing
      * motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      */
     bool IgnoreHardwareLimits = false;
     /**
      * \brief Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      */
@@ -155,7 +155,7 @@ public:
      * boundary (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -183,31 +183,31 @@ public:
      *        exponential motion profile.  This dynamic request allows runtime
      *        changes to the profile kV, kA, and (optional) Cruise Velocity.  Users
      *        can optionally provide a duty cycle feedforward.
-     * 
+     *
      * \details Motion Magic® Expo produces a motion profile in real-time while
      *          attempting to honor the specified Cruise Velocity (optional) and the
      *          mechanism kV and kA.  Note that unlike the slot gains, the Expo_kV
      *          and Expo_kA parameters are always in output units of Volts.
-     *          
+     *
      *          Setting the Cruise Velocity to 0 will allow the profile to run to
      *          the max possible velocity based on Expo_kV.  This control mode does
      *          not use the Acceleration or Jerk configs.
-     *          
+     *
      *          Target position can be changed on-the-fly and Motion Magic® will do
      *          its best to adjust the profile. This control mode is duty cycle
      *          based, so relevant closed-loop gains will use fractional duty cycle
      *          for the numerator:  +1.0 represents full forward output.
-     * 
+     *
      * \param Position Position to drive toward in rotations.
      * \param kV Mechanism kV for profiling.  Unlike the kV slot gain, this is
      *           always in units of V/rps.
-     *           
+     *
      *           This represents the amount of voltage necessary to hold a velocity.
      *            In terms of the Motion Magic® Expo profile, a higher kV results in
      *           a slower maximum velocity.
      * \param kA Mechanism kA for profiling.  Unlike the kA slot gain, this is
      *           always in units of V/rps².
-     *           
+     *
      *           This represents the amount of voltage necessary to achieve an
      *           acceleration.  In terms of the Motion Magic® Expo profile, a higher
      *           kA results in a slower acceleration.
@@ -229,15 +229,15 @@ public:
     {
         return "DynamicMotionMagicExpoDutyCycle";
     }
-    
+
     /**
      * \brief Modifies this Control Request's Position parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Position to drive toward in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      *
      * \param newPosition Parameter to modify
      * \returns Itself
@@ -247,20 +247,20 @@ public:
         Position = std::move(newPosition);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's kV parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Mechanism kV for profiling.  Unlike the kV slot gain, this is always in units
      * of V/rps.
-     * 
+     *
      * This represents the amount of voltage necessary to hold a velocity.  In terms
      * of the Motion Magic® Expo profile, a higher kV results in a slower maximum
      * velocity.
-     * 
+     *
      * - Units: V/rps
-     * 
+     *
      *
      * \param newKV Parameter to modify
      * \returns Itself
@@ -270,20 +270,20 @@ public:
         kV = std::move(newKV);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's kA parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Mechanism kA for profiling.  Unlike the kA slot gain, this is always in units
      * of V/rps².
-     * 
-     * This represents the amount of voltage necessary to achieve an acceleration. 
+     *
+     * This represents the amount of voltage necessary to achieve an acceleration.
      * In terms of the Motion Magic® Expo profile, a higher kA results in a slower
      * acceleration.
-     * 
+     *
      * - Units: V/rps²
-     * 
+     *
      *
      * \param newKA Parameter to modify
      * \returns Itself
@@ -293,7 +293,7 @@ public:
         kA = std::move(newKA);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Velocity parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -301,9 +301,9 @@ public:
      * Cruise velocity for profiling.  The signage does not matter as the device
      * will use the absolute value for profile generation.  Setting this to 0 will
      * allow the profile to run to the max possible velocity based on Expo_kV.
-     * 
+     *
      * - Units: rotations per second
-     * 
+     *
      *
      * \param newVelocity Parameter to modify
      * \returns Itself
@@ -313,7 +313,7 @@ public:
         Velocity = std::move(newVelocity);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's EnableFOC parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -321,8 +321,8 @@ public:
      * Set to true to use FOC commutation (requires Phoenix Pro), which increases
      * peak power by ~15% on supported devices (see hardware#traits#SupportsFOC).
      * Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -338,16 +338,16 @@ public:
         EnableFOC = std::move(newEnableFOC);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's FeedForward parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Feedforward to apply in fractional units between -1 and +1. This is added to
      * the output of the onboard feedforward terms.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      *
      * \param newFeedForward Parameter to modify
      * \returns Itself
@@ -357,7 +357,7 @@ public:
         FeedForward = std::move(newFeedForward);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Slot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -374,7 +374,7 @@ public:
         Slot = std::move(newSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's OverrideBrakeDurNeutral parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -392,7 +392,7 @@ public:
         OverrideBrakeDurNeutral = std::move(newOverrideBrakeDurNeutral);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitForwardMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -409,7 +409,7 @@ public:
         LimitForwardMotion = std::move(newLimitForwardMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitReverseMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -426,18 +426,18 @@ public:
         LimitReverseMotion = std::move(newLimitReverseMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreHardwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore hardware limit switches and the LimitForwardMotion and
      * LimitReverseMotion parameters, instead allowing motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      *
@@ -449,16 +449,16 @@ public:
         IgnoreHardwareLimits = std::move(newIgnoreHardwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreSoftwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      *
@@ -470,7 +470,7 @@ public:
         IgnoreSoftwareLimits = std::move(newIgnoreSoftwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's UseTimesync parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -479,7 +479,7 @@ public:
      * (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -533,4 +533,3 @@ public:
 }
 }
 }
-

@@ -107,7 +107,7 @@ public:
          * false to use trapezoidal commutation. This is ignored when using Torque-based
          * control, which always uses FOC.
          *
-         * FOC improves motor performance by leveraging torque (current) control. 
+         * FOC improves motor performance by leveraging torque (current) control.
          * However, this may be inconvenient for applications that require specifying
          * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
          * combines the performances gains of FOC while still allowing applications to
@@ -216,7 +216,7 @@ public:
          * use trapezoidal commutation. This is ignored when using Torque-based control,
          * which always uses FOC.
          *
-         * FOC improves motor performance by leveraging torque (current) control. 
+         * FOC improves motor performance by leveraging torque (current) control.
          * However, this may be inconvenient for applications that require specifying
          * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
          * combines the performances gains of FOC while still allowing applications to

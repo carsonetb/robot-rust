@@ -18,7 +18,7 @@ namespace configs {
 
 /**
  * \brief Configs that directly affect current limiting features.
- * 
+ *
  * \details Contains the supply/stator current limit thresholds and
  *          whether to enable them.
  */
@@ -30,23 +30,23 @@ public:
      * \brief The amount of current allowed in the motor (motoring and
      * regen current).  Note this requires StatorCurrentLimitEnable to be
      * true.
-     * 
+     *
      * For torque current control, this is applied in addition to the
      * PeakForwardTorqueCurrent and PeakReverseTorqueCurrent in
      * TorqueCurrentConfigs.
-     * 
+     *
      * Stator current is directly proportional to torque, so this limit
      * can be used to restrict the torque output of the motor, such as
      * preventing wheel slip for a drivetrain.  Additionally, stator
      * current limits can prevent brownouts during acceleration; supply
      * current will never exceed the stator current limit and is often
      * significantly lower than stator current.
-     * 
+     *
      * A reasonable starting point for a stator current limit is 120 A,
      * with values commonly ranging from 80-160 A. Mechanisms with a hard
      * stop may need a smaller limit to reduce the torque applied when
      * running into the hard stop.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800.0
      * - Default Value: 120
@@ -55,7 +55,7 @@ public:
     units::current::ampere_t StatorCurrentLimit = 120_A;
     /**
      * \brief Enable motor stator current limiting.
-     * 
+     *
      * - Default Value: True
      */
     bool StatorCurrentLimitEnable = true;
@@ -64,7 +64,7 @@ public:
      * this requires SupplyCurrentLimitEnable to be true.  Use
      * SupplyCurrentLowerLimit and SupplyCurrentLowerTime to reduce the
      * supply current limit after the time threshold is exceeded.
-     * 
+     *
      * Supply current is the current drawn from the battery, so this limit
      * can be used to prevent breaker trips and improve battery longevity.
      *  Additionally, in scenarios where the robot experiences brownouts
@@ -72,11 +72,11 @@ public:
      * can further help avoid brownouts. However, it is important to note
      * that such brownouts may be caused by a bad battery or poor power
      * wiring.
-     * 
+     *
      * A reasonable starting point for a supply current limit is 70 A with
      * a lower limit of 40 A after 1.0 second. Supply current limits
      * commonly range from 20-80 A depending on the breaker used.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800.0
      * - Default Value: 70
@@ -85,7 +85,7 @@ public:
     units::current::ampere_t SupplyCurrentLimit = 70_A;
     /**
      * \brief Enable motor supply current limiting.
-     * 
+     *
      * - Default Value: True
      */
     bool SupplyCurrentLimitEnable = true;
@@ -96,7 +96,7 @@ public:
      * fixed period of time before reducing the current limit to protect
      * breakers.  This has no effect if SupplyCurrentLimit is lower than
      * this value or SupplyCurrentLowerTime is 0.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 500
      * - Default Value: 40
@@ -107,37 +107,37 @@ public:
      * \brief Reduces supply current to the SupplyCurrentLowerLimit after
      * limiting to SupplyCurrentLimit for this period of time.  If this is
      * set to 0, SupplyCurrentLowerLimit will be ignored.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 5.0
      * - Default Value: 1.0
      * - Units: seconds
      */
     units::time::second_t SupplyCurrentLowerTime = 1.0_s;
-    
+
     /**
      * \brief Modifies this configuration's StatorCurrentLimit parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The amount of current allowed in the motor (motoring and regen
      * current).  Note this requires StatorCurrentLimitEnable to be true.
-     * 
+     *
      * For torque current control, this is applied in addition to the
      * PeakForwardTorqueCurrent and PeakReverseTorqueCurrent in
      * TorqueCurrentConfigs.
-     * 
+     *
      * Stator current is directly proportional to torque, so this limit
      * can be used to restrict the torque output of the motor, such as
      * preventing wheel slip for a drivetrain.  Additionally, stator
      * current limits can prevent brownouts during acceleration; supply
      * current will never exceed the stator current limit and is often
      * significantly lower than stator current.
-     * 
+     *
      * A reasonable starting point for a stator current limit is 120 A,
      * with values commonly ranging from 80-160 A. Mechanisms with a hard
      * stop may need a smaller limit to reduce the torque applied when
      * running into the hard stop.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800.0
      * - Default Value: 120
@@ -151,13 +151,13 @@ public:
         StatorCurrentLimit = std::move(newStatorCurrentLimit);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's StatorCurrentLimitEnable parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Enable motor stator current limiting.
-     * 
+     *
      * - Default Value: True
      *
      * \param newStatorCurrentLimitEnable Parameter to modify
@@ -168,7 +168,7 @@ public:
         StatorCurrentLimitEnable = std::move(newStatorCurrentLimitEnable);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's SupplyCurrentLimit parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -177,7 +177,7 @@ public:
      * requires SupplyCurrentLimitEnable to be true.  Use
      * SupplyCurrentLowerLimit and SupplyCurrentLowerTime to reduce the
      * supply current limit after the time threshold is exceeded.
-     * 
+     *
      * Supply current is the current drawn from the battery, so this limit
      * can be used to prevent breaker trips and improve battery longevity.
      *  Additionally, in scenarios where the robot experiences brownouts
@@ -185,11 +185,11 @@ public:
      * can further help avoid brownouts. However, it is important to note
      * that such brownouts may be caused by a bad battery or poor power
      * wiring.
-     * 
+     *
      * A reasonable starting point for a supply current limit is 70 A with
      * a lower limit of 40 A after 1.0 second. Supply current limits
      * commonly range from 20-80 A depending on the breaker used.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800.0
      * - Default Value: 70
@@ -203,13 +203,13 @@ public:
         SupplyCurrentLimit = std::move(newSupplyCurrentLimit);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's SupplyCurrentLimitEnable parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Enable motor supply current limiting.
-     * 
+     *
      * - Default Value: True
      *
      * \param newSupplyCurrentLimitEnable Parameter to modify
@@ -220,7 +220,7 @@ public:
         SupplyCurrentLimitEnable = std::move(newSupplyCurrentLimitEnable);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's SupplyCurrentLowerLimit parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -231,7 +231,7 @@ public:
      * fixed period of time before reducing the current limit to protect
      * breakers.  This has no effect if SupplyCurrentLimit is lower than
      * this value or SupplyCurrentLowerTime is 0.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 500
      * - Default Value: 40
@@ -245,7 +245,7 @@ public:
         SupplyCurrentLowerLimit = std::move(newSupplyCurrentLowerLimit);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's SupplyCurrentLowerTime parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -253,7 +253,7 @@ public:
      * Reduces supply current to the SupplyCurrentLowerLimit after
      * limiting to SupplyCurrentLimit for this period of time.  If this is
      * set to 0, SupplyCurrentLowerLimit will be ignored.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 5.0
      * - Default Value: 1.0
@@ -268,7 +268,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

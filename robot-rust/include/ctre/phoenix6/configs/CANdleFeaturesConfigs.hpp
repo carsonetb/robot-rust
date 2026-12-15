@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs related to general CANdle features.
- * 
+ *
  * \details This includes configs such as disabling the 5V rail and
  *          the behavior of VBat output.
  */
@@ -28,29 +28,29 @@ public:
     /**
      * \brief Whether the 5V rail is enabled. Disabling the 5V rail will
      * also turn off the onboard LEDs.
-     * 
+     *
      */
     signals::Enable5VRailValue Enable5VRail = signals::Enable5VRailValue::Enabled;
     /**
      * \brief The behavior of the VBat output. CANdle supports modulating
      * VBat output for single-color LED strips.
-     * 
+     *
      */
     signals::VBatOutputModeValue VBatOutputMode = signals::VBatOutputModeValue::On;
     /**
      * \brief Whether the Status LED is enabled when the CANdle is
      * actively being controlled.
-     * 
+     *
      */
     signals::StatusLedWhenActiveValue StatusLedWhenActive = signals::StatusLedWhenActiveValue::Enabled;
-    
+
     /**
      * \brief Modifies this configuration's Enable5VRail parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Whether the 5V rail is enabled. Disabling the 5V rail will also
      * turn off the onboard LEDs.
-     * 
+     *
      *
      * \param newEnable5VRail Parameter to modify
      * \returns Itself
@@ -60,14 +60,14 @@ public:
         Enable5VRail = std::move(newEnable5VRail);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's VBatOutputMode parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The behavior of the VBat output. CANdle supports modulating VBat
      * output for single-color LED strips.
-     * 
+     *
      *
      * \param newVBatOutputMode Parameter to modify
      * \returns Itself
@@ -77,14 +77,14 @@ public:
         VBatOutputMode = std::move(newVBatOutputMode);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's StatusLedWhenActive parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Whether the Status LED is enabled when the CANdle is actively being
      * controlled.
-     * 
+     *
      *
      * \param newStatusLedWhenActive Parameter to modify
      * \returns Itself
@@ -95,7 +95,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

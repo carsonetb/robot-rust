@@ -10,11 +10,11 @@ fn log(mut logger: ResourceMut<Logger>) {
 }
 ```
 
-The `append_value` function is only for basic values that implement `Loggable`. If you want to log types that have multiple values, you should use the `append` function (which supports all `Loggable` types as well). 
+The `append_value` function is only for basic values that implement `Loggable`. If you want to log types that have multiple values, you should use the `append` function (which supports all `Loggable` types as well).
 
 ## AutoLog
 
-Similar to [AdvantageKit](https://docs.advantagekit.org/), there is an `AutoLog` trait which you can automatically implement for any `struct` that is made up of types that themselves implement `AutoLog`. 
+Similar to [AdvantageKit](https://docs.advantagekit.org/), there is an `AutoLog` trait which you can automatically implement for any `struct` that is made up of types that themselves implement `AutoLog`.
 
 For example, the state for an intake subsystem could be specified like so:
 

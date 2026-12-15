@@ -94,7 +94,7 @@ noexcept
                 T(0) :
              // else
                 x < T(0) ? \
-                    - tanh_begin(-x) : 
+                    - tanh_begin(-x) :
                       tanh_begin( x) );
 }
 

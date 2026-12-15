@@ -273,14 +273,14 @@ public:
 
     /**
      * \brief Gets whether the drivetrain is on a CAN FD bus.
-     * 
+     *
      * \returns true if on CAN FD
      */
     bool IsOnCANFD() const { return _isOnCANFD; }
 
     /**
      * \brief Gets the target odometry update frequency.
-     * 
+     *
      * \returns Target odometry update frequency
      */
     units::hertz_t GetOdometryFrequency() const { return _updateFrequency; }
@@ -304,7 +304,7 @@ public:
 
     /**
      * \brief Gets a reference to the kinematics used for the drivetrain.
-     * 
+     *
      * \returns Swerve kinematics
      */
     SwerveDriveKinematics const &GetKinematics() const { return _kinematics; }

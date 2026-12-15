@@ -17,8 +17,8 @@ namespace controls {
 
 /**
  * Sets LEDs to a solid color.
- * 
- * 
+ *
+ *
  */
 class SolidColor final : public ControlRequest {
     ctre::phoenix::StatusCode SendRequest(const char *network, uint32_t deviceHash, std::shared_ptr<ControlRequest> &req) const override;
@@ -57,9 +57,9 @@ public:
 
     /**
      * \brief Sets LEDs to a solid color.
-     * 
-     * \details 
-     * 
+     *
+     * \details
+     *
      * \param LEDStartIndex The index of the first LED this animation controls
      *                      (inclusive). Indices 0-7 control the onboard LEDs, and
      *                      8-399 control an attached LED strip.
@@ -83,7 +83,7 @@ public:
     {
         return "SolidColor";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDStartIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -99,7 +99,7 @@ public:
         LEDStartIndex = std::move(newLEDStartIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDEndIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -115,7 +115,7 @@ public:
         LEDEndIndex = std::move(newLEDEndIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Color parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -171,4 +171,3 @@ public:
 }
 }
 }
-

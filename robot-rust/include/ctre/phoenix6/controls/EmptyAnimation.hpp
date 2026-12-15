@@ -16,8 +16,8 @@ namespace controls {
 
 /**
  * An empty animation, clearing any animation in the specified slot.
- * 
- * 
+ *
+ *
  */
 class EmptyAnimation final : public ControlRequest {
     ctre::phoenix::StatusCode SendRequest(const char *network, uint32_t deviceHash, std::shared_ptr<ControlRequest> &req) const override;
@@ -46,9 +46,9 @@ public:
 
     /**
      * \brief An empty animation, clearing any animation in the specified slot.
-     * 
-     * \details 
-     * 
+     *
+     * \details
+     *
      * \param Slot The slot of this animation, within [0, 7]. Each slot on the
      *             CANdle can store and run one animation.
      */
@@ -67,7 +67,7 @@ public:
     {
         return "EmptyAnimation";
     }
-    
+
     /**
      * \brief Modifies this Control Request's Slot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -124,4 +124,3 @@ public:
 }
 }
 }
-

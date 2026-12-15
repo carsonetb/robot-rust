@@ -19,7 +19,7 @@ namespace configs {
 
 /**
  * \brief Gains for the specified slot.
- * 
+ *
  * \details If this slot is selected, these gains are used in closed
  *          loop control requests.
  */
@@ -29,23 +29,23 @@ public:
 
     /**
      * \brief Proportional gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by error in the input, the units
      * should be defined as units of output per unit of input error. For
      * example, when controlling velocity using a duty cycle closed loop,
      * the units for the proportional gain will be duty cycle per rps, or
      * 1/rps.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kP = 0;
     /**
      * \brief Integral gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by error in the input integrated over
      * time (in units of seconds), the units should be defined as units of
@@ -54,16 +54,16 @@ public:
      * velocity over time results in rps * s = rotations. Therefore, the
      * units for the integral gain will be duty cycle per rotation of
      * accumulated error, or 1/rot.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kI = 0;
     /**
      * \brief Derivative gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the derivative of error in the
      * input with respect to time (in units of seconds), the units should
@@ -73,20 +73,20 @@ public:
      * per sec², which is acceleration. Therefore, the units for the
      * derivative gain will be duty cycle per unit of acceleration error,
      * or 1/(rot per sec²).
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kD = 0;
     /**
      * \brief Static feedforward gain.
-     * 
+     *
      * \details This is added to the closed loop output. The unit for this
      * constant is dependent on the control mode, typically fractional
      * duty cycle, voltage, or torque current.
-     * 
+     *
      * The sign is typically determined by reference velocity when using
      * position, velocity, and Motion Magic® closed loop modes. However,
      * when using position closed loop with zero velocity reference (no
@@ -95,32 +95,32 @@ public:
      * configuration parameter.  When doing so, we recommend the minimal
      * amount of kS, otherwise the motor output may dither when closed
      * loop error is near zero.
-     * 
+     *
      * - Minimum Value: -128
      * - Maximum Value: 127
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kS = 0;
     /**
      * \brief Velocity feedforward gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the requested velocity, the units
      * should be defined as units of output per unit of requested input
      * velocity. For example, when controlling velocity using a duty cycle
      * closed loop, the units for the velocity feedfoward gain will be
      * duty cycle per requested rps, or 1/rps.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kV = 0;
     /**
      * \brief Acceleration feedforward gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the requested acceleration, the
      * units should be defined as units of output per unit of requested
@@ -128,39 +128,39 @@ public:
      * duty cycle closed loop, the units for the acceleration feedfoward
      * gain will be duty cycle per requested rot per sec², or 1/(rot per
      * sec²).
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kA = 0;
     /**
      * \brief Gravity feedforward/feedback gain. The type of gravity
      * compensation is selected by #GravityType.
-     * 
+     *
      * \details This is added to the closed loop output. The sign is
      * determined by the gravity type. The unit for this constant is
      * dependent on the control mode, typically fractional duty cycle,
      * voltage, or torque current.
-     * 
+     *
      * Note that kG may be negative for some counterbalanced mechanisms.
-     * 
+     *
      * - Minimum Value: -128
      * - Maximum Value: 127
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t kG = 0;
     /**
      * \brief Gravity feedforward/feedback type.
-     * 
+     *
      * This determines the type of the gravity feedforward/feedback.
-     * 
+     *
      * Choose Elevator_Static for systems where the gravity feedforward is
      * constant, such as an elevator. The gravity feedforward output will
      * always be positive.
-     * 
+     *
      * Choose Arm_Cosine for systems where the gravity feedback is
      * dependent on the angular position of the mechanism, such as an arm.
      * The gravity feedback output will vary depending on the mechanism
@@ -168,37 +168,37 @@ public:
      * configured so that the sensor position is 0 when the mechanism is
      * horizonal, and one rotation of the mechanism corresponds to one
      * rotation of the sensor position.
-     * 
+     *
      */
     signals::GravityTypeValue GravityType = signals::GravityTypeValue::Elevator_Static;
     /**
      * \brief Static feedforward sign during position closed loop.
-     * 
+     *
      * This determines the sign of the applied kS during position
      * closed-loop modes. The default behavior uses the velocity reference
      * sign. This works well with velocity closed loop, Motion Magic®
      * controls, and position closed loop when velocity reference is
      * specified (motion profiling).
-     * 
+     *
      * However, when using position closed loop with zero velocity
      * reference (no motion profiling), the application may want to apply
      * static feedforward based on the closed loop error sign instead.
      * When doing so, we recommend using the minimal amount of kS,
      * otherwise the motor output may dither when closed loop error is
      * near zero.
-     * 
+     *
      */
     signals::StaticFeedforwardSignValue StaticFeedforwardSign = signals::StaticFeedforwardSignValue::UseVelocitySign;
     /**
      * \brief Gravity feedback position offset when using the Arm/Cosine
      * gravity type.
-     * 
+     *
      * This is an offset applied to the position of the arm, within
      * (-0.25, 0.25) rot, before calculating the output of kG. This is
      * useful when the center of gravity of the arm is offset from the
      * actual zero point of the arm, such as when the arm and intake form
      * an L shape.
-     * 
+     *
      * - Minimum Value: -0.25
      * - Maximum Value: 0.25
      * - Default Value: 0
@@ -210,30 +210,30 @@ public:
      * specifies which gains to use while within the configured
      * GainSchedErrorThreshold. The default is to continue using the
      * specified slot.
-     * 
+     *
      * \details Gain scheduling will not take effect when running velocity
      * closed-loop controls.
-     * 
+     *
      */
     signals::GainSchedBehaviorValue GainSchedBehavior = signals::GainSchedBehaviorValue::Inactive;
-    
+
     /**
      * \brief Modifies this configuration's kP parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Proportional gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by error in the input, the units
      * should be defined as units of output per unit of input error. For
      * example, when controlling velocity using a duty cycle closed loop,
      * the units for the proportional gain will be duty cycle per rps, or
      * 1/rps.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKP Parameter to modify
      * \returns Itself
@@ -243,13 +243,13 @@ public:
         kP = std::move(newKP);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kI parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Integral gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by error in the input integrated over
      * time (in units of seconds), the units should be defined as units of
@@ -258,11 +258,11 @@ public:
      * velocity over time results in rps * s = rotations. Therefore, the
      * units for the integral gain will be duty cycle per rotation of
      * accumulated error, or 1/rot.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKI Parameter to modify
      * \returns Itself
@@ -272,13 +272,13 @@ public:
         kI = std::move(newKI);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kD parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Derivative gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the derivative of error in the
      * input with respect to time (in units of seconds), the units should
@@ -288,11 +288,11 @@ public:
      * per sec², which is acceleration. Therefore, the units for the
      * derivative gain will be duty cycle per unit of acceleration error,
      * or 1/(rot per sec²).
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKD Parameter to modify
      * \returns Itself
@@ -302,17 +302,17 @@ public:
         kD = std::move(newKD);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kS parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Static feedforward gain.
-     * 
+     *
      * \details This is added to the closed loop output. The unit for this
      * constant is dependent on the control mode, typically fractional
      * duty cycle, voltage, or torque current.
-     * 
+     *
      * The sign is typically determined by reference velocity when using
      * position, velocity, and Motion Magic® closed loop modes. However,
      * when using position closed loop with zero velocity reference (no
@@ -321,11 +321,11 @@ public:
      * configuration parameter.  When doing so, we recommend the minimal
      * amount of kS, otherwise the motor output may dither when closed
      * loop error is near zero.
-     * 
+     *
      * - Minimum Value: -128
      * - Maximum Value: 127
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKS Parameter to modify
      * \returns Itself
@@ -335,24 +335,24 @@ public:
         kS = std::move(newKS);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kV parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Velocity feedforward gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the requested velocity, the units
      * should be defined as units of output per unit of requested input
      * velocity. For example, when controlling velocity using a duty cycle
      * closed loop, the units for the velocity feedfoward gain will be
      * duty cycle per requested rps, or 1/rps.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKV Parameter to modify
      * \returns Itself
@@ -362,13 +362,13 @@ public:
         kV = std::move(newKV);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kA parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Acceleration feedforward gain.
-     * 
+     *
      * \details The units for this gain is dependent on the control mode.
      * Since this gain is multiplied by the requested acceleration, the
      * units should be defined as units of output per unit of requested
@@ -376,11 +376,11 @@ public:
      * duty cycle closed loop, the units for the acceleration feedfoward
      * gain will be duty cycle per requested rot per sec², or 1/(rot per
      * sec²).
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKA Parameter to modify
      * \returns Itself
@@ -390,25 +390,25 @@ public:
         kA = std::move(newKA);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's kG parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Gravity feedforward/feedback gain. The type of gravity compensation
      * is selected by #GravityType.
-     * 
+     *
      * \details This is added to the closed loop output. The sign is
      * determined by the gravity type. The unit for this constant is
      * dependent on the control mode, typically fractional duty cycle,
      * voltage, or torque current.
-     * 
+     *
      * Note that kG may be negative for some counterbalanced mechanisms.
-     * 
+     *
      * - Minimum Value: -128
      * - Maximum Value: 127
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newKG Parameter to modify
      * \returns Itself
@@ -418,19 +418,19 @@ public:
         kG = std::move(newKG);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's GravityType parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Gravity feedforward/feedback type.
-     * 
+     *
      * This determines the type of the gravity feedforward/feedback.
-     * 
+     *
      * Choose Elevator_Static for systems where the gravity feedforward is
      * constant, such as an elevator. The gravity feedforward output will
      * always be positive.
-     * 
+     *
      * Choose Arm_Cosine for systems where the gravity feedback is
      * dependent on the angular position of the mechanism, such as an arm.
      * The gravity feedback output will vary depending on the mechanism
@@ -438,7 +438,7 @@ public:
      * configured so that the sensor position is 0 when the mechanism is
      * horizonal, and one rotation of the mechanism corresponds to one
      * rotation of the sensor position.
-     * 
+     *
      *
      * \param newGravityType Parameter to modify
      * \returns Itself
@@ -448,26 +448,26 @@ public:
         GravityType = std::move(newGravityType);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's StaticFeedforwardSign parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Static feedforward sign during position closed loop.
-     * 
+     *
      * This determines the sign of the applied kS during position
      * closed-loop modes. The default behavior uses the velocity reference
      * sign. This works well with velocity closed loop, Motion Magic®
      * controls, and position closed loop when velocity reference is
      * specified (motion profiling).
-     * 
+     *
      * However, when using position closed loop with zero velocity
      * reference (no motion profiling), the application may want to apply
      * static feedforward based on the closed loop error sign instead.
      * When doing so, we recommend using the minimal amount of kS,
      * otherwise the motor output may dither when closed loop error is
      * near zero.
-     * 
+     *
      *
      * \param newStaticFeedforwardSign Parameter to modify
      * \returns Itself
@@ -477,20 +477,20 @@ public:
         StaticFeedforwardSign = std::move(newStaticFeedforwardSign);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's GravityArmPositionOffset parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Gravity feedback position offset when using the Arm/Cosine gravity
      * type.
-     * 
+     *
      * This is an offset applied to the position of the arm, within
      * (-0.25, 0.25) rot, before calculating the output of kG. This is
      * useful when the center of gravity of the arm is offset from the
      * actual zero point of the arm, such as when the arm and intake form
      * an L shape.
-     * 
+     *
      * - Minimum Value: -0.25
      * - Maximum Value: 0.25
      * - Default Value: 0
@@ -504,7 +504,7 @@ public:
         GravityArmPositionOffset = std::move(newGravityArmPositionOffset);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's GainSchedBehavior parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -513,10 +513,10 @@ public:
      * which gains to use while within the configured
      * GainSchedErrorThreshold. The default is to continue using the
      * specified slot.
-     * 
+     *
      * \details Gain scheduling will not take effect when running velocity
      * closed-loop controls.
-     * 
+     *
      *
      * \param newGainSchedBehavior Parameter to modify
      * \returns Itself

@@ -20,7 +20,7 @@ namespace configs {
 /**
  * \brief Configs related to constants used for differential control
  *        of a mechanism.
- * 
+ *
  * \details Includes the differential peak outputs.
  */
 class DifferentialConstantsConfigs : public ParentConfiguration {
@@ -30,7 +30,7 @@ public:
     /**
      * \brief Maximum differential output during duty cycle based
      * differential control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 1.0
@@ -40,7 +40,7 @@ public:
     /**
      * \brief Maximum differential output during voltage based
      * differential control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 32
      * - Default Value: 16
@@ -50,21 +50,21 @@ public:
     /**
      * \brief Maximum differential output during torque current based
      * differential control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800
      * - Default Value: 800
      * - Units: A
      */
     units::current::ampere_t PeakDifferentialTorqueCurrent = 800_A;
-    
+
     /**
      * \brief Modifies this configuration's PeakDifferentialDutyCycle parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Maximum differential output during duty cycle based differential
      * control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 1.0
@@ -78,14 +78,14 @@ public:
         PeakDifferentialDutyCycle = std::move(newPeakDifferentialDutyCycle);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's PeakDifferentialVoltage parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Maximum differential output during voltage based differential
      * control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 32
      * - Default Value: 16
@@ -99,14 +99,14 @@ public:
         PeakDifferentialVoltage = std::move(newPeakDifferentialVoltage);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's PeakDifferentialTorqueCurrent parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Maximum differential output during torque current based
      * differential control modes.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 800
      * - Default Value: 800
@@ -121,7 +121,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

@@ -18,7 +18,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect the ToF sensor
- * 
+ *
  * \details Includes Update mode and frequency
  */
 class ToFParamsConfigs : public ParentConfiguration {
@@ -28,28 +28,28 @@ public:
     /**
      * \brief Update mode of the CANrange. The CANrange supports
      * short-range and long-range detection at various update frequencies.
-     * 
+     *
      */
     signals::UpdateModeValue UpdateMode = signals::UpdateModeValue::ShortRange100Hz;
     /**
      * \brief Rate at which the CANrange will take measurements. A lower
      * frequency may provide more stable readings but will reduce the data
      * rate of the sensor.
-     * 
+     *
      * - Minimum Value: 5
      * - Maximum Value: 50
      * - Default Value: 50
      * - Units: Hz
      */
     units::frequency::hertz_t UpdateFrequency = 50_Hz;
-    
+
     /**
      * \brief Modifies this configuration's UpdateMode parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Update mode of the CANrange. The CANrange supports short-range and
      * long-range detection at various update frequencies.
-     * 
+     *
      *
      * \param newUpdateMode Parameter to modify
      * \returns Itself
@@ -59,7 +59,7 @@ public:
         UpdateMode = std::move(newUpdateMode);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's UpdateFrequency parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -67,7 +67,7 @@ public:
      * Rate at which the CANrange will take measurements. A lower
      * frequency may provide more stable readings but will reduce the data
      * rate of the sensor.
-     * 
+     *
      * - Minimum Value: 5
      * - Maximum Value: 50
      * - Default Value: 50
@@ -82,7 +82,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

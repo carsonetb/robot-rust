@@ -53,7 +53,7 @@ public:
      * \brief Requires Phoenix Pro and CANivore;
      *        Differential control with Motion Magic® average target and torque
      *        current difference target.
-     * 
+     *
      * \param AverageRequest Average MotionMagicTorqueCurrentFOC request of the
      *                       mechanism.
      * \param DifferentialRequest Differential TorqueCurrentFOC request of the
@@ -75,7 +75,7 @@ public:
     {
         return "Diff_MotionMagicTorqueCurrentFOC_Open";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -90,7 +90,7 @@ public:
         AverageRequest = std::move(newAverageRequest);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -147,4 +147,3 @@ public:
 }
 }
 }
-

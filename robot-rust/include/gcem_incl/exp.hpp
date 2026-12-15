@@ -66,7 +66,7 @@ noexcept
 {
     return( depth < GCEM_EXP_MAX_ITER_SMALL ? \
             // if
-                T(1) + x/T(depth - 1) - x/depth/exp_cf_recur(x,depth+1) : 
+                T(1) + x/T(depth - 1) - x/depth/exp_cf_recur(x,depth+1) :
              // else
                 T(1) );
 }
@@ -104,7 +104,7 @@ noexcept
                 T(0) :
             // indistinguishable from zero
             GCLIM<T>::min() > abs(x) ? \
-                T(1) : 
+                T(1) :
             //
             is_posinf(x) ? \
                 GCLIM<T>::infinity() :
@@ -120,7 +120,7 @@ noexcept
  * Compile-time exponential function
  *
  * @param x a real-valued input.
- * @return \f$ \exp(x) \f$ using \f[ \exp(x) = \dfrac{1}{1-\dfrac{x}{1+x-\dfrac{\frac{1}{2}x}{1 + \frac{1}{2}x - \dfrac{\frac{1}{3}x}{1 + \frac{1}{3}x - \ddots}}}} \f] 
+ * @return \f$ \exp(x) \f$ using \f[ \exp(x) = \dfrac{1}{1-\dfrac{x}{1+x-\dfrac{\frac{1}{2}x}{1 + \frac{1}{2}x - \dfrac{\frac{1}{3}x}{1 + \frac{1}{3}x - \ddots}}}} \f]
  * The continued fraction argument is split into two parts: \f$ x = n + r \f$, where \f$ n \f$ is an integer and \f$ r \in [-0.5,0.5] \f$.
  */
 

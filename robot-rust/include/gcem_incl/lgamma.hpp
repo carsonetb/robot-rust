@@ -20,7 +20,7 @@
 
 /*
  * compile-time log-gamma function
- * 
+ *
  * for coefficient values, see:
  * http://my.fit.edu/~gabdo/gamma.txt
  */

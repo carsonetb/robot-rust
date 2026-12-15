@@ -20,15 +20,15 @@ namespace controls {
  * Requests Motion Magic® to target a final velocity using a motion profile, and
  * PID to a differential position setpoint.  This allows smooth transitions
  * between velocity set points.
- * 
+ *
  * Motion Magic® Velocity produces a motion profile in real-time while attempting to honor the specified
  * Acceleration and (optional) Jerk.  This control mode does not use the CruiseVelocity, Expo_kV, or Expo_kA
  * configs.
- * 
+ *
  * Acceleration and jerk are specified in the Motion Magic® persistent configuration values.  If Jerk is set
  * to zero, Motion Magic® will produce a trapezoidal acceleration profile.
- * 
- * Target velocity can also be changed on-the-fly and Motion Magic® will do its best to adjust the profile. 
+ *
+ * Target velocity can also be changed on-the-fly and Motion Magic® will do its best to adjust the profile.
  * This control mode is voltage-based, so relevant closed-loop gains will use Volts for the numerator.
  */
 class DifferentialMotionMagicVelocityVoltage final : public ControlRequest {
@@ -37,24 +37,24 @@ class DifferentialMotionMagicVelocityVoltage final : public ControlRequest {
 public:
     /**
      * \brief Average velocity to drive toward in rotations per second.
-     * 
+     *
      * - Units: rotations per second
-     * 
+     *
      */
     units::angular_velocity::turns_per_second_t AverageVelocity;
     /**
      * \brief Differential position to drive toward in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      */
     units::angle::turn_t DifferentialPosition;
     /**
      * \brief Set to true to use FOC commutation (requires Phoenix Pro), which
      * increases peak power by ~15% on supported devices (see
      * hardware#traits#SupportsFOC). Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -98,21 +98,21 @@ public:
      * \brief Set to true to ignore hardware limit switches and the
      * LimitForwardMotion and LimitReverseMotion parameters, instead allowing
      * motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      */
     bool IgnoreHardwareLimits = false;
     /**
      * \brief Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      */
@@ -122,7 +122,7 @@ public:
      * boundary (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -148,21 +148,21 @@ public:
      * \brief Requests Motion Magic® to target a final velocity using a motion
      *        profile, and PID to a differential position setpoint.  This allows
      *        smooth transitions between velocity set points.
-     * 
+     *
      * \details Motion Magic® Velocity produces a motion profile in real-time while
-     *          attempting to honor the specified Acceleration and (optional) Jerk. 
+     *          attempting to honor the specified Acceleration and (optional) Jerk.
      *          This control mode does not use the CruiseVelocity, Expo_kV, or
      *          Expo_kA configs.
-     *          
+     *
      *          Acceleration and jerk are specified in the Motion Magic® persistent
      *          configuration values.  If Jerk is set to zero, Motion Magic® will
      *          produce a trapezoidal acceleration profile.
-     *          
+     *
      *          Target velocity can also be changed on-the-fly and Motion Magic®
      *          will do its best to adjust the profile.  This control mode is
      *          voltage-based, so relevant closed-loop gains will use Volts for the
      *          numerator.
-     * 
+     *
      * \param AverageVelocity Average velocity to drive toward in rotations per
      *                        second.
      * \param DifferentialPosition Differential position to drive toward in
@@ -184,15 +184,15 @@ public:
     {
         return "DifferentialMotionMagicVelocityVoltage";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageVelocity parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Average velocity to drive toward in rotations per second.
-     * 
+     *
      * - Units: rotations per second
-     * 
+     *
      *
      * \param newAverageVelocity Parameter to modify
      * \returns Itself
@@ -202,15 +202,15 @@ public:
         AverageVelocity = std::move(newAverageVelocity);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialPosition parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Differential position to drive toward in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      *
      * \param newDifferentialPosition Parameter to modify
      * \returns Itself
@@ -220,7 +220,7 @@ public:
         DifferentialPosition = std::move(newDifferentialPosition);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's EnableFOC parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -228,8 +228,8 @@ public:
      * Set to true to use FOC commutation (requires Phoenix Pro), which increases
      * peak power by ~15% on supported devices (see hardware#traits#SupportsFOC).
      * Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -245,7 +245,7 @@ public:
         EnableFOC = std::move(newEnableFOC);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageSlot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -262,7 +262,7 @@ public:
         AverageSlot = std::move(newAverageSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialSlot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -279,7 +279,7 @@ public:
         DifferentialSlot = std::move(newDifferentialSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's OverrideBrakeDurNeutral parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -297,7 +297,7 @@ public:
         OverrideBrakeDurNeutral = std::move(newOverrideBrakeDurNeutral);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitForwardMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -314,7 +314,7 @@ public:
         LimitForwardMotion = std::move(newLimitForwardMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitReverseMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -331,18 +331,18 @@ public:
         LimitReverseMotion = std::move(newLimitReverseMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreHardwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore hardware limit switches and the LimitForwardMotion and
      * LimitReverseMotion parameters, instead allowing motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      *
@@ -354,16 +354,16 @@ public:
         IgnoreHardwareLimits = std::move(newIgnoreHardwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreSoftwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      *
@@ -375,7 +375,7 @@ public:
         IgnoreSoftwareLimits = std::move(newIgnoreSoftwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's UseTimesync parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -384,7 +384,7 @@ public:
      * (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -438,4 +438,3 @@ public:
 }
 }
 }
-

@@ -51,80 +51,80 @@ class SupportsFOC : public virtual CommonDevice
 {
 public:
     virtual ~SupportsFOC() = default;
-        
+
     /**
      * \brief Trips if a major mechanical or ESD event caused a brief loss
      * of position data triggering a recovery while not in motion. If the
      * event occurs often, inspect for excess axial force or sources of
      * ESD at the rotor.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_RotorFault1 Status Signal Object
      */
     virtual StatusSignal<bool> &GetFault_RotorFault1(bool refresh = true) = 0;
-        
+
     /**
      * \brief Trips if a major mechanical or ESD event caused a brief loss
      * of position data triggering a recovery while not in motion. If the
      * event occurs often, inspect for excess axial force or sources of
      * ESD at the rotor.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_RotorFault1 Status Signal Object
      */
     virtual StatusSignal<bool> &GetStickyFault_RotorFault1(bool refresh = true) = 0;
-        
+
     /**
      * \brief Trips if a major mechanical or ESD event caused a brief loss
      * of position data triggering a recovery while in motion. If the
      * event occurs often, inspect for excess axial force or sources of
      * ESD at the rotor.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_RotorFault2 Status Signal Object
      */
     virtual StatusSignal<bool> &GetFault_RotorFault2(bool refresh = true) = 0;
-        
+
     /**
      * \brief Trips if a major mechanical or ESD event caused a brief loss
      * of position data triggering a recovery while in motion. If the
      * event occurs often, inspect for excess axial force or sources of
      * ESD at the rotor.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_RotorFault2 Status Signal Object
      */
     virtual StatusSignal<bool> &GetStickyFault_RotorFault2(bool refresh = true) = 0;
-    
+
     /**
      * \brief Request a specified motor current (field oriented control).
-     * 
+     *
      * \details This control request will drive the motor to the requested
      * motor (stator) current value.  This leverages field oriented
      * control (FOC), which means greater peak power than what is
      * documented.  This scales to torque based on Motor's kT constant.
-     * 
-     * - TorqueCurrentFOC Parameters: 
+     *
+     * - TorqueCurrentFOC Parameters:
      *   - Output: Amount of motor current in Amperes
      *   - MaxAbsDutyCycle: The maximum absolute motor output that can be applied,
      *                      which effectively limits the velocity. For example, 0.50
@@ -158,21 +158,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -180,7 +180,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -189,23 +189,23 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::TorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Request PID to target position with torque current
      * feedforward.
-     * 
+     *
      * \details This control mode will set the motor's position setpoint
      * to the position specified by the user. In addition, it will apply
      * an additional torque current as an arbitrary feedforward value.
-     * 
-     * - PositionTorqueCurrentFOC Parameters: 
+     *
+     * - PositionTorqueCurrentFOC Parameters:
      *   - Position: Position to drive toward in rotations.
      *   - Velocity: Velocity to drive toward in rotations per second. This is
      *               typically used for motion profiles generated by the robot
      *               program.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -227,21 +227,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -249,7 +249,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -258,23 +258,23 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::PositionTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Request PID to target velocity with torque current
      * feedforward.
-     * 
+     *
      * \details This control mode will set the motor's velocity setpoint
      * to the velocity specified by the user. In addition, it will apply
      * an additional torque current as an arbitrary feedforward value.
-     * 
-     * - VelocityTorqueCurrentFOC Parameters: 
+     *
+     * - VelocityTorqueCurrentFOC Parameters:
      *   - Velocity: Velocity to drive toward in rotations per second.
      *   - Acceleration: Acceleration to drive toward in rotations per second
      *                   squared. This is typically used for motion profiles
      *                   generated by the robot program.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -296,21 +296,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -318,7 +318,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -327,28 +327,28 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::VelocityTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Requests Motion Magic® to target a final position using a
      * motion profile.  Users can optionally provide a torque current
      * feedforward.
-     * 
+     *
      * \details Motion Magic® produces a motion profile in real-time while
      * attempting to honor the Cruise Velocity, Acceleration, and
      * (optional) Jerk specified via the Motion Magic® configuration
      * values.  This control mode does not use the Expo_kV or Expo_kA
      * configs.
-     * 
+     *
      * Target position can be changed on-the-fly and Motion Magic® will do
      * its best to adjust the profile.  This control mode is based on
      * torque current, so relevant closed-loop gains will use Amperes for
      * the numerator.
-     * 
-     * - MotionMagicTorqueCurrentFOC Parameters: 
+     *
+     * - MotionMagicTorqueCurrentFOC Parameters:
      *   - Position: Position to drive toward in rotations.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -370,21 +370,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -392,7 +392,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -401,30 +401,30 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::MotionMagicTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Requests Motion Magic® to target a final velocity using a
      * motion profile.  This allows smooth transitions between velocity
      * set points.  Users can optionally provide a torque feedforward.
-     * 
+     *
      * \details Motion Magic® Velocity produces a motion profile in
      * real-time while attempting to honor the specified Acceleration and
      * (optional) Jerk.  This control mode does not use the
      * CruiseVelocity, Expo_kV, or Expo_kA configs.
-     * 
+     *
      * If the specified acceleration is zero, the Acceleration under
      * Motion Magic® configuration parameter is used instead.  This allows
      * for runtime adjustment of acceleration for advanced users.  Jerk is
      * also specified in the Motion Magic® persistent configuration
      * values.  If Jerk is set to zero, Motion Magic® will produce a
      * trapezoidal acceleration profile.
-     * 
+     *
      * Target velocity can also be changed on-the-fly and Motion Magic®
      * will do its best to adjust the profile.  This control mode is based
      * on torque current, so relevant closed-loop gains will use Amperes
      * for the numerator.
-     * 
-     * - MotionMagicVelocityTorqueCurrentFOC Parameters: 
+     *
+     * - MotionMagicVelocityTorqueCurrentFOC Parameters:
      *   - Velocity: Target velocity to drive toward in rotations per second.  This
      *               can be changed on-the fly.
      *   - Acceleration: This is the absolute Acceleration to use generating the
@@ -435,7 +435,7 @@ public:
      *                   is used.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -457,21 +457,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -479,7 +479,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -488,32 +488,32 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::MotionMagicVelocityTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Requests Motion Magic® to target a final position using an
      * exponential motion profile.  Users can optionally provide a torque
      * current feedforward.
-     * 
+     *
      * \details Motion Magic® Expo produces a motion profile in real-time
      * while attempting to honor the Cruise Velocity (optional) and the
      * mechanism kV and kA, specified via the Motion Magic® configuration
      * values.  Note that unlike the slot gains, the Expo_kV and Expo_kA
      * configs are always in output units of Volts.
-     * 
+     *
      * Setting Cruise Velocity to 0 will allow the profile to run to the
      * max possible velocity based on Expo_kV.  This control mode does not
      * use the Acceleration or Jerk configs.
-     * 
+     *
      * Target position can be changed on-the-fly and Motion Magic® will do
      * its best to adjust the profile.  This control mode is based on
      * torque current, so relevant closed-loop gains will use Amperes for
      * the numerator.
-     * 
-     * - MotionMagicExpoTorqueCurrentFOC Parameters: 
+     *
+     * - MotionMagicExpoTorqueCurrentFOC Parameters:
      *   - Position: Position to drive toward in rotations.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -535,21 +535,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -557,7 +557,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -566,24 +566,24 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::MotionMagicExpoTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Requests Motion Magic® to target a final position using a
      * motion profile.  This dynamic request allows runtime changes to
      * Cruise Velocity, Acceleration, and (optional) Jerk.  Users can
      * optionally provide a torque current feedforward.
-     * 
+     *
      * \details Motion Magic® produces a motion profile in real-time while
      * attempting to honor the specified Cruise Velocity, Acceleration,
      * and (optional) Jerk.  This control mode does not use the Expo_kV or
      * Expo_kA configs.
-     * 
+     *
      * Target position can be changed on-the-fly and Motion Magic® will do
      * its best to adjust the profile. This control mode is based on
      * torque current, so relevant closed-loop gains will use Amperes for
      * the numerator.
-     * 
-     * - DynamicMotionMagicTorqueCurrentFOC Parameters: 
+     *
+     * - DynamicMotionMagicTorqueCurrentFOC Parameters:
      *   - Position: Position to drive toward in rotations.
      *   - Velocity: Cruise velocity for profiling.  The signage does not matter as
      *               the device will use the absolute value for profile generation.
@@ -592,12 +592,12 @@ public:
      *                   generation.
      *   - Jerk: Jerk for profiling.  The signage does not matter as the device will
      *           use the absolute value for profile generation.
-     *           
+     *
      *           Jerk is optional; if this is set to zero, then Motion Magic® will
      *           not apply a Jerk limit.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -619,21 +619,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -641,7 +641,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -650,48 +650,48 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::DynamicMotionMagicTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Requests Motion Magic® Expo to target a final position using
      * an exponential motion profile.  This dynamic request allows runtime
-     * changes to the profile kV, kA, and (optional) Cruise Velocity. 
+     * changes to the profile kV, kA, and (optional) Cruise Velocity.
      * Users can optionally provide a torque current feedforward.
-     * 
+     *
      * \details Motion Magic® Expo produces a motion profile in real-time
      * while attempting to honor the specified Cruise Velocity (optional)
      * and the mechanism kV and kA.  Note that unlike the slot gains, the
      * Expo_kV and Expo_kA parameters are always in output units of Volts.
-     * 
+     *
      * Setting the Cruise Velocity to 0 will allow the profile to run to
      * the max possible velocity based on Expo_kV.  This control mode does
      * not use the Acceleration or Jerk configs.
-     * 
+     *
      * Target position can be changed on-the-fly and Motion Magic® will do
      * its best to adjust the profile. This control mode is based on
      * torque current, so relevant closed-loop gains will use Amperes for
      * the numerator.
-     * 
-     * - DynamicMotionMagicExpoTorqueCurrentFOC Parameters: 
+     *
+     * - DynamicMotionMagicExpoTorqueCurrentFOC Parameters:
      *   - Position: Position to drive toward in rotations.
      *   - kV: Mechanism kV for profiling.  Unlike the kV slot gain, this is always
      *         in units of V/rps.
-     *         
-     *         This represents the amount of voltage necessary to hold a velocity. 
+     *
+     *         This represents the amount of voltage necessary to hold a velocity.
      *         In terms of the Motion Magic® Expo profile, a higher kV results in a
      *         slower maximum velocity.
      *   - kA: Mechanism kA for profiling.  Unlike the kA slot gain, this is always
      *         in units of V/rps².
-     *         
+     *
      *         This represents the amount of voltage necessary to achieve an
      *         acceleration.  In terms of the Motion Magic® Expo profile, a higher
      *         kA results in a slower acceleration.
      *   - Velocity: Cruise velocity for profiling.  The signage does not matter as
-     *               the device will use the absolute value for profile generation. 
+     *               the device will use the absolute value for profile generation.
      *               Setting this to 0 will allow the profile to run to the max
      *               possible velocity based on Expo_kV.
      *   - FeedForward: Feedforward to apply in torque current in Amperes. This is
      *                  added to the output of the onboard feedforward terms.
-     *                  
+     *
      *                  User can use motor's kT to scale Newton-meter to Amperes.
      *   - Slot: Select which gains are applied by selecting the slot.  Use the
      *           configuration api to set the gain values for the selected slot
@@ -713,21 +713,21 @@ public:
      *   - IgnoreHardwareLimits: Set to true to ignore hardware limit switches and
      *                           the LimitForwardMotion and LimitReverseMotion
      *                           parameters, instead allowing motion.
-     *                           
+     *
      *                           This can be useful on mechanisms such as an
      *                           intake/feeder, where a limit switch stops motion
      *                           while intaking but should be ignored when feeding
      *                           to a shooter.
-     *                           
+     *
      *                           The hardware limit faults and Forward/ReverseLimit
      *                           signals will still report the values of the limit
      *                           switches regardless of this parameter.
      *   - IgnoreSoftwareLimits: Set to true to ignore software limits, instead
      *                           allowing motion.
-     *                           
+     *
      *                           This can be useful when calibrating the zero point
      *                           of a mechanism such as an elevator.
-     *                           
+     *
      *                           The software limit faults will still report the
      *                           values of the software limits regardless of this
      *                           parameter.
@@ -735,7 +735,7 @@ public:
      *                  timesync boundary (requires Phoenix Pro and CANivore). This
      *                  eliminates the impact of nondeterministic network delays in
      *                  exchange for a larger but deterministic control latency.
-     *                  
+     *
      *                  This requires setting the ControlTimesyncFreqHz config in
      *                  MotorOutputConfigs. Additionally, when this is enabled, the
      *                  UpdateFreqHz of this request should be set to 0 Hz.
@@ -744,12 +744,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::DynamicMotionMagicExpoTorqueCurrentFOC const &request) = 0;
-    
+
     /**
      * \brief Differential control with torque current average target and
      * position difference target.
-     * 
-     * - Diff_TorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_TorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average TorqueCurrentFOC request of the mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
      *                          mechanism.
@@ -758,12 +758,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_TorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with position average target and
      * position difference target using torque current control.
-     * 
-     * - Diff_PositionTorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_PositionTorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average PositionTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
@@ -773,12 +773,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_PositionTorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with velocity average target and
      * position difference target using torque current control.
-     * 
-     * - Diff_VelocityTorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_VelocityTorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average VelocityTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
@@ -788,12 +788,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_VelocityTorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® average target and
      * position difference target using torque current control.
-     * 
-     * - Diff_MotionMagicTorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_MotionMagicTorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average MotionMagicTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
@@ -803,12 +803,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicTorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Expo average target
      * and position difference target using torque current control.
-     * 
-     * - Diff_MotionMagicExpoTorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_MotionMagicExpoTorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average MotionMagicExpoTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
@@ -818,12 +818,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicExpoTorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Velocity average
      * target and position difference target using torque current control.
-     * 
-     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Position Parameters: 
+     *
+     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Position Parameters:
      *   - AverageRequest: Average MotionMagicVelocityTorqueCurrentFOC request of
      *                     the mechanism.
      *   - DifferentialRequest: Differential PositionTorqueCurrentFOC request of the
@@ -833,12 +833,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicVelocityTorqueCurrentFOC_Position const &request) = 0;
-    
+
     /**
      * \brief Differential control with torque current average target and
      * velocity difference target.
-     * 
-     * - Diff_TorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_TorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average TorqueCurrentFOC request of the mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
      *                          mechanism.
@@ -847,12 +847,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_TorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with position average target and
      * velocity difference target using torque current control.
-     * 
-     * - Diff_PositionTorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_PositionTorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average PositionTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
@@ -862,12 +862,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_PositionTorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with velocity average target and
      * velocity difference target using torque current control.
-     * 
-     * - Diff_VelocityTorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_VelocityTorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average VelocityTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
@@ -877,12 +877,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_VelocityTorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® average target and
      * velocity difference target using torque current control.
-     * 
-     * - Diff_MotionMagicTorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_MotionMagicTorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average MotionMagicTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
@@ -892,12 +892,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicTorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Expo average target
      * and velocity difference target using torque current control.
-     * 
-     * - Diff_MotionMagicExpoTorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_MotionMagicExpoTorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average MotionMagicExpoTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
@@ -907,12 +907,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicExpoTorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Velocity average
      * target and velocity difference target using torque current control.
-     * 
-     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Velocity Parameters: 
+     *
+     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Velocity Parameters:
      *   - AverageRequest: Average MotionMagicVelocityTorqueCurrentFOC request of
      *                     the mechanism.
      *   - DifferentialRequest: Differential VelocityTorqueCurrentFOC request of the
@@ -922,12 +922,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicVelocityTorqueCurrentFOC_Velocity const &request) = 0;
-    
+
     /**
      * \brief Differential control with torque current average target and
      * torque current difference target.
-     * 
-     * - Diff_TorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_TorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average TorqueCurrentFOC request of the mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
      *                          mechanism.
@@ -936,12 +936,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_TorqueCurrentFOC_Open const &request) = 0;
-    
+
     /**
      * \brief Differential control with position average target and torque
      * current difference target.
-     * 
-     * - Diff_PositionTorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_PositionTorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average PositionTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
@@ -951,12 +951,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_PositionTorqueCurrentFOC_Open const &request) = 0;
-    
+
     /**
      * \brief Differential control with velocity average target and torque
      * current difference target.
-     * 
-     * - Diff_VelocityTorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_VelocityTorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average VelocityTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
@@ -966,12 +966,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_VelocityTorqueCurrentFOC_Open const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® average target and
      * torque current difference target.
-     * 
-     * - Diff_MotionMagicTorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_MotionMagicTorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average MotionMagicTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
@@ -981,12 +981,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicTorqueCurrentFOC_Open const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Expo average target
      * and torque current difference target.
-     * 
-     * - Diff_MotionMagicExpoTorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_MotionMagicExpoTorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average MotionMagicExpoTorqueCurrentFOC request of the
      *                     mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
@@ -996,12 +996,12 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::compound::Diff_MotionMagicExpoTorqueCurrentFOC_Open const &request) = 0;
-    
+
     /**
      * \brief Differential control with Motion Magic® Velocity average
      * target and torque current difference target.
-     * 
-     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Open Parameters: 
+     *
+     * - Diff_MotionMagicVelocityTorqueCurrentFOC_Open Parameters:
      *   - AverageRequest: Average MotionMagicVelocityTorqueCurrentFOC request of
      *                     the mechanism.
      *   - DifferentialRequest: Differential TorqueCurrentFOC request of the
@@ -1030,13 +1030,13 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::ControlRequest const &request) = 0;
-    
+
     /**
      * \brief Clear sticky fault: Trips if a major mechanical or ESD event
      * caused a brief loss of position data triggering a recovery while
      * not in motion. If the event occurs often, inspect for excess axial
      * force or sources of ESD at the rotor.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1046,19 +1046,19 @@ public:
      * caused a brief loss of position data triggering a recovery while
      * not in motion. If the event occurs often, inspect for excess axial
      * force or sources of ESD at the rotor.
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     virtual ctre::phoenix::StatusCode ClearStickyFault_RotorFault1() = 0;
-    
+
     /**
      * \brief Clear sticky fault: Trips if a major mechanical or ESD event
      * caused a brief loss of position data triggering a recovery while in
      * motion. If the event occurs often, inspect for excess axial force
      * or sources of ESD at the rotor.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1068,9 +1068,9 @@ public:
      * caused a brief loss of position data triggering a recovery while in
      * motion. If the event occurs often, inspect for excess axial force
      * or sources of ESD at the rotor.
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     virtual ctre::phoenix::StatusCode ClearStickyFault_RotorFault2() = 0;
@@ -1080,4 +1080,3 @@ public:
 }
 }
 }
-

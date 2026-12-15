@@ -99,7 +99,7 @@ noexcept
             // if
                 count > 1 ? GCLIM<T>::quiet_NaN() : // protect against undefined behavior
                 tan_begin( x - T(GCEM_PI) * internal::floor_check(x/T(GCEM_PI)), count+1 ) :
-            // else 
+            // else
                 tan_cf_main(x) );
 }
 
@@ -112,12 +112,12 @@ noexcept
     return( // NaN check
             is_nan(x) ? \
                 GCLIM<T>::quiet_NaN() :
-            // indistinguishable from zero 
+            // indistinguishable from zero
             GCLIM<T>::min() > abs(x) ? \
                 T(0) :
             // else
                 x < T(0) ? \
-                    - tan_begin(-x) : 
+                    - tan_begin(-x) :
                       tan_begin( x) );
 }
 

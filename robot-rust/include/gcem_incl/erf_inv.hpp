@@ -18,7 +18,7 @@
   ##
   ################################################################################*/
 
-/* 
+/*
  * compile-time inverse error function
  *
  * Initial approximation based on:
@@ -79,7 +79,7 @@ T
 erf_inv_initial_val_coef_1(const T a, const T p_term, const int order)
 noexcept
 {
-    return( order == 1 ? T( 2.81022636e-08L) : 
+    return( order == 1 ? T( 2.81022636e-08L) :
             order == 2 ? T( 3.43273939e-07L) + a*p_term :
             order == 3 ? T(-3.5233877e-06L)  + a*p_term :
             order == 4 ? T(-4.39150654e-06L) + a*p_term :
@@ -189,8 +189,8 @@ T
 erf_inv_recur(const T value, const T p, const T deriv_1, const int iter_count)
 noexcept
 {
-    return erf_inv_decision( value, p, 
-                             erf_inv_halley(erf_inv_ratio_val_1(value,p,deriv_1), 
+    return erf_inv_decision( value, p,
+                             erf_inv_halley(erf_inv_ratio_val_1(value,p,deriv_1),
                                             erf_inv_ratio_val_2(value,deriv_1)),
                              iter_count );
 }
@@ -245,9 +245,9 @@ noexcept
  * Compile-time inverse Gaussian error function
  *
  * @param p a real-valued input with values in the unit-interval.
- * @return Computes the inverse Gaussian error function, a value \f$ x \f$ such that 
+ * @return Computes the inverse Gaussian error function, a value \f$ x \f$ such that
  * \f[ f(x) := \text{erf}(x) - p \f]
- * is equal to zero, for a given \c p. 
+ * is equal to zero, for a given \c p.
  * GCE-Math finds this root using Halley's method:
  * \f[ x_{n+1} = x_n - \frac{f(x_n)/f'(x_n)}{1 - 0.5 \frac{f(x_n)}{f'(x_n)} \frac{f''(x_n)}{f'(x_n)} } \f]
  * where

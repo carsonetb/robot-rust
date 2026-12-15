@@ -26,12 +26,12 @@ class SupportsMusic : public virtual CommonDevice
 {
 public:
     virtual ~SupportsMusic() = default;
-    
-    
+
+
     /**
      * \brief Plays a single tone at the user specified frequency.
-     * 
-     * - MusicTone Parameters: 
+     *
+     * - MusicTone Parameters:
      *   - AudioFrequency: Sound frequency to play.  A value of zero will silence
      *                     the device. The effective frequency range is 10-20000 Hz.
      *                      Any nonzero frequency less than 10 Hz will be capped to
@@ -61,11 +61,10 @@ public:
      * \returns Status code of the request
      */
     virtual ctre::phoenix::StatusCode SetControl(controls::ControlRequest const &request) = 0;
-    
+
 };
 
 }
 }
 }
 }
-

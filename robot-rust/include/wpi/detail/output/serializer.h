@@ -75,7 +75,7 @@ class serializer
         , indent_string(indent_init_len, indent_char)
         , error_handler(error_handler_)
     {}
-    
+
     serializer(raw_ostream& os, const char ichar,
                size_t indent_init_len = 512,
                error_handler_t error_handler_ = error_handler_t::strict)

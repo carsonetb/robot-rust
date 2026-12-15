@@ -17,12 +17,12 @@ namespace controls {
 
 /**
  * Follow the differential motor output of another Talon.
- * 
+ *
  * If Talon is in torque control, the differential torque is copied - which will increase the total torque
  * applied. If Talon is in duty cycle output control, the differential duty cycle is matched. If Talon is in
  * voltage output control, the differential motor voltage is matched. Motor direction either matches leader's
  * configured direction or opposes it based on the MotorAlignment.
- * 
+ *
  * The leader must enable its DifferentialOutput status signal. The update rate of the status signal
  * determines the update rate of the follower's output and should be no slower than 20 Hz.
  */
@@ -60,18 +60,18 @@ public:
 
     /**
      * \brief Follow the differential motor output of another Talon.
-     * 
+     *
      * \details If Talon is in torque control, the differential torque is copied -
      *          which will increase the total torque applied. If Talon is in duty
      *          cycle output control, the differential duty cycle is matched. If
      *          Talon is in voltage output control, the differential motor voltage
      *          is matched. Motor direction either matches leader's configured
      *          direction or opposes it based on the MotorAlignment.
-     *          
+     *
      *          The leader must enable its DifferentialOutput status signal. The
      *          update rate of the status signal determines the update rate of the
      *          follower's output and should be no slower than 20 Hz.
-     * 
+     *
      * \param LeaderID Device ID of the differential leader to follow.
      * \param MotorAlignment Set to Aligned for motor invert to match the leader's
      *                       configured Invert - which is typical when leader and
@@ -97,7 +97,7 @@ public:
     {
         return "DifferentialFollower";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LeaderID parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -112,7 +112,7 @@ public:
         LeaderID = std::move(newLeaderID);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's MotorAlignment parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -172,4 +172,3 @@ public:
 }
 }
 }
-

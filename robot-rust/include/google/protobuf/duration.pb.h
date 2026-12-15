@@ -236,7 +236,7 @@ inline int64_t Duration::seconds() const {
   return _internal_seconds();
 }
 inline void Duration::_internal_set_seconds(int64_t value) {
-  
+
   _impl_.seconds_ = value;
 }
 inline void Duration::set_seconds(int64_t value) {
@@ -256,7 +256,7 @@ inline int32_t Duration::nanos() const {
   return _internal_nanos();
 }
 inline void Duration::_internal_set_nanos(int32_t value) {
-  
+
   _impl_.nanos_ = value;
 }
 inline void Duration::set_nanos(int32_t value) {

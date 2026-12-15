@@ -209,5 +209,5 @@ namespace gcem
     #endif
     #ifndef GCEM_COPYSIGN
         #define GCEM_COPYSIGN(x,y) __builtin_copysign(x,y)
-    #endif  
+    #endif
 #endif

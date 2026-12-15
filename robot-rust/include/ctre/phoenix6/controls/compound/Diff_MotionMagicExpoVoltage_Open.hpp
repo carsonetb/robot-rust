@@ -53,7 +53,7 @@ public:
      * \brief Requires Phoenix Pro and CANivore;
      *        Differential control with Motion Magic® Expo average target and
      *        voltage difference target.
-     * 
+     *
      * \param AverageRequest Average MotionMagicExpoVoltage request of the
      *                       mechanism.
      * \param DifferentialRequest Differential VoltageOut request of the mechanism.
@@ -74,7 +74,7 @@ public:
     {
         return "Diff_MotionMagicExpoVoltage_Open";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -89,7 +89,7 @@ public:
         AverageRequest = std::move(newAverageRequest);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -146,4 +146,3 @@ public:
 }
 }
 }
-

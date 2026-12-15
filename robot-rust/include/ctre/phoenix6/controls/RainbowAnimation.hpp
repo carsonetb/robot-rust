@@ -18,8 +18,8 @@ namespace controls {
 
 /**
  * Animation that creates a rainbow throughout all the LEDs.
- * 
- * 
+ *
+ *
  */
 class RainbowAnimation final : public ControlRequest {
     ctre::phoenix::StatusCode SendRequest(const char *network, uint32_t deviceHash, std::shared_ptr<ControlRequest> &req) const override;
@@ -28,7 +28,7 @@ public:
     /**
      * \brief The index of the first LED this animation controls (inclusive).
      * Indices 0-7 control the onboard LEDs, and 8-399 control an attached LED strip
-     * 
+     *
      * If the start index is greater than the end index, the direction will be
      * reversed. The direction can also be changed using the Direction parameter.
      */
@@ -36,7 +36,7 @@ public:
     /**
      * \brief The index of the last LED this animation controls (inclusive). Indices
      * 0-7 control the onboard LEDs, and 8-399 control an attached LED strip.
-     * 
+     *
      * If the end index is less than the start index, the direction will be
      * reversed. The direction can also be changed using the Direction parameter.
      */
@@ -57,12 +57,12 @@ public:
     /**
      * \brief The frame rate of the animation, from [2, 1000] Hz. This determines
      * the speed of the animation.
-     * 
+     *
      * A frame is defined as a transition in the state of the LEDs, advancing the
      * rainbow by about 3 degrees of hue (out of 360 degrees).
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      */
     units::frequency::hertz_t FrameRate = 100_Hz;
 
@@ -83,20 +83,20 @@ public:
 
     /**
      * \brief Animation that creates a rainbow throughout all the LEDs.
-     * 
-     * \details 
-     * 
+     *
+     * \details
+     *
      * \param LEDStartIndex The index of the first LED this animation controls
      *                      (inclusive). Indices 0-7 control the onboard LEDs, and
      *                      8-399 control an attached LED strip
-     *                      
+     *
      *                      If the start index is greater than the end index, the
      *                      direction will be reversed. The direction can also be
      *                      changed using the Direction parameter.
      * \param LEDEndIndex The index of the last LED this animation controls
      *                    (inclusive). Indices 0-7 control the onboard LEDs, and
      *                    8-399 control an attached LED strip.
-     *                    
+     *
      *                    If the end index is less than the start index, the
      *                    direction will be reversed. The direction can also be
      *                    changed using the Direction parameter.
@@ -117,14 +117,14 @@ public:
     {
         return "RainbowAnimation";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDStartIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * The index of the first LED this animation controls (inclusive). Indices 0-7
      * control the onboard LEDs, and 8-399 control an attached LED strip
-     * 
+     *
      * If the start index is greater than the end index, the direction will be
      * reversed. The direction can also be changed using the Direction parameter.
      *
@@ -136,14 +136,14 @@ public:
         LEDStartIndex = std::move(newLEDStartIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDEndIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * The index of the last LED this animation controls (inclusive). Indices 0-7
      * control the onboard LEDs, and 8-399 control an attached LED strip.
-     * 
+     *
      * If the end index is less than the start index, the direction will be
      * reversed. The direction can also be changed using the Direction parameter.
      *
@@ -155,7 +155,7 @@ public:
         LEDEndIndex = std::move(newLEDEndIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Slot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -171,7 +171,7 @@ public:
         Slot = std::move(newSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Brightness parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -186,7 +186,7 @@ public:
         Brightness = std::move(newBrightness);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Direction parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -201,19 +201,19 @@ public:
         Direction = std::move(newDirection);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's FrameRate parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * The frame rate of the animation, from [2, 1000] Hz. This determines the speed
      * of the animation.
-     * 
+     *
      * A frame is defined as a transition in the state of the LEDs, advancing the
      * rainbow by about 3 degrees of hue (out of 360 degrees).
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      *
      * \param newFrameRate Parameter to modify
      * \returns Itself
@@ -264,4 +264,3 @@ public:
 }
 }
 }
-

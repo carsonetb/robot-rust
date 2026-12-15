@@ -18,8 +18,8 @@ namespace controls {
 
 /**
  * Animation that randomly turns LEDs on and off to a certain color.
- * 
- * 
+ *
+ *
  */
 class TwinkleAnimation final : public ControlRequest {
     ctre::phoenix::StatusCode SendRequest(const char *network, uint32_t deviceHash, std::shared_ptr<ControlRequest> &req) const override;
@@ -52,12 +52,12 @@ public:
     /**
      * \brief The frame rate of the animation, from [2, 1000] Hz. This determines
      * the speed of the animation.
-     * 
+     *
      * A frame is defined as a transition in the state of the LEDs, turning one on
      * or off.
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      */
     units::frequency::hertz_t FrameRate = 100_Hz;
 
@@ -78,9 +78,9 @@ public:
 
     /**
      * \brief Animation that randomly turns LEDs on and off to a certain color.
-     * 
-     * \details 
-     * 
+     *
+     * \details
+     *
      * \param LEDStartIndex The index of the first LED this animation controls
      *                      (inclusive). Indices 0-7 control the onboard LEDs, and
      *                      8-399 control an attached LED strip.
@@ -104,7 +104,7 @@ public:
     {
         return "TwinkleAnimation";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDStartIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -120,7 +120,7 @@ public:
         LEDStartIndex = std::move(newLEDStartIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LEDEndIndex parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -136,7 +136,7 @@ public:
         LEDEndIndex = std::move(newLEDEndIndex);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Slot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -152,7 +152,7 @@ public:
         Slot = std::move(newSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Color parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -167,7 +167,7 @@ public:
         Color = std::move(newColor);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's MaxLEDsOnProportion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -182,19 +182,19 @@ public:
         MaxLEDsOnProportion = std::move(newMaxLEDsOnProportion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's FrameRate parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * The frame rate of the animation, from [2, 1000] Hz. This determines the speed
      * of the animation.
-     * 
+     *
      * A frame is defined as a transition in the state of the LEDs, turning one on
      * or off.
-     * 
+     *
      * - Units: Hz
-     * 
+     *
      *
      * \param newFrameRate Parameter to modify
      * \returns Itself
@@ -245,4 +245,3 @@ public:
 }
 }
 }
-

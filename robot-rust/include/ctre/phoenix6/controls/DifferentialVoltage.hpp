@@ -18,7 +18,7 @@ namespace controls {
 
 /**
  * Request a specified voltage with a differential position closed-loop.
- * 
+ *
  * This control mode will attempt to apply the specified voltage to the motor. If the supply voltage is below
  * the requested voltage, the motor controller will output the supply voltage. It will also set the motor's
  * differential position setpoint to the specified position.
@@ -29,24 +29,24 @@ class DifferentialVoltage final : public ControlRequest {
 public:
     /**
      * \brief Voltage to attempt to drive at on the Average axis.
-     * 
+     *
      * - Units: Volts
-     * 
+     *
      */
     units::voltage::volt_t AverageOutput;
     /**
      * \brief Differential position to drive towards in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      */
     units::angle::turn_t DifferentialPosition;
     /**
      * \brief Set to true to use FOC commutation (requires Phoenix Pro), which
      * increases peak power by ~15% on supported devices (see
      * hardware#traits#SupportsFOC). Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -84,21 +84,21 @@ public:
      * \brief Set to true to ignore hardware limit switches and the
      * LimitForwardMotion and LimitReverseMotion parameters, instead allowing
      * motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      */
     bool IgnoreHardwareLimits = false;
     /**
      * \brief Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      */
@@ -108,7 +108,7 @@ public:
      * boundary (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -132,13 +132,13 @@ public:
 
     /**
      * \brief Request a specified voltage with a differential position closed-loop.
-     * 
+     *
      * \details This control mode will attempt to apply the specified voltage to the
      *          motor. If the supply voltage is below the requested voltage, the
      *          motor controller will output the supply voltage. It will also set
      *          the motor's differential position setpoint to the specified
      *          position.
-     * 
+     *
      * \param AverageOutput Voltage to attempt to drive at on the Average axis.
      * \param DifferentialPosition Differential position to drive towards in
      *                             rotations.
@@ -159,15 +159,15 @@ public:
     {
         return "DifferentialVoltage";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageOutput parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Voltage to attempt to drive at on the Average axis.
-     * 
+     *
      * - Units: Volts
-     * 
+     *
      *
      * \param newAverageOutput Parameter to modify
      * \returns Itself
@@ -177,15 +177,15 @@ public:
         AverageOutput = std::move(newAverageOutput);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialPosition parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Differential position to drive towards in rotations.
-     * 
+     *
      * - Units: rotations
-     * 
+     *
      *
      * \param newDifferentialPosition Parameter to modify
      * \returns Itself
@@ -195,7 +195,7 @@ public:
         DifferentialPosition = std::move(newDifferentialPosition);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's EnableFOC parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -203,8 +203,8 @@ public:
      * Set to true to use FOC commutation (requires Phoenix Pro), which increases
      * peak power by ~15% on supported devices (see hardware#traits#SupportsFOC).
      * Set to false to use trapezoidal commutation.
-     * 
-     * FOC improves motor performance by leveraging torque (current) control. 
+     *
+     * FOC improves motor performance by leveraging torque (current) control.
      * However, this may be inconvenient for applications that require specifying
      * duty cycle or voltage.  CTR-Electronics has developed a hybrid method that
      * combines the performances gains of FOC while still allowing applications to
@@ -220,7 +220,7 @@ public:
         EnableFOC = std::move(newEnableFOC);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialSlot parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -237,7 +237,7 @@ public:
         DifferentialSlot = std::move(newDifferentialSlot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's OverrideBrakeDurNeutral parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -255,7 +255,7 @@ public:
         OverrideBrakeDurNeutral = std::move(newOverrideBrakeDurNeutral);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitForwardMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -272,7 +272,7 @@ public:
         LimitForwardMotion = std::move(newLimitForwardMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitReverseMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -289,18 +289,18 @@ public:
         LimitReverseMotion = std::move(newLimitReverseMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreHardwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore hardware limit switches and the LimitForwardMotion and
      * LimitReverseMotion parameters, instead allowing motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      *
@@ -312,16 +312,16 @@ public:
         IgnoreHardwareLimits = std::move(newIgnoreHardwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreSoftwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      *
@@ -333,7 +333,7 @@ public:
         IgnoreSoftwareLimits = std::move(newIgnoreSoftwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's UseTimesync parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -342,7 +342,7 @@ public:
      * (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -396,4 +396,3 @@ public:
 }
 }
 }
-

@@ -17,13 +17,13 @@ namespace controls {
 
 /**
  * Follow the motor output of another Talon.
- * 
+ *
  * The follower will atomically change its output type when it receives the leader's latest output status
  * signal (DutyCycle, MotorVoltage, TorqueCurrent). If Talon is in torque control, the torque is copied -
  * which will increase the total torque applied. If Talon is in duty cycle output control, the duty cycle is
  * matched. If Talon is in voltage output control, the motor voltage is matched. Motor direction either
  * matches the leader's configured direction or opposes it based on the MotorAlignment.
- * 
+ *
  * The leader must ensure the status signal corresponding to its control output type (DutyCycle, MotorVoltage,
  * TorqueCurrent) is enabled. The update rate of the status signal determines the update rate of the
  * follower's output and should be no slower than 20 Hz.
@@ -62,7 +62,7 @@ public:
 
     /**
      * \brief Follow the motor output of another Talon.
-     * 
+     *
      * \details The follower will atomically change its output type when it receives
      *          the leader's latest output status signal (DutyCycle, MotorVoltage,
      *          TorqueCurrent). If Talon is in torque control, the torque is copied
@@ -71,12 +71,12 @@ public:
      *          voltage output control, the motor voltage is matched. Motor
      *          direction either matches the leader's configured direction or
      *          opposes it based on the MotorAlignment.
-     *          
+     *
      *          The leader must ensure the status signal corresponding to its
      *          control output type (DutyCycle, MotorVoltage, TorqueCurrent) is
      *          enabled. The update rate of the status signal determines the update
      *          rate of the follower's output and should be no slower than 20 Hz.
-     * 
+     *
      * \param LeaderID Device ID of the leader to follow.
      * \param MotorAlignment Set to Aligned for motor invert to match the leader's
      *                       configured Invert - which is typical when leader and
@@ -102,7 +102,7 @@ public:
     {
         return "Follower";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LeaderID parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -117,7 +117,7 @@ public:
         LeaderID = std::move(newLeaderID);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's MotorAlignment parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -177,4 +177,3 @@ public:
 }
 }
 }
-

@@ -29,8 +29,8 @@ namespace internal
 {
 
 template<typename T>
-constexpr 
-bool 
+constexpr
+bool
 neg_zero(const T x)
 noexcept
 {

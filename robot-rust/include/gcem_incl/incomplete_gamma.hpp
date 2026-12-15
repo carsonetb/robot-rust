@@ -18,7 +18,7 @@
   ##
   ################################################################################*/
 
-/* 
+/*
  * compile-time (regularized) incomplete gamma function
  */
 
@@ -67,7 +67,7 @@ incomplete_gamma_quad_recur(const T lb, const T ub, const T a, const T lg_term, 
 noexcept
 {
     return( counter < 49 ? \
-            // if 
+            // if
                 incomplete_gamma_quad_fn(incomplete_gamma_quad_inp_vals(lb,ub,counter),a,lg_term) \
                     * incomplete_gamma_quad_weight_vals(lb,ub,counter) \
                     + incomplete_gamma_quad_recur(lb,ub,a,lg_term,counter+1) :
@@ -85,7 +85,7 @@ noexcept
     return( a > T(1000) ? max(T(0),min(z,a) - 11*sqrt(a)) : // break integration into ranges
             a > T(800)  ? max(T(0),min(z,a) - 11*sqrt(a)) :
             a > T(500)  ? max(T(0),min(z,a) - 10*sqrt(a)) :
-            a > T(300)  ? max(T(0),min(z,a) - 10*sqrt(a)) : 
+            a > T(300)  ? max(T(0),min(z,a) - 10*sqrt(a)) :
             a > T(100)  ? max(T(0),min(z,a) -  9*sqrt(a)) :
             a > T(90)   ? max(T(0),min(z,a) -  9*sqrt(a)) :
             a > T(70)   ? max(T(0),min(z,a) -  8*sqrt(a)) :
@@ -105,7 +105,7 @@ noexcept
     return( a > T(1000) ? min(z, a + 10*sqrt(a)) :
             a > T(800)  ? min(z, a + 10*sqrt(a)) :
             a > T(500)  ? min(z, a + 9*sqrt(a))  :
-            a > T(300)  ? min(z, a + 9*sqrt(a))  : 
+            a > T(300)  ? min(z, a + 9*sqrt(a))  :
             a > T(100)  ? min(z, a + 8*sqrt(a))  :
             a > T(90)   ? min(z, a + 8*sqrt(a))  :
             a > T(70)   ? min(z, a + 7*sqrt(a))  :
@@ -198,10 +198,10 @@ noexcept
                 GCLIM<T>::quiet_NaN() :
             //
             GCLIM<T>::min() > z ? \
-                T(0) : 
+                T(0) :
             //
             GCLIM<T>::min() > a ? \
-                T(1) : 
+                T(1) :
             // cf or quadrature
             (a < T(10)) && (z - a < T(10)) ?
                 incomplete_gamma_cf_1(a,z) :

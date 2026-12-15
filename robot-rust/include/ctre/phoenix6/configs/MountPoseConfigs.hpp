@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs for Pigeon 2's Mount Pose configuration.
- * 
+ *
  * \details These configs allow the Pigeon2 to be mounted in whatever
  *          orientation that's desired and ensure the reported
  *          Yaw/Pitch/Roll is from the robot's reference.
@@ -28,7 +28,7 @@ public:
 
     /**
      * \brief The mounting calibration yaw-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
@@ -37,7 +37,7 @@ public:
     units::angle::degree_t MountPoseYaw = 0_deg;
     /**
      * \brief The mounting calibration pitch-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
@@ -46,20 +46,20 @@ public:
     units::angle::degree_t MountPosePitch = 0_deg;
     /**
      * \brief The mounting calibration roll-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
      * - Units: deg
      */
     units::angle::degree_t MountPoseRoll = 0_deg;
-    
+
     /**
      * \brief Modifies this configuration's MountPoseYaw parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The mounting calibration yaw-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
@@ -73,13 +73,13 @@ public:
         MountPoseYaw = std::move(newMountPoseYaw);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's MountPosePitch parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The mounting calibration pitch-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
@@ -93,13 +93,13 @@ public:
         MountPosePitch = std::move(newMountPosePitch);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's MountPoseRoll parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The mounting calibration roll-component.
-     * 
+     *
      * - Minimum Value: -360
      * - Maximum Value: 360
      * - Default Value: 0
@@ -114,7 +114,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

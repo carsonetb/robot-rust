@@ -340,15 +340,15 @@ public:
     {
         return _diffLeaderFX->GetDifferentialDifferenceVelocity(refresh);
     }
-    
+
     /**
      * \brief Value that the average closed loop is targeting.
-     * 
+     *
      * \details This is the value that the closed loop PID controller
      * targets.
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it; defaults to true
      * \returns ClosedLoopReference Status Signal object
      */
@@ -356,17 +356,17 @@ public:
     {
         return _diffLeaderFX->GetClosedLoopReference(refresh);
     }
-    
+
     /**
      * \brief Derivative of the target that the average closed loop is targeting.
-     * 
+     *
      * \details This is the change in the closed loop reference. This may
      * be used in the feed-forward calculation, the derivative-error, or
      * in application of the signage for kS. Typically, this represents
      * the target velocity during Motion Magic®.
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it; defaults to true
      * \returns ClosedLoopReferenceSlope Status Signal object
      */
@@ -374,16 +374,16 @@ public:
     {
         return _diffLeaderFX->GetClosedLoopReferenceSlope(refresh);
     }
-    
+
     /**
      * \brief The difference between target average reference and current
      * measurement.
-     * 
+     *
      * \details This is the value that is treated as the error in the PID
      * loop.
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it; defaults to true
      * \returns ClosedLoopError Status Signal object
      */

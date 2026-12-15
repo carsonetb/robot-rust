@@ -55,7 +55,7 @@ noexcept
             //
             x < T(0) ? \
                 y < T(0) ? \
-                    atan(y/x) - T(GCEM_PI) : 
+                    atan(y/x) - T(GCEM_PI) :
                     atan(y/x) + T(GCEM_PI) :
             //
                 atan(y/x) );

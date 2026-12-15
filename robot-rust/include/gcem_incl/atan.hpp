@@ -164,10 +164,10 @@ T
 atan_cf_main(const T x)
 noexcept
 {
-    return( x < T(0.5) ? x/atan_cf_recur(x*x, 1U, 15U ) : 
-            x < T(1)   ? x/atan_cf_recur(x*x, 1U, 25U ) : 
-            x < T(1.5) ? x/atan_cf_recur(x*x, 1U, 35U ) : 
-            x < T(2)   ? x/atan_cf_recur(x*x, 1U, 45U ) : 
+    return( x < T(0.5) ? x/atan_cf_recur(x*x, 1U, 15U ) :
+            x < T(1)   ? x/atan_cf_recur(x*x, 1U, 25U ) :
+            x < T(1.5) ? x/atan_cf_recur(x*x, 1U, 35U ) :
+            x < T(2)   ? x/atan_cf_recur(x*x, 1U, 45U ) :
                          x/atan_cf_recur(x*x, 1U, 52U ) );
 }
 

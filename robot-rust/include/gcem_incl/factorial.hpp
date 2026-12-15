@@ -45,12 +45,12 @@ noexcept
             x == T(6)  ? T(720)   : x == T(7)  ? T(5040)   :
             x == T(8)  ? T(40320) : x == T(9)  ? T(362880) :
             //
-            x == T(10) ? T(3628800)             : 
+            x == T(10) ? T(3628800)             :
             x == T(11) ? T(39916800)            :
             x == T(12) ? T(479001600)           :
-            x == T(13) ? T(6227020800)          : 
-            x == T(14) ? T(87178291200)         : 
-            x == T(15) ? T(1307674368000)       : 
+            x == T(13) ? T(6227020800)          :
+            x == T(14) ? T(87178291200)         :
+            x == T(15) ? T(1307674368000)       :
             x == T(16) ? T(20922789888000)      :
             x == T(17) ? T(355687428096000)     :
             x == T(18) ? T(6402373705728000)    :
@@ -86,7 +86,7 @@ noexcept
  * Compile-time factorial function
  *
  * @param x a real-valued input.
- * @return Computes the factorial value \f$ x! \f$. 
+ * @return Computes the factorial value \f$ x! \f$.
  * When \c x is an integral type (\c int, <tt>long int</tt>, etc.), a simple recursion method is used, along with table values.
  * When \c x is real-valued, <tt>factorial(x) = tgamma(x+1)</tt>.
  */

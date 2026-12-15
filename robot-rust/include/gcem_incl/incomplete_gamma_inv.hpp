@@ -18,7 +18,7 @@
   ##
   ################################################################################*/
 
-/* 
+/*
  * inverse of the incomplete gamma function
  */
 
@@ -92,8 +92,8 @@ incomplete_gamma_inv_initial_val_2(const T a, const T p, const T t_val)
 noexcept
 {   // a <= 1.0
     return( p < t_val ? \
-             // if 
-                pow(p/t_val,T(1)/a) : 
+             // if
+                pow(p/t_val,T(1)/a) :
              // else
                 T(1) - log(T(1) - (p - t_val)/(T(1) - t_val)) );
 }
@@ -180,7 +180,7 @@ incomplete_gamma_inv_recur(const T value, const T a, const T p, const T deriv_1,
 noexcept
 {
     return incomplete_gamma_inv_decision(value, a, p,
-                incomplete_gamma_inv_halley(incomplete_gamma_inv_ratio_val_1(value,a,p,deriv_1), 
+                incomplete_gamma_inv_halley(incomplete_gamma_inv_ratio_val_1(value,a,p,deriv_1),
                 incomplete_gamma_inv_ratio_val_2(value,a,deriv_1)),
                 lg_val, iter_count);
 }
@@ -197,7 +197,7 @@ noexcept
                 incomplete_gamma_inv_recur(value-direc,a,p,
                     incomplete_gamma_inv_deriv_1(value,a,lg_val),
                     lg_val,iter_count+1) :
-            // else 
+            // else
                 value - direc );
 }
 
@@ -252,7 +252,7 @@ noexcept
  * @param a a real-valued, non-negative input.
  * @param p a real-valued input with values in the unit-interval.
  *
- * @return Computes the inverse incomplete gamma function, a value \f$ x \f$ such that 
+ * @return Computes the inverse incomplete gamma function, a value \f$ x \f$ such that
  * \f[ f(x) := \frac{\gamma(a,x)}{\Gamma(a)} - p \f]
  * equal to zero, for a given \c p.
  * GCE-Math finds this root using Halley's method:

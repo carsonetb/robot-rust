@@ -18,7 +18,7 @@ namespace configs {
 /**
  * \brief Configs related to the CANdi™ branded device's PWM interface
  *        on the Signal 2 input (S2IN)
- * 
+ *
  * \details All the configs related to the PWM interface for the
  *          CANdi™ branded device on S1, including absolute sensor
  *          offset, absolute sensor discontinuity point and sensor
@@ -31,10 +31,10 @@ public:
     /**
      * \brief The offset applied to the PWM sensor. This offset is added
      * to the reported sensor position.
-     * 
+     *
      * This can be used to zero the sensor position in applications where
      * the sensor is 1:1 with the mechanism.
-     * 
+     *
      * - Minimum Value: -1
      * - Maximum Value: 1
      * - Default Value: 0.0
@@ -46,18 +46,18 @@ public:
      * rotations. This determines the point at which the absolute sensor
      * wraps around, keeping the absolute position (after offset) in the
      * range [x-1, x).
-     * 
+     *
      * - Setting this to 1 makes the absolute position unsigned [0, 1)
      * - Setting this to 0.5 makes the absolute position signed [-0.5,
      * 0.5)
      * - Setting this to 0 makes the absolute position always negative
      * [-1, 0)
-     * 
+     *
      * Many rotational mechanisms such as arms have a region of motion
      * that is unreachable. This should be set to the center of that
      * region of motion, in non-negative rotations. This affects the
      * position of the device at bootup.
-     * 
+     *
      * \details For example, consider an arm which can travel from -0.2 to
      * 0.6 rotations with a little leeway, where 0 is horizontally
      * forward. Since -0.2 rotations has the same absolute position as 0.8
@@ -65,16 +65,16 @@ public:
      * range (0.6, 0.8) rotations. As a result, the discontinuity point
      * would be the center of that range, which is 0.7 rotations. This
      * results in an absolute sensor range of [-0.3, 0.7) rotations.
-     * 
+     *
      * Given a total range of motion less than 1 rotation, users can
      * calculate the discontinuity point using mean(lowerLimit,
      * upperLimit) + 0.5. If that results in a value outside the range [0,
      * 1], either cap the value to [0, 1], or add/subtract 1.0 rotation
      * from your lower and upper limits of motion.
-     * 
+     *
      * On a Talon motor controller, this is only supported when using the
      * PulseWidth sensor source.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 0.5
@@ -85,21 +85,21 @@ public:
      * \brief Direction of the PWM sensor to determine positive rotation.
      * Invert this so that forward motion on the mechanism results in an
      * increase in PWM position.
-     * 
+     *
      * - Default Value: False
      */
     bool SensorDirection = false;
-    
+
     /**
      * \brief Modifies this configuration's AbsoluteSensorOffset parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The offset applied to the PWM sensor. This offset is added to the
      * reported sensor position.
-     * 
+     *
      * This can be used to zero the sensor position in applications where
      * the sensor is 1:1 with the mechanism.
-     * 
+     *
      * - Minimum Value: -1
      * - Maximum Value: 1
      * - Default Value: 0.0
@@ -113,7 +113,7 @@ public:
         AbsoluteSensorOffset = std::move(newAbsoluteSensorOffset);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's AbsoluteSensorDiscontinuityPoint parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -122,18 +122,18 @@ public:
      * rotations. This determines the point at which the absolute sensor
      * wraps around, keeping the absolute position (after offset) in the
      * range [x-1, x).
-     * 
+     *
      * - Setting this to 1 makes the absolute position unsigned [0, 1)
      * - Setting this to 0.5 makes the absolute position signed [-0.5,
      * 0.5)
      * - Setting this to 0 makes the absolute position always negative
      * [-1, 0)
-     * 
+     *
      * Many rotational mechanisms such as arms have a region of motion
      * that is unreachable. This should be set to the center of that
      * region of motion, in non-negative rotations. This affects the
      * position of the device at bootup.
-     * 
+     *
      * \details For example, consider an arm which can travel from -0.2 to
      * 0.6 rotations with a little leeway, where 0 is horizontally
      * forward. Since -0.2 rotations has the same absolute position as 0.8
@@ -141,16 +141,16 @@ public:
      * range (0.6, 0.8) rotations. As a result, the discontinuity point
      * would be the center of that range, which is 0.7 rotations. This
      * results in an absolute sensor range of [-0.3, 0.7) rotations.
-     * 
+     *
      * Given a total range of motion less than 1 rotation, users can
      * calculate the discontinuity point using mean(lowerLimit,
      * upperLimit) + 0.5. If that results in a value outside the range [0,
      * 1], either cap the value to [0, 1], or add/subtract 1.0 rotation
      * from your lower and upper limits of motion.
-     * 
+     *
      * On a Talon motor controller, this is only supported when using the
      * PulseWidth sensor source.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 0.5
@@ -164,7 +164,7 @@ public:
         AbsoluteSensorDiscontinuityPoint = std::move(newAbsoluteSensorDiscontinuityPoint);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's SensorDirection parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -172,7 +172,7 @@ public:
      * Direction of the PWM sensor to determine positive rotation. Invert
      * this so that forward motion on the mechanism results in an increase
      * in PWM position.
-     * 
+     *
      * - Default Value: False
      *
      * \param newSensorDirection Parameter to modify
@@ -184,7 +184,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

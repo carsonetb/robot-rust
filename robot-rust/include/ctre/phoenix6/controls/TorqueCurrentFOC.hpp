@@ -19,7 +19,7 @@ namespace controls {
 /**
  * Requires Phoenix Pro;
  * Request a specified motor current (field oriented control).
- * 
+ *
  * This control request will drive the motor to the requested motor (stator) current value.  This leverages
  * field oriented control (FOC), which means greater peak power than what is documented.  This scales to
  * torque based on Motor's kT constant.
@@ -30,9 +30,9 @@ class TorqueCurrentFOC final : public ControlRequest {
 public:
     /**
      * \brief Amount of motor current in Amperes
-     * 
+     *
      * - Units: A
-     * 
+     *
      */
     units::current::ampere_t Output;
     /**
@@ -42,9 +42,9 @@ public:
      * spinning to its terminal velocity when there is no external torque applied
      * unto the rotor.  Note this is absolute maximum, so the value should be
      * between zero and one.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      */
     units::dimensionless::scalar_t MaxAbsDutyCycle = 1.0;
     /**
@@ -55,9 +55,9 @@ public:
      * motor to cease spinning quickly with a demand of zero, we recommend a
      * deadband of one Ampere. This value will be converted to an integral value of
      * amps.
-     * 
+     *
      * - Units: A
-     * 
+     *
      */
     units::current::ampere_t Deadband = 0.0_A;
     /**
@@ -83,21 +83,21 @@ public:
      * \brief Set to true to ignore hardware limit switches and the
      * LimitForwardMotion and LimitReverseMotion parameters, instead allowing
      * motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      */
     bool IgnoreHardwareLimits = false;
     /**
      * \brief Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      */
@@ -107,7 +107,7 @@ public:
      * boundary (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -132,12 +132,12 @@ public:
     /**
      * \brief Requires Phoenix Pro;
      *        Request a specified motor current (field oriented control).
-     * 
+     *
      * \details This control request will drive the motor to the requested motor
      *          (stator) current value.  This leverages field oriented control
      *          (FOC), which means greater peak power than what is documented.  This
      *          scales to torque based on Motor's kT constant.
-     * 
+     *
      * \param Output Amount of motor current in Amperes
      */
     constexpr TorqueCurrentFOC(units::current::ampere_t Output) : ControlRequest{},
@@ -155,15 +155,15 @@ public:
     {
         return "TorqueCurrentFOC";
     }
-    
+
     /**
      * \brief Modifies this Control Request's Output parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Amount of motor current in Amperes
-     * 
+     *
      * - Units: A
-     * 
+     *
      *
      * \param newOutput Parameter to modify
      * \returns Itself
@@ -173,7 +173,7 @@ public:
         Output = std::move(newOutput);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's MaxAbsDutyCycle parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -184,9 +184,9 @@ public:
      * its terminal velocity when there is no external torque applied unto the
      * rotor.  Note this is absolute maximum, so the value should be between zero
      * and one.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      *
      * \param newMaxAbsDutyCycle Parameter to modify
      * \returns Itself
@@ -196,7 +196,7 @@ public:
         MaxAbsDutyCycle = std::move(newMaxAbsDutyCycle);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's Deadband parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -207,9 +207,9 @@ public:
      * as the firmware attempts to hold the motor's bemf. If user expects motor to
      * cease spinning quickly with a demand of zero, we recommend a deadband of one
      * Ampere. This value will be converted to an integral value of amps.
-     * 
+     *
      * - Units: A
-     * 
+     *
      *
      * \param newDeadband Parameter to modify
      * \returns Itself
@@ -219,7 +219,7 @@ public:
         Deadband = std::move(newDeadband);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's OverrideCoastDurNeutral parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -237,7 +237,7 @@ public:
         OverrideCoastDurNeutral = std::move(newOverrideCoastDurNeutral);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitForwardMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -254,7 +254,7 @@ public:
         LimitForwardMotion = std::move(newLimitForwardMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's LimitReverseMotion parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -271,18 +271,18 @@ public:
         LimitReverseMotion = std::move(newLimitReverseMotion);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreHardwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore hardware limit switches and the LimitForwardMotion and
      * LimitReverseMotion parameters, instead allowing motion.
-     * 
+     *
      * This can be useful on mechanisms such as an intake/feeder, where a limit
      * switch stops motion while intaking but should be ignored when feeding to a
      * shooter.
-     * 
+     *
      * The hardware limit faults and Forward/ReverseLimit signals will still report
      * the values of the limit switches regardless of this parameter.
      *
@@ -294,16 +294,16 @@ public:
         IgnoreHardwareLimits = std::move(newIgnoreHardwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's IgnoreSoftwareLimits parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Set to true to ignore software limits, instead allowing motion.
-     * 
+     *
      * This can be useful when calibrating the zero point of a mechanism such as an
      * elevator.
-     * 
+     *
      * The software limit faults will still report the values of the software limits
      * regardless of this parameter.
      *
@@ -315,7 +315,7 @@ public:
         IgnoreSoftwareLimits = std::move(newIgnoreSoftwareLimits);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's UseTimesync parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -324,7 +324,7 @@ public:
      * (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -378,4 +378,3 @@ public:
 }
 }
 }
-

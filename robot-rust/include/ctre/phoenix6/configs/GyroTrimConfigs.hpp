@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs to trim the Pigeon2's gyroscope.
- * 
+ *
  * \details Pigeon2 allows the user to trim the gyroscope's
  *          sensitivity. While this isn't necessary for the Pigeon2,
  *          as it comes calibrated out-of-the-box, users can make use
@@ -30,7 +30,7 @@ public:
 
     /**
      * \brief The gyro scalar component for the X axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
@@ -39,7 +39,7 @@ public:
     units::dimensionless::scalar_t GyroScalarX = 0;
     /**
      * \brief The gyro scalar component for the Y axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
@@ -48,20 +48,20 @@ public:
     units::dimensionless::scalar_t GyroScalarY = 0;
     /**
      * \brief The gyro scalar component for the Z axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
      * - Units: deg per rotation
      */
     units::dimensionless::scalar_t GyroScalarZ = 0;
-    
+
     /**
      * \brief Modifies this configuration's GyroScalarX parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The gyro scalar component for the X axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
@@ -75,13 +75,13 @@ public:
         GyroScalarX = std::move(newGyroScalarX);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's GyroScalarY parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The gyro scalar component for the Y axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
@@ -95,13 +95,13 @@ public:
         GyroScalarY = std::move(newGyroScalarY);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's GyroScalarZ parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The gyro scalar component for the Z axis.
-     * 
+     *
      * - Minimum Value: -180
      * - Maximum Value: 180
      * - Default Value: 0
@@ -116,7 +116,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

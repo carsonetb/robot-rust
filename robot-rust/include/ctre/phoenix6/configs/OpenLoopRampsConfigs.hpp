@@ -18,7 +18,7 @@ namespace configs {
 /**
  * \brief Configs that affect the open-loop control of this motor
  *        controller.
- * 
+ *
  * \details Open-loop ramp rates for the various control types.
  */
 class OpenLoopRampsConfigs : public ParentConfiguration {
@@ -28,11 +28,11 @@ public:
     /**
      * \brief If non-zero, this determines how much time to ramp from 0%
      * output to 100% during the open-loop DutyCycleOut control mode.
-     * 
+     *
      * This provides an easy way to limit the acceleration of the motor.
      * However, the acceleration and current draw of the motor can be
      * better restricted using current limits instead of a ramp rate.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0
@@ -42,11 +42,11 @@ public:
     /**
      * \brief If non-zero, this determines how much time to ramp from 0V
      * output to 12V during the open-loop VoltageOut control mode.
-     * 
+     *
      * This provides an easy way to limit the acceleration of the motor.
      * However, the acceleration and current draw of the motor can be
      * better restricted using current limits instead of a ramp rate.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0
@@ -56,28 +56,28 @@ public:
     /**
      * \brief If non-zero, this determines how much time to ramp from 0A
      * output to 300A during the open-loop TorqueCurrent control mode.
-     * 
+     *
      * Since TorqueCurrent is directly proportional to acceleration, this
      * ramp limits jerk instead of acceleration.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 10
      * - Default Value: 0
      * - Units: seconds
      */
     units::time::second_t TorqueOpenLoopRampPeriod = 0_s;
-    
+
     /**
      * \brief Modifies this configuration's DutyCycleOpenLoopRampPeriod parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * If non-zero, this determines how much time to ramp from 0% output
      * to 100% during the open-loop DutyCycleOut control mode.
-     * 
+     *
      * This provides an easy way to limit the acceleration of the motor.
      * However, the acceleration and current draw of the motor can be
      * better restricted using current limits instead of a ramp rate.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0
@@ -91,18 +91,18 @@ public:
         DutyCycleOpenLoopRampPeriod = std::move(newDutyCycleOpenLoopRampPeriod);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's VoltageOpenLoopRampPeriod parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * If non-zero, this determines how much time to ramp from 0V output
      * to 12V during the open-loop VoltageOut control mode.
-     * 
+     *
      * This provides an easy way to limit the acceleration of the motor.
      * However, the acceleration and current draw of the motor can be
      * better restricted using current limits instead of a ramp rate.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0
@@ -116,17 +116,17 @@ public:
         VoltageOpenLoopRampPeriod = std::move(newVoltageOpenLoopRampPeriod);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's TorqueOpenLoopRampPeriod parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * If non-zero, this determines how much time to ramp from 0A output
      * to 300A during the open-loop TorqueCurrent control mode.
-     * 
+     *
      * Since TorqueCurrent is directly proportional to acceleration, this
      * ramp limits jerk instead of acceleration.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 10
      * - Default Value: 0
@@ -141,7 +141,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

@@ -53,7 +53,7 @@ public:
      * \brief Requires Phoenix Pro and CANivore;
      *        Differential control with duty cycle average target and position
      *        difference target.
-     * 
+     *
      * \param AverageRequest Average DutyCycleOut request of the mechanism.
      * \param DifferentialRequest Differential PositionDutyCycle request of the
      *                            mechanism.
@@ -74,7 +74,7 @@ public:
     {
         return "Diff_DutyCycleOut_Position";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -89,7 +89,7 @@ public:
         AverageRequest = std::move(newAverageRequest);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -146,4 +146,3 @@ public:
 }
 }
 }
-

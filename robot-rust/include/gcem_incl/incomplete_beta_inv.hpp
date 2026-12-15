@@ -333,7 +333,7 @@ noexcept
  * @param b a real-valued, non-negative input.
  * @param p a real-valued input with values in the unit-interval.
  *
- * @return Computes the inverse incomplete beta function, a value \f$ x \f$ such that 
+ * @return Computes the inverse incomplete beta function, a value \f$ x \f$ such that
  * \f[ f(x) := \frac{\text{B}(x;\alpha,\beta)}{\text{B}(\alpha,\beta)} - p \f]
  * equal to zero, for a given \c p.
  * GCE-Math finds this root using Halley's method:

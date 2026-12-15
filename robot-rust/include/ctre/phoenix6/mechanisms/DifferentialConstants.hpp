@@ -59,7 +59,7 @@ struct DifferentialMotorConstants final {
 
     /**
      * \brief Name of the CAN bus the mechanism is on. Possible CAN bus strings are:
-     * 
+     *
      * - "rio" for the native roboRIO CAN bus
      * - CANivore name or serial number
      * - SocketCAN interface (non-FRC Linux only)
@@ -68,7 +68,7 @@ struct DifferentialMotorConstants final {
      *   - "rio" on roboRIO
      *   - "can0" on Linux
      *   - "*" on Windows
-     * 
+     *
      * Note that all devices must be on the same CAN bus.
      */
     std::string_view CANBusName = "";
@@ -91,7 +91,7 @@ struct DifferentialMotorConstants final {
     /**
      * \brief The ratio of sensor rotations to the differential mechanism's
      * difference output, where a ratio greater than 1 is a reduction.
-     * 
+     *
      * When not using a separate sensor on the difference axis, the sensor is
      * considered half of the difference between the two motor controllers'
      * mechanism positions/velocities. As a result, this should be set to the gear
@@ -109,40 +109,40 @@ struct DifferentialMotorConstants final {
     /**
      * \brief The initial configs used to configure the differential leader. The
      * default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the DifferentialMotorConstants class is available to be
      * changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#DifferentialSensorsConfigs (automatic based on the devices used)
-     * 
+     *
      */
     MotorConfigsT LeaderInitialConfigs = {};
     /**
      * \brief The initial configs used to configure the differential follower. The
      * default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the DifferentialMotorConstants class is available to be
      * changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#DifferentialSensorsConfigs (factory defaulted)
      * - configs#MotorOutputConfigs#Inverted (determined from #Alignment and the
      *   #LeaderInitialConfigs invert)
-     * 
+     *
      * If #FollowerUsesCommonLeaderConfigs is set to true (default), the following
      * configs are copied from #LeaderInitialConfigs:
-     * 
+     *
      * - configs#AudioConfigs
      * - configs#CurrentLimitsConfigs
      * - configs#MotorOutputConfigs (except configs#MotorOutputConfigs#Inverted)
      * - configs#TorqueCurrentConfigs
      * - configs#VoltageConfigs
-     * 
+     *
      */
     MotorConfigsT FollowerInitialConfigs = {};
     /**
@@ -151,12 +151,12 @@ struct DifferentialMotorConstants final {
      * list of configs that are copied is documented in #FollowerInitialConfigs.
      */
     bool FollowerUsesCommonLeaderConfigs = true;
-    
+
     /**
      * \brief Modifies the CANBusName parameter and returns itself.
      *
      * Name of the CAN bus the mechanism is on. Possible CAN bus strings are:
-     * 
+     *
      * - "rio" for the native roboRIO CAN bus
      * - CANivore name or serial number
      * - SocketCAN interface (non-FRC Linux only)
@@ -165,7 +165,7 @@ struct DifferentialMotorConstants final {
      *   - "rio" on roboRIO
      *   - "can0" on Linux
      *   - "*" on Windows
-     * 
+     *
      * Note that all devices must be on the same CAN bus.
      *
      * \param newCANBusName Parameter to modify
@@ -176,7 +176,7 @@ struct DifferentialMotorConstants final {
         this->CANBusName = newCANBusName;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the LeaderId parameter and returns itself.
      *
@@ -191,7 +191,7 @@ struct DifferentialMotorConstants final {
         this->LeaderId = newLeaderId;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the FollowerId parameter and returns itself.
      *
@@ -206,7 +206,7 @@ struct DifferentialMotorConstants final {
         this->FollowerId = newFollowerId;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the Alignment parameter and returns itself.
      *
@@ -221,13 +221,13 @@ struct DifferentialMotorConstants final {
         this->Alignment = newAlignment;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SensorToDifferentialRatio parameter and returns itself.
      *
      * The ratio of sensor rotations to the differential mechanism's difference
      * output, where a ratio greater than 1 is a reduction.
-     * 
+     *
      * When not using a separate sensor on the difference axis, the sensor is
      * considered half of the difference between the two motor controllers'
      * mechanism positions/velocities. As a result, this should be set to the gear
@@ -242,7 +242,7 @@ struct DifferentialMotorConstants final {
         this->SensorToDifferentialRatio = newSensorToDifferentialRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the ClosedLoopRate parameter and returns itself.
      *
@@ -259,21 +259,21 @@ struct DifferentialMotorConstants final {
         this->ClosedLoopRate = newClosedLoopRate;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the LeaderInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the differential leader. The default
      * value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the DifferentialMotorConstants class is available to be
      * changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#DifferentialSensorsConfigs (automatic based on the devices used)
-     * 
+     *
      *
      * \param newLeaderInitialConfigs Parameter to modify
      * \returns this object
@@ -283,32 +283,32 @@ struct DifferentialMotorConstants final {
         this->LeaderInitialConfigs = newLeaderInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the FollowerInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the differential follower. The default
      * value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the DifferentialMotorConstants class is available to be
      * changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#DifferentialSensorsConfigs (factory defaulted)
      * - configs#MotorOutputConfigs#Inverted (determined from #Alignment and the
      *   #LeaderInitialConfigs invert)
-     * 
+     *
      * If #FollowerUsesCommonLeaderConfigs is set to true (default), the following
      * configs are copied from #LeaderInitialConfigs:
-     * 
+     *
      * - configs#AudioConfigs
      * - configs#CurrentLimitsConfigs
      * - configs#MotorOutputConfigs (except configs#MotorOutputConfigs#Inverted)
      * - configs#TorqueCurrentConfigs
      * - configs#VoltageConfigs
-     * 
+     *
      *
      * \param newFollowerInitialConfigs Parameter to modify
      * \returns this object
@@ -318,7 +318,7 @@ struct DifferentialMotorConstants final {
         this->FollowerInitialConfigs = newFollowerInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the FollowerUsesCommonLeaderConfigs parameter and returns itself.
      *

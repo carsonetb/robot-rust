@@ -201,7 +201,7 @@ struct SwerveModuleConstants {
     units::dimensionless::scalar_t SteerMotorGearRatio = 0;
     /**
      * \brief Coupled gear ratio between the azimuth encoder and the drive motor.
-     * 
+     *
      * For a typical swerve module, the azimuth turn motor also drives the wheel a
      * nontrivial amount, which affects the accuracy of odometry and control. This
      * ratio represents the number of rotations of the drive motor caused by a
@@ -214,7 +214,7 @@ struct SwerveModuleConstants {
     units::length::meter_t WheelRadius = 0_m;
     /**
      * \brief The steer motor closed-loop gains.
-     * 
+     *
      * The steer motor uses the control ouput type specified by
      * #SteerMotorClosedLoopOutput and any SwerveModule#SteerRequestType. These
      * gains operate on azimuth rotations (after the gear ratio).
@@ -222,7 +222,7 @@ struct SwerveModuleConstants {
     configs::Slot0Configs SteerMotorGains = configs::Slot0Configs{};
     /**
      * \brief The drive motor closed-loop gains.
-     * 
+     *
      * When using closed-loop control, the drive motor uses the control output type
      * specified by #DriveMotorClosedLoopOutput and any closed-loop
      * SwerveModule#DriveRequestType. These gains operate on motor rotor rotations
@@ -252,26 +252,26 @@ struct SwerveModuleConstants {
     units::velocity::meters_per_second_t SpeedAt12Volts = 0_mps;
     /**
      * \brief Choose the motor used for the drive motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      */
     DriveMotorArrangement DriveMotorType = DriveMotorArrangement::TalonFX_Integrated;
     /**
      * \brief Choose the motor used for the steer motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      */
     SteerMotorArrangement SteerMotorType = SteerMotorArrangement::TalonFX_Integrated;
     /**
      * \brief Choose how the feedback sensors should be configured.
-     * 
+     *
      * If the robot does not support Pro, then this should be set to RemoteCANcoder.
      * Otherwise, users have the option to use either FusedCANcoder or SyncCANcoder
      * depending on if there is a risk that the CANcoder can fail in a way to
      * provide "good" data.
-     * 
+     *
      * If this is set to FusedCANcoder or SyncCANcoder when the steer motor is not
      * Pro-licensed, the device will automatically fall back to RemoteCANcoder and
      * report a UsingProFeatureOnUnlicensedDevice status code.
@@ -280,12 +280,12 @@ struct SwerveModuleConstants {
     /**
      * \brief The initial configs used to configure the drive motor of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode, overwritten with
      *   SwerveDrivetrain#ConfigNeutralMode)
      * - configs#MotorOutputConfigs#Inverted
@@ -297,18 +297,18 @@ struct SwerveModuleConstants {
      * - configs#CurrentLimitsConfigs#StatorCurrentLimitEnable (Enabled)
      * - configs#FeedbackConfigs#RotorToSensorRatio /
      *   configs#FeedbackConfigs#SensorToMechanismRatio (1.0)
-     * 
+     *
      */
     DriveMotorConfigsT DriveMotorInitialConfigs = {};
     /**
      * \brief The initial configs used to configure the steer motor of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode)
      * - configs#MotorOutputConfigs#Inverted
      *   (SwerveModuleConstants#SteerMotorInverted)
@@ -321,23 +321,23 @@ struct SwerveModuleConstants {
      * - configs#MotionMagicConfigs#MotionMagicExpo_kV /
      *   configs#MotionMagicConfigs#MotionMagicExpo_kA (Calculated from gear ratios)
      * - configs#ClosedLoopGeneralConfigs#ContinuousWrap (true)
-     * 
+     *
      */
     SteerMotorConfigsT SteerMotorInitialConfigs = {};
     /**
      * \brief The initial configs used to configure the azimuth encoder of the
      * swerve module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * For CANcoder, the list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MagnetSensorConfigs#MagnetOffset
      *   (SwerveModuleConstants#EncoderOffset)
      * - configs#MagnetSensorConfigs#SensorDirection
      *   (SwerveModuleConstants#EncoderInverted)
-     * 
+     *
      */
     EncoderConfigsT EncoderInitialConfigs = {};
     /**
@@ -356,7 +356,7 @@ struct SwerveModuleConstants {
      * \brief Simulated drive voltage required to overcome friction.
      */
     units::voltage::volt_t DriveFrictionVoltage = 0.2_V;
-    
+
     /**
      * \brief Modifies the SteerMotorId parameter and returns itself.
      *
@@ -370,7 +370,7 @@ struct SwerveModuleConstants {
         this->SteerMotorId = newSteerMotorId;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorId parameter and returns itself.
      *
@@ -384,7 +384,7 @@ struct SwerveModuleConstants {
         this->DriveMotorId = newDriveMotorId;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the EncoderId parameter and returns itself.
      *
@@ -398,7 +398,7 @@ struct SwerveModuleConstants {
         this->EncoderId = newEncoderId;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the EncoderOffset parameter and returns itself.
      *
@@ -412,7 +412,7 @@ struct SwerveModuleConstants {
         this->EncoderOffset = newEncoderOffset;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the LocationX parameter and returns itself.
      *
@@ -427,7 +427,7 @@ struct SwerveModuleConstants {
         this->LocationX = newLocationX;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the LocationY parameter and returns itself.
      *
@@ -442,7 +442,7 @@ struct SwerveModuleConstants {
         this->LocationY = newLocationY;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorInverted parameter and returns itself.
      *
@@ -456,7 +456,7 @@ struct SwerveModuleConstants {
         this->DriveMotorInverted = newDriveMotorInverted;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorInverted parameter and returns itself.
      *
@@ -472,7 +472,7 @@ struct SwerveModuleConstants {
         this->SteerMotorInverted = newSteerMotorInverted;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the EncoderInverted parameter and returns itself.
      *
@@ -488,7 +488,7 @@ struct SwerveModuleConstants {
         this->EncoderInverted = newEncoderInverted;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorGearRatio parameter and returns itself.
      *
@@ -502,7 +502,7 @@ struct SwerveModuleConstants {
         this->DriveMotorGearRatio = newDriveMotorGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorGearRatio parameter and returns itself.
      *
@@ -517,12 +517,12 @@ struct SwerveModuleConstants {
         this->SteerMotorGearRatio = newSteerMotorGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the CouplingGearRatio parameter and returns itself.
      *
      * Coupled gear ratio between the azimuth encoder and the drive motor.
-     * 
+     *
      * For a typical swerve module, the azimuth turn motor also drives the wheel a
      * nontrivial amount, which affects the accuracy of odometry and control. This
      * ratio represents the number of rotations of the drive motor caused by a
@@ -536,7 +536,7 @@ struct SwerveModuleConstants {
         this->CouplingGearRatio = newCouplingGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the WheelRadius parameter and returns itself.
      *
@@ -550,12 +550,12 @@ struct SwerveModuleConstants {
         this->WheelRadius = newWheelRadius;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorGains parameter and returns itself.
      *
      * The steer motor closed-loop gains.
-     * 
+     *
      * The steer motor uses the control ouput type specified by
      * #SteerMotorClosedLoopOutput and any SwerveModule#SteerRequestType. These
      * gains operate on azimuth rotations (after the gear ratio).
@@ -568,12 +568,12 @@ struct SwerveModuleConstants {
         this->SteerMotorGains = newSteerMotorGains;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorGains parameter and returns itself.
      *
      * The drive motor closed-loop gains.
-     * 
+     *
      * When using closed-loop control, the drive motor uses the control output type
      * specified by #DriveMotorClosedLoopOutput and any closed-loop
      * SwerveModule#DriveRequestType. These gains operate on motor rotor rotations
@@ -587,7 +587,7 @@ struct SwerveModuleConstants {
         this->DriveMotorGains = newDriveMotorGains;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorClosedLoopOutput parameter and returns itself.
      *
@@ -601,7 +601,7 @@ struct SwerveModuleConstants {
         this->SteerMotorClosedLoopOutput = newSteerMotorClosedLoopOutput;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorClosedLoopOutput parameter and returns itself.
      *
@@ -615,7 +615,7 @@ struct SwerveModuleConstants {
         this->DriveMotorClosedLoopOutput = newDriveMotorClosedLoopOutput;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SlipCurrent parameter and returns itself.
      *
@@ -630,7 +630,7 @@ struct SwerveModuleConstants {
         this->SlipCurrent = newSlipCurrent;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SpeedAt12Volts parameter and returns itself.
      *
@@ -648,12 +648,12 @@ struct SwerveModuleConstants {
         this->SpeedAt12Volts = newSpeedAt12Volts;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorType parameter and returns itself.
      *
      * Choose the motor used for the drive motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      *
@@ -665,12 +665,12 @@ struct SwerveModuleConstants {
         this->DriveMotorType = newDriveMotorType;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorType parameter and returns itself.
      *
      * Choose the motor used for the steer motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      *
@@ -682,17 +682,17 @@ struct SwerveModuleConstants {
         this->SteerMotorType = newSteerMotorType;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the FeedbackSource parameter and returns itself.
      *
      * Choose how the feedback sensors should be configured.
-     * 
+     *
      * If the robot does not support Pro, then this should be set to RemoteCANcoder.
      * Otherwise, users have the option to use either FusedCANcoder or SyncCANcoder
      * depending on if there is a risk that the CANcoder can fail in a way to
      * provide "good" data.
-     * 
+     *
      * If this is set to FusedCANcoder or SyncCANcoder when the steer motor is not
      * Pro-licensed, the device will automatically fall back to RemoteCANcoder and
      * report a UsingProFeatureOnUnlicensedDevice status code.
@@ -705,18 +705,18 @@ struct SwerveModuleConstants {
         this->FeedbackSource = newFeedbackSource;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the drive motor of the swerve module.
      * The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode, overwritten with
      *   SwerveDrivetrain#ConfigNeutralMode)
      * - configs#MotorOutputConfigs#Inverted
@@ -728,7 +728,7 @@ struct SwerveModuleConstants {
      * - configs#CurrentLimitsConfigs#StatorCurrentLimitEnable (Enabled)
      * - configs#FeedbackConfigs#RotorToSensorRatio /
      *   configs#FeedbackConfigs#SensorToMechanismRatio (1.0)
-     * 
+     *
      *
      * \param newDriveMotorInitialConfigs Parameter to modify
      * \returns this object
@@ -738,18 +738,18 @@ struct SwerveModuleConstants {
         this->DriveMotorInitialConfigs = newDriveMotorInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the steer motor of the swerve module.
      * The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode)
      * - configs#MotorOutputConfigs#Inverted
      *   (SwerveModuleConstants#SteerMotorInverted)
@@ -762,7 +762,7 @@ struct SwerveModuleConstants {
      * - configs#MotionMagicConfigs#MotionMagicExpo_kV /
      *   configs#MotionMagicConfigs#MotionMagicExpo_kA (Calculated from gear ratios)
      * - configs#ClosedLoopGeneralConfigs#ContinuousWrap (true)
-     * 
+     *
      *
      * \param newSteerMotorInitialConfigs Parameter to modify
      * \returns this object
@@ -772,23 +772,23 @@ struct SwerveModuleConstants {
         this->SteerMotorInitialConfigs = newSteerMotorInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the EncoderInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the azimuth encoder of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * For CANcoder, the list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MagnetSensorConfigs#MagnetOffset
      *   (SwerveModuleConstants#EncoderOffset)
      * - configs#MagnetSensorConfigs#SensorDirection
      *   (SwerveModuleConstants#EncoderInverted)
-     * 
+     *
      *
      * \param newEncoderInitialConfigs Parameter to modify
      * \returns this object
@@ -798,7 +798,7 @@ struct SwerveModuleConstants {
         this->EncoderInitialConfigs = newEncoderInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerInertia parameter and returns itself.
      *
@@ -812,7 +812,7 @@ struct SwerveModuleConstants {
         this->SteerInertia = newSteerInertia;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveInertia parameter and returns itself.
      *
@@ -826,7 +826,7 @@ struct SwerveModuleConstants {
         this->DriveInertia = newDriveInertia;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerFrictionVoltage parameter and returns itself.
      *
@@ -840,7 +840,7 @@ struct SwerveModuleConstants {
         this->SteerFrictionVoltage = newSteerFrictionVoltage;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveFrictionVoltage parameter and returns itself.
      *
@@ -854,7 +854,7 @@ struct SwerveModuleConstants {
         this->DriveFrictionVoltage = newDriveFrictionVoltage;
         return *this;
     }
-    
+
 };
 
 /**
@@ -880,7 +880,7 @@ struct SwerveModuleConstantsFactory {
     units::dimensionless::scalar_t SteerMotorGearRatio = 0;
     /**
      * \brief Coupled gear ratio between the azimuth encoder and the drive motor.
-     * 
+     *
      * For a typical swerve module, the azimuth turn motor also drives the wheel a
      * nontrivial amount, which affects the accuracy of odometry and control. This
      * ratio represents the number of rotations of the drive motor caused by a
@@ -893,7 +893,7 @@ struct SwerveModuleConstantsFactory {
     units::length::meter_t WheelRadius = 0_m;
     /**
      * \brief The steer motor closed-loop gains.
-     * 
+     *
      * The steer motor uses the control ouput type specified by
      * #SteerMotorClosedLoopOutput and any SwerveModule#SteerRequestType. These
      * gains operate on azimuth rotations (after the gear ratio).
@@ -901,7 +901,7 @@ struct SwerveModuleConstantsFactory {
     configs::Slot0Configs SteerMotorGains = configs::Slot0Configs{};
     /**
      * \brief The drive motor closed-loop gains.
-     * 
+     *
      * When using closed-loop control, the drive motor uses the control output type
      * specified by #DriveMotorClosedLoopOutput and any closed-loop
      * SwerveModule#DriveRequestType. These gains operate on motor rotor rotations
@@ -931,26 +931,26 @@ struct SwerveModuleConstantsFactory {
     units::velocity::meters_per_second_t SpeedAt12Volts = 0_mps;
     /**
      * \brief Choose the motor used for the drive motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      */
     DriveMotorArrangement DriveMotorType = DriveMotorArrangement::TalonFX_Integrated;
     /**
      * \brief Choose the motor used for the steer motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      */
     SteerMotorArrangement SteerMotorType = SteerMotorArrangement::TalonFX_Integrated;
     /**
      * \brief Choose how the feedback sensors should be configured.
-     * 
+     *
      * If the robot does not support Pro, then this should be set to RemoteCANcoder.
      * Otherwise, users have the option to use either FusedCANcoder or SyncCANcoder
      * depending on if there is a risk that the CANcoder can fail in a way to
      * provide "good" data.
-     * 
+     *
      * If this is set to FusedCANcoder or SyncCANcoder when the steer motor is not
      * Pro-licensed, the device will automatically fall back to RemoteCANcoder and
      * report a UsingProFeatureOnUnlicensedDevice status code.
@@ -959,12 +959,12 @@ struct SwerveModuleConstantsFactory {
     /**
      * \brief The initial configs used to configure the drive motor of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode, overwritten with
      *   SwerveDrivetrain#ConfigNeutralMode)
      * - configs#MotorOutputConfigs#Inverted
@@ -976,18 +976,18 @@ struct SwerveModuleConstantsFactory {
      * - configs#CurrentLimitsConfigs#StatorCurrentLimitEnable (Enabled)
      * - configs#FeedbackConfigs#RotorToSensorRatio /
      *   configs#FeedbackConfigs#SensorToMechanismRatio (1.0)
-     * 
+     *
      */
     DriveMotorConfigsT DriveMotorInitialConfigs = {};
     /**
      * \brief The initial configs used to configure the steer motor of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode)
      * - configs#MotorOutputConfigs#Inverted
      *   (SwerveModuleConstants#SteerMotorInverted)
@@ -1000,23 +1000,23 @@ struct SwerveModuleConstantsFactory {
      * - configs#MotionMagicConfigs#MotionMagicExpo_kV /
      *   configs#MotionMagicConfigs#MotionMagicExpo_kA (Calculated from gear ratios)
      * - configs#ClosedLoopGeneralConfigs#ContinuousWrap (true)
-     * 
+     *
      */
     SteerMotorConfigsT SteerMotorInitialConfigs = {};
     /**
      * \brief The initial configs used to configure the azimuth encoder of the
      * swerve module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * For CANcoder, the list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MagnetSensorConfigs#MagnetOffset
      *   (SwerveModuleConstants#EncoderOffset)
      * - configs#MagnetSensorConfigs#SensorDirection
      *   (SwerveModuleConstants#EncoderInverted)
-     * 
+     *
      */
     EncoderConfigsT EncoderInitialConfigs = {};
     /**
@@ -1035,7 +1035,7 @@ struct SwerveModuleConstantsFactory {
      * \brief Simulated drive voltage required to overcome friction.
      */
     units::voltage::volt_t DriveFrictionVoltage = 0.2_V;
-    
+
     /**
      * \brief Modifies the DriveMotorGearRatio parameter and returns itself.
      *
@@ -1049,7 +1049,7 @@ struct SwerveModuleConstantsFactory {
         this->DriveMotorGearRatio = newDriveMotorGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorGearRatio parameter and returns itself.
      *
@@ -1064,12 +1064,12 @@ struct SwerveModuleConstantsFactory {
         this->SteerMotorGearRatio = newSteerMotorGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the CouplingGearRatio parameter and returns itself.
      *
      * Coupled gear ratio between the azimuth encoder and the drive motor.
-     * 
+     *
      * For a typical swerve module, the azimuth turn motor also drives the wheel a
      * nontrivial amount, which affects the accuracy of odometry and control. This
      * ratio represents the number of rotations of the drive motor caused by a
@@ -1083,7 +1083,7 @@ struct SwerveModuleConstantsFactory {
         this->CouplingGearRatio = newCouplingGearRatio;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the WheelRadius parameter and returns itself.
      *
@@ -1097,12 +1097,12 @@ struct SwerveModuleConstantsFactory {
         this->WheelRadius = newWheelRadius;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorGains parameter and returns itself.
      *
      * The steer motor closed-loop gains.
-     * 
+     *
      * The steer motor uses the control ouput type specified by
      * #SteerMotorClosedLoopOutput and any SwerveModule#SteerRequestType. These
      * gains operate on azimuth rotations (after the gear ratio).
@@ -1115,12 +1115,12 @@ struct SwerveModuleConstantsFactory {
         this->SteerMotorGains = newSteerMotorGains;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorGains parameter and returns itself.
      *
      * The drive motor closed-loop gains.
-     * 
+     *
      * When using closed-loop control, the drive motor uses the control output type
      * specified by #DriveMotorClosedLoopOutput and any closed-loop
      * SwerveModule#DriveRequestType. These gains operate on motor rotor rotations
@@ -1134,7 +1134,7 @@ struct SwerveModuleConstantsFactory {
         this->DriveMotorGains = newDriveMotorGains;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorClosedLoopOutput parameter and returns itself.
      *
@@ -1148,7 +1148,7 @@ struct SwerveModuleConstantsFactory {
         this->SteerMotorClosedLoopOutput = newSteerMotorClosedLoopOutput;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorClosedLoopOutput parameter and returns itself.
      *
@@ -1162,7 +1162,7 @@ struct SwerveModuleConstantsFactory {
         this->DriveMotorClosedLoopOutput = newDriveMotorClosedLoopOutput;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SlipCurrent parameter and returns itself.
      *
@@ -1177,7 +1177,7 @@ struct SwerveModuleConstantsFactory {
         this->SlipCurrent = newSlipCurrent;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SpeedAt12Volts parameter and returns itself.
      *
@@ -1195,12 +1195,12 @@ struct SwerveModuleConstantsFactory {
         this->SpeedAt12Volts = newSpeedAt12Volts;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorType parameter and returns itself.
      *
      * Choose the motor used for the drive motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      *
@@ -1212,12 +1212,12 @@ struct SwerveModuleConstantsFactory {
         this->DriveMotorType = newDriveMotorType;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorType parameter and returns itself.
      *
      * Choose the motor used for the steer motor.
-     * 
+     *
      * If using a Talon FX, this should be set to TalonFX_Integrated. If using a
      * Talon FXS, this should be set to the motor attached to the Talon FXS.
      *
@@ -1229,17 +1229,17 @@ struct SwerveModuleConstantsFactory {
         this->SteerMotorType = newSteerMotorType;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the FeedbackSource parameter and returns itself.
      *
      * Choose how the feedback sensors should be configured.
-     * 
+     *
      * If the robot does not support Pro, then this should be set to RemoteCANcoder.
      * Otherwise, users have the option to use either FusedCANcoder or SyncCANcoder
      * depending on if there is a risk that the CANcoder can fail in a way to
      * provide "good" data.
-     * 
+     *
      * If this is set to FusedCANcoder or SyncCANcoder when the steer motor is not
      * Pro-licensed, the device will automatically fall back to RemoteCANcoder and
      * report a UsingProFeatureOnUnlicensedDevice status code.
@@ -1252,18 +1252,18 @@ struct SwerveModuleConstantsFactory {
         this->FeedbackSource = newFeedbackSource;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveMotorInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the drive motor of the swerve module.
      * The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode, overwritten with
      *   SwerveDrivetrain#ConfigNeutralMode)
      * - configs#MotorOutputConfigs#Inverted
@@ -1275,7 +1275,7 @@ struct SwerveModuleConstantsFactory {
      * - configs#CurrentLimitsConfigs#StatorCurrentLimitEnable (Enabled)
      * - configs#FeedbackConfigs#RotorToSensorRatio /
      *   configs#FeedbackConfigs#SensorToMechanismRatio (1.0)
-     * 
+     *
      *
      * \param newDriveMotorInitialConfigs Parameter to modify
      * \returns this object
@@ -1285,18 +1285,18 @@ struct SwerveModuleConstantsFactory {
         this->DriveMotorInitialConfigs = newDriveMotorInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerMotorInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the steer motor of the swerve module.
      * The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * The list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MotorOutputConfigs#NeutralMode (Brake mode)
      * - configs#MotorOutputConfigs#Inverted
      *   (SwerveModuleConstants#SteerMotorInverted)
@@ -1309,7 +1309,7 @@ struct SwerveModuleConstantsFactory {
      * - configs#MotionMagicConfigs#MotionMagicExpo_kV /
      *   configs#MotionMagicConfigs#MotionMagicExpo_kA (Calculated from gear ratios)
      * - configs#ClosedLoopGeneralConfigs#ContinuousWrap (true)
-     * 
+     *
      *
      * \param newSteerMotorInitialConfigs Parameter to modify
      * \returns this object
@@ -1319,23 +1319,23 @@ struct SwerveModuleConstantsFactory {
         this->SteerMotorInitialConfigs = newSteerMotorInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the EncoderInitialConfigs parameter and returns itself.
      *
      * The initial configs used to configure the azimuth encoder of the swerve
      * module. The default value is the factory-default.
-     * 
+     *
      * Users may change the initial configuration as they need. Any config that's
      * not referenced in the SwerveModuleConstants class is available to be changed.
-     * 
+     *
      * For CANcoder, the list of configs that will be overwritten is as follows:
-     * 
+     *
      * - configs#MagnetSensorConfigs#MagnetOffset
      *   (SwerveModuleConstants#EncoderOffset)
      * - configs#MagnetSensorConfigs#SensorDirection
      *   (SwerveModuleConstants#EncoderInverted)
-     * 
+     *
      *
      * \param newEncoderInitialConfigs Parameter to modify
      * \returns this object
@@ -1345,7 +1345,7 @@ struct SwerveModuleConstantsFactory {
         this->EncoderInitialConfigs = newEncoderInitialConfigs;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerInertia parameter and returns itself.
      *
@@ -1359,7 +1359,7 @@ struct SwerveModuleConstantsFactory {
         this->SteerInertia = newSteerInertia;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveInertia parameter and returns itself.
      *
@@ -1373,7 +1373,7 @@ struct SwerveModuleConstantsFactory {
         this->DriveInertia = newDriveInertia;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the SteerFrictionVoltage parameter and returns itself.
      *
@@ -1387,7 +1387,7 @@ struct SwerveModuleConstantsFactory {
         this->SteerFrictionVoltage = newSteerFrictionVoltage;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the DriveFrictionVoltage parameter and returns itself.
      *
@@ -1401,7 +1401,7 @@ struct SwerveModuleConstantsFactory {
         this->DriveFrictionVoltage = newDriveFrictionVoltage;
         return *this;
     }
-    
+
     /**
      * \brief Creates the constants for a swerve module with the given properties.
      *

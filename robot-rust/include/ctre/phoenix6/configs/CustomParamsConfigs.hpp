@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Custom Params.
- * 
+ *
  * \details Custom paramaters that have no real impact on controller.
  */
 class CustomParamsConfigs : public ParentConfiguration {
@@ -27,35 +27,35 @@ public:
     /**
      * \brief Custom parameter 0.  This is provided to allow
      * end-applications to store persistent information in the device.
-     * 
+     *
      * - Minimum Value: -32768
      * - Maximum Value: 32767
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     int CustomParam0 = 0;
     /**
      * \brief Custom parameter 1.  This is provided to allow
      * end-applications to store persistent information in the device.
-     * 
+     *
      * - Minimum Value: -32768
      * - Maximum Value: 32767
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      */
     int CustomParam1 = 0;
-    
+
     /**
      * \brief Modifies this configuration's CustomParam0 parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Custom parameter 0.  This is provided to allow end-applications to
      * store persistent information in the device.
-     * 
+     *
      * - Minimum Value: -32768
      * - Maximum Value: 32767
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newCustomParam0 Parameter to modify
      * \returns Itself
@@ -65,18 +65,18 @@ public:
         CustomParam0 = std::move(newCustomParam0);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's CustomParam1 parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Custom parameter 1.  This is provided to allow end-applications to
      * store persistent information in the device.
-     * 
+     *
      * - Minimum Value: -32768
      * - Maximum Value: 32767
      * - Default Value: 0
-     * - Units: 
+     * - Units:
      *
      * \param newCustomParam1 Parameter to modify
      * \returns Itself
@@ -87,7 +87,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

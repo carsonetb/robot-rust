@@ -52,7 +52,7 @@ public:
      * \brief Requires Phoenix Pro and CANivore;
      *        Differential control with velocity average target and velocity
      *        difference target using torque current control.
-     * 
+     *
      * \param AverageRequest Average VelocityTorqueCurrentFOC request of the
      *                       mechanism.
      * \param DifferentialRequest Differential VelocityTorqueCurrentFOC request of
@@ -74,7 +74,7 @@ public:
     {
         return "Diff_VelocityTorqueCurrentFOC_Velocity";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -89,7 +89,7 @@ public:
         AverageRequest = std::move(newAverageRequest);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -146,4 +146,3 @@ public:
 }
 }
 }
-

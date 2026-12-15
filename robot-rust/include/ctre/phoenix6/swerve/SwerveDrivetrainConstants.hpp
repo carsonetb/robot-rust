@@ -22,7 +22,7 @@ struct SwerveDrivetrainConstants {
     /**
      * \brief Name of the CAN bus the swerve drive is on. Possible CAN bus strings
      * are:
-     * 
+     *
      * - "rio" for the native roboRIO CAN bus
      * - CANivore name or serial number
      * - SocketCAN interface (non-FRC Linux only)
@@ -31,7 +31,7 @@ struct SwerveDrivetrainConstants {
      *   - "rio" on roboRIO
      *   - "can0" on Linux
      *   - "*" on Windows
-     * 
+     *
      * Note that all devices must be on the same CAN bus.
      */
     std::string_view CANBusName = "";
@@ -46,12 +46,12 @@ struct SwerveDrivetrainConstants {
      * will be overwritten with these configs.
      */
     std::optional<configs::Pigeon2Configuration> Pigeon2Configs = std::nullopt;
-    
+
     /**
      * \brief Modifies the CANBusName parameter and returns itself.
      *
      * Name of the CAN bus the swerve drive is on. Possible CAN bus strings are:
-     * 
+     *
      * - "rio" for the native roboRIO CAN bus
      * - CANivore name or serial number
      * - SocketCAN interface (non-FRC Linux only)
@@ -60,7 +60,7 @@ struct SwerveDrivetrainConstants {
      *   - "rio" on roboRIO
      *   - "can0" on Linux
      *   - "*" on Windows
-     * 
+     *
      * Note that all devices must be on the same CAN bus.
      *
      * \param newCANBusName Parameter to modify
@@ -71,7 +71,7 @@ struct SwerveDrivetrainConstants {
         this->CANBusName = newCANBusName;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the Pigeon2Id parameter and returns itself.
      *
@@ -85,7 +85,7 @@ struct SwerveDrivetrainConstants {
         this->Pigeon2Id = newPigeon2Id;
         return *this;
     }
-    
+
     /**
      * \brief Modifies the Pigeon2Configs parameter and returns itself.
      *
@@ -102,7 +102,7 @@ struct SwerveDrivetrainConstants {
         this->Pigeon2Configs = newPigeon2Configs;
         return *this;
     }
-    
+
 };
 
 }

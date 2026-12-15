@@ -268,7 +268,7 @@ public:
 
     /**
      * \brief Gets whether the drivetrain is on a CAN FD bus.
-     * 
+     *
      * \returns true if on CAN FD
      */
     bool IsOnCANFD() const
@@ -278,7 +278,7 @@ public:
 
     /**
      * \brief Gets the target odometry update frequency.
-     * 
+     *
      * \returns Target odometry update frequency
      */
     units::hertz_t GetOdometryFrequency() const
@@ -308,7 +308,7 @@ public:
 
     /**
      * \brief Gets a reference to the kinematics used for the drivetrain.
-     * 
+     *
      * \returns Swerve kinematics
      */
     impl::SwerveDriveKinematics const &GetKinematics() const
@@ -650,7 +650,7 @@ public:
 
     /**
      * \brief Gets the locations of the swerve modules.
-     * 
+     *
      * \returns Reference to the array of swerve module locations
      */
     std::vector<Translation2d> const &GetModuleLocations() const { return _drivetrain.GetModuleLocations(); }

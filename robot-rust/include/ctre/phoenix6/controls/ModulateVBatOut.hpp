@@ -18,11 +18,11 @@ namespace controls {
 /**
  * Modulates the CANdle VBat output to the specified duty cycle. This can be
  * used to control a single-color LED strip.
- * 
+ *
  * Note that configs::CANdleFeaturesConfigs::VBatOutputMode must be set to
  * signals::VBatOutputModeValue::Modulated.
- * 
- * 
+ *
+ *
  */
 class ModulateVBatOut final : public ControlRequest {
     ctre::phoenix::StatusCode SendRequest(const char *network, uint32_t deviceHash, std::shared_ptr<ControlRequest> &req) const override;
@@ -30,9 +30,9 @@ class ModulateVBatOut final : public ControlRequest {
 public:
     /**
      * \brief Proportion of VBat to output in fractional units between 0.0 and 1.0.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      */
     units::dimensionless::scalar_t Output;
 
@@ -54,12 +54,12 @@ public:
     /**
      * \brief Modulates the CANdle VBat output to the specified duty cycle. This can
      *        be used to control a single-color LED strip.
-     *        
+     *
      *        Note that configs::CANdleFeaturesConfigs::VBatOutputMode must be set
      *        to signals::VBatOutputModeValue::Modulated.
-     * 
-     * \details 
-     * 
+     *
+     * \details
+     *
      * \param Output Proportion of VBat to output in fractional units between 0.0
      *               and 1.0.
      */
@@ -78,15 +78,15 @@ public:
     {
         return "ModulateVBatOut";
     }
-    
+
     /**
      * \brief Modifies this Control Request's Output parameter and returns itself for
      *        method-chaining and easier to use request API.
      *
      * Proportion of VBat to output in fractional units between 0.0 and 1.0.
-     * 
+     *
      * - Units: fractional
-     * 
+     *
      *
      * \param newOutput Parameter to modify
      * \returns Itself
@@ -137,4 +137,3 @@ public:
 }
 }
 }
-

@@ -20,7 +20,7 @@
 
 /*
  * compile-time sine function using tan(x/2)
- * 
+ *
  * see eq. 5.4.8 in Numerical Recipes
  */
 

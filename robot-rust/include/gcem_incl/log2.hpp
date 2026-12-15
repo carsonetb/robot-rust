@@ -50,7 +50,7 @@ noexcept
  * Compile-time binary logarithm function
  *
  * @param x a real-valued input.
- * @return \f$ \log_2(x) \f$ using \f[ \log_{2}(x) = \frac{\log_e(x)}{\log_e(2)} \f] 
+ * @return \f$ \log_2(x) \f$ using \f[ \log_{2}(x) = \frac{\log_e(x)}{\log_e(2)} \f]
  */
 
 template<typename T>

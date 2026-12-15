@@ -1,8 +1,8 @@
 # Simulation
 
-Traditionally, robots use seperate code for competition and simulation in their subsystems. Usually, the differences are abstracted by an "IO" class, which has a competition and simulation implementation, but is used the same way by the subsystem either way. 
+Traditionally, robots use seperate code for competition and simulation in their subsystems. Usually, the differences are abstracted by an "IO" class, which has a competition and simulation implementation, but is used the same way by the subsystem either way.
 
-Here, we take that a step further by abstracting the differences away into the hardware types themselves (the motors, gyros, etc) so that robot code is exactly the same in competition and simulation. 
+Here, we take that a step further by abstracting the differences away into the hardware types themselves (the motors, gyros, etc) so that robot code is exactly the same in competition and simulation.
 
 Under the hood, hardware types take their inputs (set speed, set voltage), and send them to the simulator when their `simulate` method is called. The simulator runs after all robot code, and during the next call to `simulate` the simulator's outputs (position, velocity, supply voltage) are passed back into the hardware. The `simulate` function is called in both competition and simulation, but does nothing in competition.
 

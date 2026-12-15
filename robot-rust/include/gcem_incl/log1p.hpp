@@ -61,7 +61,7 @@ noexcept
             abs(x) > T(1e-04) ? \
             // if
                 log(T(1) + x) :
-            // else    
+            // else
                 log1p_compute(x) );
 }
 
@@ -71,7 +71,7 @@ noexcept
  * Compile-time natural-logarithm-plus-1 function
  *
  * @param x a real-valued input.
- * @return \f$ \log_e(x+1) \f$ using \f[ \log(x+1) = \sum_{k=1}^\infty \dfrac{(-1)^{k-1}x^k}{k}, \ \ |x| < 1 \f] 
+ * @return \f$ \log_e(x+1) \f$ using \f[ \log(x+1) = \sum_{k=1}^\infty \dfrac{(-1)^{k-1}x^k}{k}, \ \ |x| < 1 \f]
  */
 
 template<typename T>

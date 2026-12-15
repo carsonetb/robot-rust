@@ -103,7 +103,7 @@ noexcept
                 depth < GCEM_INCML_BETA_MAX_ITER ? \
                     // if
                         incomplete_beta_cf(a,b,z,c_j,d_j,f_j*c_j*d_j,depth+1) :
-                    // else 
+                    // else
                         f_j*c_j*d_j );
 }
 
@@ -129,7 +129,7 @@ incomplete_beta_begin(const T a, const T b, const T z)
 noexcept
 {
     return  ( (exp(a*log(z) + b*log(T(1)-z) - lbeta(a,b)) / a) * \
-                incomplete_beta_cf(a,b,z,T(1), 
+                incomplete_beta_cf(a,b,z,T(1),
                     incomplete_beta_d_update(a,b,z,T(1),0),
                     incomplete_beta_d_update(a,b,z,T(1),0),1)
             );

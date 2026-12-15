@@ -18,7 +18,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect Voltage control types.
- * 
+ *
  * \details Includes peak output voltages and other configs affecting
  *          voltage measurements.
  */
@@ -29,11 +29,11 @@ public:
     /**
      * \brief The time constant (in seconds) of the low-pass filter for
      * the supply voltage.
-     * 
+     *
      * \details This impacts the filtering for the reported supply
      * voltage, and any control strategies that use the supply voltage
      * (such as voltage control on a motor controller).
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 0.1
      * - Default Value: 0
@@ -42,7 +42,7 @@ public:
     units::time::second_t SupplyVoltageTimeConstant = 0_s;
     /**
      * \brief Maximum (forward) output during voltage based control modes.
-     * 
+     *
      * - Minimum Value: -32
      * - Maximum Value: 32
      * - Default Value: 16
@@ -51,25 +51,25 @@ public:
     units::voltage::volt_t PeakForwardVoltage = 16_V;
     /**
      * \brief Minimum (reverse) output during voltage based control modes.
-     * 
+     *
      * - Minimum Value: -32
      * - Maximum Value: 32
      * - Default Value: -16
      * - Units: V
      */
     units::voltage::volt_t PeakReverseVoltage = -16_V;
-    
+
     /**
      * \brief Modifies this configuration's SupplyVoltageTimeConstant parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The time constant (in seconds) of the low-pass filter for the
      * supply voltage.
-     * 
+     *
      * \details This impacts the filtering for the reported supply
      * voltage, and any control strategies that use the supply voltage
      * (such as voltage control on a motor controller).
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 0.1
      * - Default Value: 0
@@ -83,13 +83,13 @@ public:
         SupplyVoltageTimeConstant = std::move(newSupplyVoltageTimeConstant);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's PeakForwardVoltage parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Maximum (forward) output during voltage based control modes.
-     * 
+     *
      * - Minimum Value: -32
      * - Maximum Value: 32
      * - Default Value: 16
@@ -103,13 +103,13 @@ public:
         PeakForwardVoltage = std::move(newPeakForwardVoltage);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's PeakReverseVoltage parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Minimum (reverse) output during voltage based control modes.
-     * 
+     *
      * - Minimum Value: -32
      * - Maximum Value: 32
      * - Default Value: -16
@@ -124,7 +124,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

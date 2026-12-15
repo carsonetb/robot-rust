@@ -27,7 +27,7 @@ public:
      * boundary (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -52,7 +52,7 @@ public:
     /**
      * \brief Request neutral output of actuator. The applied brake type is
      *        determined by the NeutralMode configuration.
-     * 
+     *
      */
     constexpr NeutralOut() : ControlRequest{}
     {}
@@ -68,7 +68,7 @@ public:
     {
         return "NeutralOut";
     }
-    
+
     /**
      * \brief Modifies this Control Request's UseTimesync parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -77,7 +77,7 @@ public:
      * (requires Phoenix Pro and CANivore). This eliminates the impact of
      * nondeterministic network delays in exchange for a larger but deterministic
      * control latency.
-     * 
+     *
      * This requires setting the ControlTimesyncFreqHz config in MotorOutputConfigs.
      * Additionally, when this is enabled, the UpdateFreqHz of this request should
      * be set to 0 Hz.
@@ -131,4 +131,3 @@ public:
 }
 }
 }
-

@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect Torque Current control types.
- * 
+ *
  * \details Includes the maximum and minimum applied torque output and
  *          the neutral deadband used during TorqueCurrentFOC
  *          requests.
@@ -29,7 +29,7 @@ public:
     /**
      * \brief Maximum (forward) output during torque current based control
      * modes.
-     * 
+     *
      * - Minimum Value: -800
      * - Maximum Value: 800
      * - Default Value: 800
@@ -39,7 +39,7 @@ public:
     /**
      * \brief Minimum (reverse) output during torque current based control
      * modes.
-     * 
+     *
      * - Minimum Value: -800
      * - Maximum Value: 800
      * - Default Value: -800
@@ -49,20 +49,20 @@ public:
     /**
      * \brief Configures the output deadband during torque current based
      * control modes.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 25
      * - Default Value: 0.0
      * - Units: A
      */
     units::current::ampere_t TorqueNeutralDeadband = 0.0_A;
-    
+
     /**
      * \brief Modifies this configuration's PeakForwardTorqueCurrent parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Maximum (forward) output during torque current based control modes.
-     * 
+     *
      * - Minimum Value: -800
      * - Maximum Value: 800
      * - Default Value: 800
@@ -76,13 +76,13 @@ public:
         PeakForwardTorqueCurrent = std::move(newPeakForwardTorqueCurrent);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's PeakReverseTorqueCurrent parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Minimum (reverse) output during torque current based control modes.
-     * 
+     *
      * - Minimum Value: -800
      * - Maximum Value: 800
      * - Default Value: -800
@@ -96,14 +96,14 @@ public:
         PeakReverseTorqueCurrent = std::move(newPeakReverseTorqueCurrent);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's TorqueNeutralDeadband parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Configures the output deadband during torque current based control
      * modes.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 25
      * - Default Value: 0.0
@@ -118,7 +118,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

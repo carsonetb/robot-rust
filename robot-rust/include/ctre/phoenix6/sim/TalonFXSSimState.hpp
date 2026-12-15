@@ -64,7 +64,7 @@ namespace sim {
 		 */
 		ChassisReference ExtSensorOrientation;
 		/**
-		 * \brief The offset of an absolute external sensor attached to the Talon FXS 
+		 * \brief The offset of an absolute external sensor attached to the Talon FXS
 		 * relative to the robot chassis, in rotations. This offset is subtracted
 		 * from the Pulse Width position, allowing for a non-zero sensor offset
 		 * config to behave correctly in simulation.
@@ -136,7 +136,7 @@ namespace sim {
 		 * \brief Gets the simulated output torque current of the motor.
 		 *
 		 * \details Phoenix 6 simulation automatically calculates current.
-		 * 
+		 *
 		 * \returns Torque current applied to the motor in Amperes
 		 */
 		units::current::ampere_t GetTorqueCurrent() const;
@@ -200,7 +200,7 @@ namespace sim {
 
 		/**
 		 * \brief Sets the simulated voltage of the analog input pin on the TalonFXS data port.
-		 * 
+		 *
 		 * \param volts Voltage of the pin
 		 * \returns Status code
 		 */

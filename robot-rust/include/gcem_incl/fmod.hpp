@@ -61,7 +61,7 @@ noexcept
  * Compile-time remainder of division function
  * @param x a real-valued input.
  * @param y a real-valued input.
- * @return computes the floating-point remainder of \f$ x / y \f$ (rounded towards zero) using \f[ \text{fmod}(x,y) = x - \text{trunc}(x/y) \times y \f] 
+ * @return computes the floating-point remainder of \f$ x / y \f$ (rounded towards zero) using \f[ \text{fmod}(x,y) = x - \text{trunc}(x/y) \times y \f]
  */
 
 template<typename T1, typename T2>

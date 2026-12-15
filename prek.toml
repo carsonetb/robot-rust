@@ -1,0 +1,22 @@
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "check-added-large-files", args = [
+        "--maxkb=500",
+    ] },
+    { id = "check-merge-conflict" },
+    { id = "check-toml" },
+    { id = "trailing-whitespace" },
+    { id = "end-of-file-fixer" },
+]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "mdbook-build"
+name = "mdbook build"
+language = "system"
+entry = "mdbook build docs"
+files = "^docs/"
+pass_filenames = false

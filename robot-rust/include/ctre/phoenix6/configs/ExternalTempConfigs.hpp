@@ -21,11 +21,11 @@ namespace configs {
  * \brief Configs related to using an independent thermister for
  *        automatically disabling a motor when a threshold has been
  *        reached.
- * 
+ *
  * \details Configs are only used when Motor Arrangement is set to
  *          Custom Brushless Motor or Brushed.  Note this feature will
  *          only work device is not FRC-Locked.
- *          
+ *
  *          Users are responsible for ensuring that these configs are
  *          accurate to the motor. CTR Electronics is not responsible
  *          for damage caused by an incorrect custom motor
@@ -37,10 +37,10 @@ public:
 
     /**
      * \brief Threshold for thermal faulting a custom motor.
-     * 
+     *
      * \details The motor controller will fault if the connected motor
      * thermistor exceeds this value.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 150
      * - Default Value: 0
@@ -51,7 +51,7 @@ public:
      * \brief Beta K value for the connected NTC thermistor. This can
      * usually be determined by consulting the motor manufacturer data
      * sheet.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 8000
      * - Default Value: 0
@@ -62,7 +62,7 @@ public:
      * \brief The thermistor resistance for the connected NTC thermistor
      * as measured at 25'C. This can usually be determined by consulting
      * the motor manufacturer data sheet.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 400
      * - Default Value: 0
@@ -73,19 +73,19 @@ public:
      * \brief Whether a temperature sensor should be required for motor
      * control. This configuration is ignored in FRC environments and
      * defaults to Required.
-     * 
+     *
      */
     signals::TempSensorRequiredValue TempSensorRequired = signals::TempSensorRequiredValue::Required;
-    
+
     /**
      * \brief Modifies this configuration's ThermistorMaxTemperature parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Threshold for thermal faulting a custom motor.
-     * 
+     *
      * \details The motor controller will fault if the connected motor
      * thermistor exceeds this value.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 150
      * - Default Value: 0
@@ -99,14 +99,14 @@ public:
         ThermistorMaxTemperature = std::move(newThermistorMaxTemperature);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ThermistorBeta parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Beta K value for the connected NTC thermistor. This can usually be
      * determined by consulting the motor manufacturer data sheet.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 8000
      * - Default Value: 0
@@ -120,7 +120,7 @@ public:
         ThermistorBeta = std::move(newThermistorBeta);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ThermistorR0 parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -128,7 +128,7 @@ public:
      * The thermistor resistance for the connected NTC thermistor as
      * measured at 25'C. This can usually be determined by consulting the
      * motor manufacturer data sheet.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 400
      * - Default Value: 0
@@ -142,7 +142,7 @@ public:
         ThermistorR0 = std::move(newThermistorR0);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's TempSensorRequired parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -150,7 +150,7 @@ public:
      * Whether a temperature sensor should be required for motor control.
      * This configuration is ignored in FRC environments and defaults to
      * Required.
-     * 
+     *
      *
      * \param newTempSensorRequired Parameter to modify
      * \returns Itself
@@ -161,7 +161,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

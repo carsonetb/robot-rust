@@ -25,7 +25,7 @@ fn download(url: &str, so: &str, extension: &str) {
     for i in 0..archive.len() {
         let mut file = archive.by_index(i).unwrap();
         if file.name().ends_with(&format!(".{extension}")) {
-            let mut out = File::create(&dest).unwrap();
+            let mut out = File::create(dest).unwrap();
             copy(&mut file, &mut out).unwrap();
             return;
         }
@@ -55,7 +55,7 @@ fn local(path: &str, so: &str, extension: &str) {
         if file.name().contains(&format!(".{extension}"))
             && !file.name().contains(&format!(".{extension}.debug"))
         {
-            let mut out = File::create(&dest).unwrap();
+            let mut out = File::create(dest).unwrap();
             copy(&mut file, &mut out).unwrap();
             return;
         }
@@ -303,7 +303,7 @@ fn main() -> miette::Result<()> {
         if !dest.exists() {
             let home = home::home_dir().unwrap();
             let from = home.join(
-            &format!("wpilib/2026/maven/edu/wpi/first/ni-libraries/runtime/2026.1.2/runtime-2026.1.2-{classifier}.zip"),
+            format!("wpilib/2026/maven/edu/wpi/first/ni-libraries/runtime/2026.1.2/runtime-2026.1.2-{classifier}.zip"),
         );
             if !from.exists() {
                 panic!("Couldn't find file, is wpilib 2026 installed?");
@@ -338,7 +338,7 @@ fn main() -> miette::Result<()> {
     let bindings = bindgen::Builder::default()
         .header("wrapper.h")
         .clang_arg("-Iinclude")
-        .clang_arg(&format!("--target={target}"))
+        .clang_arg(format!("--target={target}"))
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
         .generate()
         .expect("Unable to generate bindings");
@@ -383,7 +383,7 @@ fn main() -> miette::Result<()> {
     }
 
     let include_path = PathBuf::from("include");
-    let mut builder = autocxx_build::Builder::new("src/ffi.rs", &[&include_path])
+    let mut builder = autocxx_build::Builder::new("src/ffi.rs", [&include_path])
         .extra_clang_args(dbg!(&clang_args))
         .build()?;
 

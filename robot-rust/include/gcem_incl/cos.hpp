@@ -53,7 +53,7 @@ noexcept
             is_nan(x) ? \
                 GCLIM<T>::quiet_NaN() :
             // indistinguishable from 0
-            GCLIM<T>::min() > abs(x) ? 
+            GCLIM<T>::min() > abs(x) ?
                 T(1) :
             // special cases: pi/2 and pi
             GCLIM<T>::min() > abs(x - T(GCEM_HALF_PI)) ? \

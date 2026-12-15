@@ -206,7 +206,7 @@ License Options
         The caniv tool may be used without monetary purchase.
 
         The Company licenses to You the right to use caniv to manage Devices.
-        
+
         Certain features may not be available without additional license purchase.
 
         caniv may be re-distributed only with expressed permission from the Company.
@@ -218,7 +218,7 @@ License Options
 
         Certain features may not be available without additional license purchase.
 
-        Phoenix Diagnostics Server may be re-distributed only with expressed 
+        Phoenix Diagnostics Server may be re-distributed only with expressed
         permission from the Company.
 
 Indemnification
@@ -320,4 +320,3 @@ Contact Us
 
     If you have any questions about this Agreement, You can contact Us via email:
     support@ctr-electronics.com
-

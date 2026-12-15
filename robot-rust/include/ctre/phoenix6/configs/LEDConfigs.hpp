@@ -18,7 +18,7 @@ namespace configs {
 
 /**
  * \brief Configs related to CANdle LED control.
- * 
+ *
  * \details All the configs related to controlling LEDs with the
  *          CANdle, including LED strip type and brightness.
  */
@@ -28,13 +28,13 @@ public:
 
     /**
      * \brief The type of LEDs that are being controlled.
-     * 
+     *
      */
     signals::StripTypeValue StripType = signals::StripTypeValue::GRB;
     /**
      * \brief The brightness scalar for all LEDs controlled. All LED
      * values sent to the CANdle will be scaled by this config.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 1.0
@@ -43,16 +43,16 @@ public:
     units::dimensionless::scalar_t BrightnessScalar = 1.0;
     /**
      * \brief The behavior of the LEDs when the control signal is lost.
-     * 
+     *
      */
     signals::LossOfSignalBehaviorValue LossOfSignalBehavior = signals::LossOfSignalBehaviorValue::KeepRunning;
-    
+
     /**
      * \brief Modifies this configuration's StripType parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The type of LEDs that are being controlled.
-     * 
+     *
      *
      * \param newStripType Parameter to modify
      * \returns Itself
@@ -62,14 +62,14 @@ public:
         StripType = std::move(newStripType);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's BrightnessScalar parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The brightness scalar for all LEDs controlled. All LED values sent
      * to the CANdle will be scaled by this config.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.0
      * - Default Value: 1.0
@@ -83,13 +83,13 @@ public:
         BrightnessScalar = std::move(newBrightnessScalar);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's LossOfSignalBehavior parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The behavior of the LEDs when the control signal is lost.
-     * 
+     *
      *
      * \param newLossOfSignalBehavior Parameter to modify
      * \returns Itself
@@ -100,7 +100,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

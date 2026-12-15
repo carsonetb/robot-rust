@@ -65,7 +65,7 @@ noexcept
             x > T(0) ? \
             // if
                 acos_compute(x) :
-            // else 
+            // else
                 T(GCEM_PI) - acos_compute(-x) );
 }
 

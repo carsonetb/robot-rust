@@ -43,7 +43,7 @@ noexcept
     return exp(exp_term*log(base));
 }
 
-template<typename T1, typename T2, typename TC = common_t<T1,T2>, 
+template<typename T1, typename T2, typename TC = common_t<T1,T2>,
          typename std::enable_if<!std::is_integral<T2>::value>::type* = nullptr>
 constexpr
 TC
@@ -56,7 +56,7 @@ noexcept
             pow_dbl(static_cast<TC>(base),static_cast<TC>(exp_term)) );
 }
 
-template<typename T1, typename T2, typename TC = common_t<T1,T2>, 
+template<typename T1, typename T2, typename TC = common_t<T1,T2>,
          typename std::enable_if<std::is_integral<T2>::value>::type* = nullptr>
 constexpr
 TC
@@ -71,7 +71,7 @@ noexcept
 /**
  * Compile-time power function
  *
- * @param base a real-valued input. 
+ * @param base a real-valued input.
  * @param exp_term a real-valued input.
  * @return Computes \c base raised to the power \c exp_term. In the case where \c exp_term is integral-valued, recursion by squaring is used, otherwise \f$ \text{base}^{\text{exp\_term}} = e^{\text{exp\_term} \log(\text{base})} \f$
  */

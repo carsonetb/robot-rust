@@ -45,7 +45,7 @@ noexcept
                 GCLIM<T>::quiet_NaN() :
             // indistinguishable from zero
             GCLIM<T>::min() > abs(x) ? \
-                T(1) : 
+                T(1) :
             // else
                 (exp(x) + exp(-x)) / T(2) );
 }

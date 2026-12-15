@@ -1,0 +1,41 @@
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "cargo-fmt"
+name = "cargo fmt"
+language = "system"
+entry = "cargo +nightly fmt --all -- --check"
+types = ["rust"]
+
+[[repos.hooks]]
+id = "cargo-check-default"
+name = "cargo check (default features)"
+language = "system"
+entry = "cargo check"
+types = ["rust"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-check-ctre-rev"
+name = "cargo check (ctre + rev)"
+language = "system"
+entry = "cargo check --features ctre --features rev"
+types = ["rust"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-check-examples"
+name = "cargo check (examples)"
+language = "system"
+entry = "cargo check --examples --all-features"
+types = ["rust"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-clippy"
+name = "cargo clippy (all features)"
+language = "system"
+entry = "cargo clippy --fix --all-features -- -D warnings"
+types = ["rust"]
+pass_filenames = false

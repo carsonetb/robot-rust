@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect audible components of the device.
- * 
+ *
  * \details Includes configuration for the beep on boot.
  */
 class AudioConfigs : public ParentConfiguration {
@@ -29,7 +29,7 @@ public:
      * useful for general debugging, and defaults to true.  If rotor is
      * moving during boot-up, the beep will not occur regardless of this
      * setting.
-     * 
+     *
      * - Default Value: True
      */
     bool BeepOnBoot = true;
@@ -38,7 +38,7 @@ public:
      * calls if device is disabled.  This is useful for general debugging,
      * and defaults to true.  Note that if the rotor is moving, the beep
      * will not occur regardless of this setting.
-     * 
+     *
      * - Default Value: True
      */
     bool BeepOnConfig = true;
@@ -48,11 +48,11 @@ public:
      * cases when music features are needed when disabled.  This setting
      * defaults to false.  Note that if the rotor is moving, music
      * features are always disabled regardless of this setting.
-     * 
+     *
      * - Default Value: False
      */
     bool AllowMusicDurDisable = false;
-    
+
     /**
      * \brief Modifies this configuration's BeepOnBoot parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -60,7 +60,7 @@ public:
      * If true, the TalonFX will beep during boot-up.  This is useful for
      * general debugging, and defaults to true.  If rotor is moving during
      * boot-up, the beep will not occur regardless of this setting.
-     * 
+     *
      * - Default Value: True
      *
      * \param newBeepOnBoot Parameter to modify
@@ -71,7 +71,7 @@ public:
         BeepOnBoot = std::move(newBeepOnBoot);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's BeepOnConfig parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -80,7 +80,7 @@ public:
      * device is disabled.  This is useful for general debugging, and
      * defaults to true.  Note that if the rotor is moving, the beep will
      * not occur regardless of this setting.
-     * 
+     *
      * - Default Value: True
      *
      * \param newBeepOnConfig Parameter to modify
@@ -91,7 +91,7 @@ public:
         BeepOnConfig = std::move(newBeepOnConfig);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's AllowMusicDurDisable parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -101,7 +101,7 @@ public:
      * when music features are needed when disabled.  This setting
      * defaults to false.  Note that if the rotor is moving, music
      * features are always disabled regardless of this setting.
-     * 
+     *
      * - Default Value: False
      *
      * \param newAllowMusicDurDisable Parameter to modify
@@ -113,7 +113,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

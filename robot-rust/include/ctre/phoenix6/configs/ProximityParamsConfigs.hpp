@@ -18,7 +18,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect the ToF Proximity detection
- * 
+ *
  * \details Includes proximity mode and the threshold for simple
  *          detection
  */
@@ -28,7 +28,7 @@ public:
 
     /**
      * \brief Threshold for object detection.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 4
      * - Default Value: 0.4
@@ -40,12 +40,12 @@ public:
      * be to trigger undetected and detected, respectively. This is used
      * to prevent bouncing between the detected and undetected states for
      * objects on the threshold.
-     * 
+     *
      * If the threshold is set to 0.1 meters, and the hysteresis is 0.01
      * meters, then an object needs to be within 0.09 meters to be
      * detected. After the object is first detected, the distance then
      * needs to exceed 0.11 meters to become undetected again.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0.01
@@ -55,26 +55,26 @@ public:
     /**
      * \brief The minimum allowable signal strength before determining the
      * measurement is valid.
-     * 
+     *
      * If the signal strength is particularly low, this typically means
      * the object is far away and there's fewer total samples to derive
      * the distance from. Set this value to be below the lowest strength
      * you see when you're detecting an object with the CANrange; the
      * default of 2500 is typically acceptable in most cases.
-     * 
+     *
      * - Minimum Value: 1
      * - Maximum Value: 15000
      * - Default Value: 2500
-     * - Units: 
+     * - Units:
      */
     units::dimensionless::scalar_t MinSignalStrengthForValidMeasurement = 2500;
-    
+
     /**
      * \brief Modifies this configuration's ProximityThreshold parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Threshold for object detection.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 4
      * - Default Value: 0.4
@@ -88,7 +88,7 @@ public:
         ProximityThreshold = std::move(newProximityThreshold);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ProximityHysteresis parameter and returns itself for
      *        method-chaining and easier to use config API.
@@ -97,12 +97,12 @@ public:
      * trigger undetected and detected, respectively. This is used to
      * prevent bouncing between the detected and undetected states for
      * objects on the threshold.
-     * 
+     *
      * If the threshold is set to 0.1 meters, and the hysteresis is 0.01
      * meters, then an object needs to be within 0.09 meters to be
      * detected. After the object is first detected, the distance then
      * needs to exceed 0.11 meters to become undetected again.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 1
      * - Default Value: 0.01
@@ -116,24 +116,24 @@ public:
         ProximityHysteresis = std::move(newProximityHysteresis);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's MinSignalStrengthForValidMeasurement parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * The minimum allowable signal strength before determining the
      * measurement is valid.
-     * 
+     *
      * If the signal strength is particularly low, this typically means
      * the object is far away and there's fewer total samples to derive
      * the distance from. Set this value to be below the lowest strength
      * you see when you're detecting an object with the CANrange; the
      * default of 2500 is typically acceptable in most cases.
-     * 
+     *
      * - Minimum Value: 1
      * - Maximum Value: 15000
      * - Default Value: 2500
-     * - Units: 
+     * - Units:
      *
      * \param newMinSignalStrengthForValidMeasurement Parameter to modify
      * \returns Itself
@@ -144,7 +144,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

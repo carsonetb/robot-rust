@@ -60,76 +60,76 @@ public:
      */
     bool FutureProofConfigs{true};
 
-    
+
     /**
      * \brief Custom Params.
-     * 
+     *
      * \details Custom paramaters that have no real impact on controller.
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - CustomParamsConfigs#CustomParam0
      * - CustomParamsConfigs#CustomParam1
-     * 
+     *
      */
     CustomParamsConfigs CustomParams;
-    
+
     /**
      * \brief Configs that affect the ToF sensor
-     * 
+     *
      * \details Includes Update mode and frequency
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - ToFParamsConfigs#UpdateMode
      * - ToFParamsConfigs#UpdateFrequency
-     * 
+     *
      */
     ToFParamsConfigs ToFParams;
-    
+
     /**
      * \brief Configs that affect the ToF Proximity detection
-     * 
+     *
      * \details Includes proximity mode and the threshold for simple
      *          detection
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - ProximityParamsConfigs#ProximityThreshold
      * - ProximityParamsConfigs#ProximityHysteresis
      * - ProximityParamsConfigs#MinSignalStrengthForValidMeasurement
-     * 
+     *
      */
     ProximityParamsConfigs ProximityParams;
-    
+
     /**
      * \brief Configs that affect the ToF Field of View
-     * 
+     *
      * \details Includes range and center configs
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - FovParamsConfigs#FOVCenterX
      * - FovParamsConfigs#FOVCenterY
      * - FovParamsConfigs#FOVRangeX
      * - FovParamsConfigs#FOVRangeY
-     * 
+     *
      */
     FovParamsConfigs FovParams;
-    
+
     /**
      * \brief Modifies this configuration's CustomParams parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Custom Params.
-     * 
+     *
      * \details Custom paramaters that have no real impact on controller.
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - CustomParamsConfigs#CustomParam0
      * - CustomParamsConfigs#CustomParam1
-     * 
+     *
      *
      * \param newCustomParams Parameter to modify
      * \returns Itself
@@ -139,20 +139,20 @@ public:
         CustomParams = std::move(newCustomParams);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ToFParams parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Configs that affect the ToF sensor
-     * 
+     *
      * \details Includes Update mode and frequency
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - ToFParamsConfigs#UpdateMode
      * - ToFParamsConfigs#UpdateFrequency
-     * 
+     *
      *
      * \param newToFParams Parameter to modify
      * \returns Itself
@@ -162,22 +162,22 @@ public:
         ToFParams = std::move(newToFParams);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ProximityParams parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Configs that affect the ToF Proximity detection
-     * 
+     *
      * \details Includes proximity mode and the threshold for simple
      *          detection
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - ProximityParamsConfigs#ProximityThreshold
      * - ProximityParamsConfigs#ProximityHysteresis
      * - ProximityParamsConfigs#MinSignalStrengthForValidMeasurement
-     * 
+     *
      *
      * \param newProximityParams Parameter to modify
      * \returns Itself
@@ -187,22 +187,22 @@ public:
         ProximityParams = std::move(newProximityParams);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's FovParams parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Configs that affect the ToF Field of View
-     * 
+     *
      * \details Includes range and center configs
-     * 
+     *
      * Parameter list:
-     * 
+     *
      * - FovParamsConfigs#FOVCenterX
      * - FovParamsConfigs#FOVCenterY
      * - FovParamsConfigs#FOVRangeX
      * - FovParamsConfigs#FOVRangeY
-     * 
+     *
      *
      * \param newFovParams Parameter to modify
      * \returns Itself
@@ -545,22 +545,22 @@ public:
         return ret;
     }
 
-    
+
     /**
      * \brief Clear the sticky faults in the device.
-     * 
-     * \details This typically has no impact on the device functionality. 
+     *
+     * \details This typically has no impact on the device functionality.
      * Instead, it just clears telemetry faults that are accessible via
      * API and Tuner Self-Test.
-     * 
+     *
      * This will wait up to #DefaultTimeoutSeconds.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFaults()
@@ -569,33 +569,33 @@ public:
     }
     /**
      * \brief Clear the sticky faults in the device.
-     * 
-     * \details This typically has no impact on the device functionality. 
+     *
+     * \details This typically has no impact on the device functionality.
      * Instead, it just clears telemetry faults that are accessible via
      * API and Tuner Self-Test.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFaults(units::time::second_t timeoutSeconds);
-    
+
     /**
      * \brief Clear sticky fault: Hardware fault occurred
-     * 
+     *
      * This will wait up to #DefaultTimeoutSeconds.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Hardware()
@@ -604,30 +604,30 @@ public:
     }
     /**
      * \brief Clear sticky fault: Hardware fault occurred
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Hardware(units::time::second_t timeoutSeconds);
-    
+
     /**
      * \brief Clear sticky fault: Device supply voltage dropped to near
      * brownout levels
-     * 
+     *
      * This will wait up to #DefaultTimeoutSeconds.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Undervoltage()
@@ -637,30 +637,30 @@ public:
     /**
      * \brief Clear sticky fault: Device supply voltage dropped to near
      * brownout levels
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Undervoltage(units::time::second_t timeoutSeconds);
-    
+
     /**
      * \brief Clear sticky fault: Device boot while detecting the enable
      * signal
-     * 
+     *
      * This will wait up to #DefaultTimeoutSeconds.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_BootDuringEnable()
@@ -670,30 +670,30 @@ public:
     /**
      * \brief Clear sticky fault: Device boot while detecting the enable
      * signal
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_BootDuringEnable(units::time::second_t timeoutSeconds);
-    
+
     /**
      * \brief Clear sticky fault: An unlicensed feature is in use, device
      * may not behave as expected.
-     * 
+     *
      * This will wait up to #DefaultTimeoutSeconds.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_UnlicensedFeatureInUse()
@@ -703,13 +703,13 @@ public:
     /**
      * \brief Clear sticky fault: An unlicensed feature is in use, device
      * may not behave as expected.
-     * 
+     *
      * This is available in the configurator in case the user wants
      * to initialize their device entirely without passing a device
      * reference down to the code that performs the initialization.
      * In this case, the user passes down the configurator object
      * and performs all the initialization code on the object.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -825,556 +825,556 @@ public:
     }
 
 
-        
+
     /**
      * \brief App Major Version number.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 255
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns VersionMajor Status Signal Object
      */
     StatusSignal<int> &GetVersionMajor(bool refresh = true);
-        
+
     /**
      * \brief App Minor Version number.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 255
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns VersionMinor Status Signal Object
      */
     StatusSignal<int> &GetVersionMinor(bool refresh = true);
-        
+
     /**
      * \brief App Bugfix Version number.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 255
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns VersionBugfix Status Signal Object
      */
     StatusSignal<int> &GetVersionBugfix(bool refresh = true);
-        
+
     /**
      * \brief App Build Version number.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 255
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns VersionBuild Status Signal Object
      */
     StatusSignal<int> &GetVersionBuild(bool refresh = true);
-        
+
     /**
      * \brief Full Version of firmware in device.  The format is a four
      * byte value.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 4294967295
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Version Status Signal Object
      */
     StatusSignal<int> &GetVersion(bool refresh = true);
-        
+
     /**
      * \brief Integer representing all fault flags reported by the device.
-     * 
+     *
      * \details These are device specific and are not used directly in
      * typical applications. Use the signal specific GetFault_*() methods
      * instead.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 4294967295
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns FaultField Status Signal Object
      */
     StatusSignal<int> &GetFaultField(bool refresh = true);
-        
+
     /**
      * \brief Integer representing all (persistent) sticky fault flags
      * reported by the device.
-     * 
+     *
      * \details These are device specific and are not used directly in
      * typical applications. Use the signal specific GetStickyFault_*()
      * methods instead.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 4294967295
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFaultField Status Signal Object
      */
     StatusSignal<int> &GetStickyFaultField(bool refresh = true);
-        
+
     /**
      * \brief Whether the device is Phoenix Pro licensed.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns IsProLicensed Status Signal Object
      */
     StatusSignal<bool> &GetIsProLicensed(bool refresh = true);
-        
+
     /**
      * \brief Measured supply voltage to the CANrange.
-     * 
+     *
      * - Minimum Value: 4
      * - Maximum Value: 16.75
      * - Default Value: 4
      * - Units: V
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns SupplyVoltage Status Signal Object
      */
     StatusSignal<units::voltage::volt_t> &GetSupplyVoltage(bool refresh = true);
-        
+
     /**
      * \brief Distance to the nearest object in the configured field of
      * view of the CANrange.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 65.535
      * - Default Value: 0
      * - Units: m
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Distance Status Signal Object
      */
     StatusSignal<units::length::meter_t> &GetDistance(bool refresh = true);
-        
+
     /**
      * \brief Timestamp of the most recent measurements. This is not
      * synchronized to any other clock source.
-     * 
+     *
      * Users can use this to check when the measurements are updated.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 65.535
      * - Default Value: 0
      * - Units: s
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns MeasurementTime Status Signal Object
      */
     StatusSignal<units::time::second_t> &GetMeasurementTime(bool refresh = true);
-        
+
     /**
      * \brief Approximate signal strength of the measurement. A higher
      * value indicates a higher strength of signal.
-     * 
+     *
      * A value of ~2500 is typical when detecting an object under
      * short-range conditions.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 65535
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns SignalStrength Status Signal Object
      */
     StatusSignal<units::dimensionless::scalar_t> &GetSignalStrength(bool refresh = true);
-        
+
     /**
      * \brief Whether the CANrange detects an object using the configured
      * proximity parameters.
-     * 
+     *
      * - Default Value: 0
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns IsDetected Status Signal Object
      */
     StatusSignal<bool> &GetIsDetected(bool refresh = true);
-        
+
     /**
      * \brief Health of the distance measurement.
-     * 
-     * 
+     *
+     *
      * Default Rates:
      * - CAN 2.0: 100.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns MeasurementHealth Status Signal Object
      */
     StatusSignal<signals::MeasurementHealthValue> &GetMeasurementHealth(bool refresh = true);
-        
+
     /**
      * \brief The amount of ambient infrared light that the sensor is
      * detecting. For ideal operation, this should be as low as possible.
-     * 
+     *
      * \details Short-range mode reduces the influence of ambient infrared
      * light.
-     * 
+     *
      * - Minimum Value: 0
      * - Maximum Value: 65535
      * - Default Value: 0
-     * - Units: 
-     * 
+     * - Units:
+     *
      * Default Rates:
      * - CAN 2.0: 20.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns AmbientSignal Status Signal Object
      */
     StatusSignal<units::dimensionless::scalar_t> &GetAmbientSignal(bool refresh = true);
-        
+
     /**
      * \brief Standard Deviation of the distance measurement.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 1.3107000000000002
      * - Default Value: 0
      * - Units: m
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 20.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns DistanceStdDev Status Signal Object
      */
     StatusSignal<units::length::meter_t> &GetDistanceStdDev(bool refresh = true);
-        
+
     /**
      * \brief The actual center of the FOV in the X direction. This takes
      * into account the user-configured FOVCenterX and FOVRangeX.
-     * 
+     *
      * - Minimum Value: -16.0
      * - Maximum Value: 15.875
      * - Default Value: 0
      * - Units: deg
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 4.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns RealFOVCenterX Status Signal Object
      */
     StatusSignal<units::angle::degree_t> &GetRealFOVCenterX(bool refresh = true);
-        
+
     /**
      * \brief The actual center of the FOV in the Y direction. This takes
      * into account the user-configured FOVCenterY and FOVRangeY.
-     * 
+     *
      * - Minimum Value: -16.0
      * - Maximum Value: 15.875
      * - Default Value: 0
      * - Units: deg
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 4.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns RealFOVCenterY Status Signal Object
      */
     StatusSignal<units::angle::degree_t> &GetRealFOVCenterY(bool refresh = true);
-        
+
     /**
      * \brief The actual range of the FOV in the X direction. This takes
      * into account the user-configured FOVRangeX.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 31.875
      * - Default Value: 0
      * - Units: deg
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 4.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns RealFOVRangeX Status Signal Object
      */
     StatusSignal<units::angle::degree_t> &GetRealFOVRangeX(bool refresh = true);
-        
+
     /**
      * \brief The actual range of the FOV in the Y direction. This takes
      * into account the user-configured FOVRangeY.
-     * 
+     *
      * - Minimum Value: 0.0
      * - Maximum Value: 31.875
      * - Default Value: 0
      * - Units: deg
-     * 
+     *
      * Default Rates:
      * - CAN 2.0: 4.0 Hz
      * - CAN FD: 100.0 Hz (TimeSynced with Pro)
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns RealFOVRangeY Status Signal Object
      */
     StatusSignal<units::angle::degree_t> &GetRealFOVRangeY(bool refresh = true);
-        
+
     /**
      * \brief Hardware fault occurred
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_Hardware Status Signal Object
      */
     StatusSignal<bool> &GetFault_Hardware(bool refresh = true);
-        
+
     /**
      * \brief Hardware fault occurred
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_Hardware Status Signal Object
      */
     StatusSignal<bool> &GetStickyFault_Hardware(bool refresh = true);
-        
+
     /**
      * \brief Device supply voltage dropped to near brownout levels
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_Undervoltage Status Signal Object
      */
     StatusSignal<bool> &GetFault_Undervoltage(bool refresh = true);
-        
+
     /**
      * \brief Device supply voltage dropped to near brownout levels
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_Undervoltage Status Signal Object
      */
     StatusSignal<bool> &GetStickyFault_Undervoltage(bool refresh = true);
-        
+
     /**
      * \brief Device boot while detecting the enable signal
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_BootDuringEnable Status Signal Object
      */
     StatusSignal<bool> &GetFault_BootDuringEnable(bool refresh = true);
-        
+
     /**
      * \brief Device boot while detecting the enable signal
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_BootDuringEnable Status Signal Object
      */
     StatusSignal<bool> &GetStickyFault_BootDuringEnable(bool refresh = true);
-        
+
     /**
      * \brief An unlicensed feature is in use, device may not behave as
      * expected.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns Fault_UnlicensedFeatureInUse Status Signal Object
      */
     StatusSignal<bool> &GetFault_UnlicensedFeatureInUse(bool refresh = true);
-        
+
     /**
      * \brief An unlicensed feature is in use, device may not behave as
      * expected.
-     * 
+     *
      * - Default Value: False
-     * 
+     *
      * Default Rates:
      * - CAN: 4.0 Hz
-     * 
+     *
      * This refreshes and returns a cached StatusSignal object.
-     * 
+     *
      * \param refresh Whether to refresh the StatusSignal before returning it;
      *                defaults to true
      * \returns StickyFault_UnlicensedFeatureInUse Status Signal Object
      */
     StatusSignal<bool> &GetStickyFault_UnlicensedFeatureInUse(bool refresh = true);
 
-    
 
-    
+
+
     /**
      * \brief Clear the sticky faults in the device.
-     * 
-     * \details This typically has no impact on the device functionality. 
+     *
+     * \details This typically has no impact on the device functionality.
      * Instead, it just clears telemetry faults that are accessible via
      * API and Tuner Self-Test.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1384,23 +1384,23 @@ public:
     }
     /**
      * \brief Clear the sticky faults in the device.
-     * 
-     * \details This typically has no impact on the device functionality. 
+     *
+     * \details This typically has no impact on the device functionality.
      * Instead, it just clears telemetry faults that are accessible via
      * API and Tuner Self-Test.
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFaults()
     {
         return ClearStickyFaults(0.100_s);
     }
-    
+
     /**
      * \brief Clear sticky fault: Hardware fault occurred
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1410,20 +1410,20 @@ public:
     }
     /**
      * \brief Clear sticky fault: Hardware fault occurred
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Hardware()
     {
         return ClearStickyFault_Hardware(0.100_s);
     }
-    
+
     /**
      * \brief Clear sticky fault: Device supply voltage dropped to near
      * brownout levels
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1434,20 +1434,20 @@ public:
     /**
      * \brief Clear sticky fault: Device supply voltage dropped to near
      * brownout levels
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_Undervoltage()
     {
         return ClearStickyFault_Undervoltage(0.100_s);
     }
-    
+
     /**
      * \brief Clear sticky fault: Device boot while detecting the enable
      * signal
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1458,20 +1458,20 @@ public:
     /**
      * \brief Clear sticky fault: Device boot while detecting the enable
      * signal
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_BootDuringEnable()
     {
         return ClearStickyFault_BootDuringEnable(0.100_s);
     }
-    
+
     /**
      * \brief Clear sticky fault: An unlicensed feature is in use, device
      * may not behave as expected.
-     * 
+     *
      * \param timeoutSeconds Maximum time to wait up to in seconds.
      * \returns StatusCode of the set command
      */
@@ -1482,9 +1482,9 @@ public:
     /**
      * \brief Clear sticky fault: An unlicensed feature is in use, device
      * may not behave as expected.
-     * 
+     *
      * This will wait up to 0.100 seconds (100ms) by default.
-     * 
+     *
      * \returns StatusCode of the set command
      */
     ctre::phoenix::StatusCode ClearStickyFault_UnlicensedFeatureInUse()
@@ -1502,4 +1502,3 @@ public:
 
 }
 }
-

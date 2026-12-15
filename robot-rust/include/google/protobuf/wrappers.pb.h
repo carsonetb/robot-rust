@@ -1451,7 +1451,7 @@ inline double DoubleValue::value() const {
   return _internal_value();
 }
 inline void DoubleValue::_internal_set_value(double value) {
-  
+
   _impl_.value_ = value;
 }
 inline void DoubleValue::set_value(double value) {
@@ -1475,7 +1475,7 @@ inline float FloatValue::value() const {
   return _internal_value();
 }
 inline void FloatValue::_internal_set_value(float value) {
-  
+
   _impl_.value_ = value;
 }
 inline void FloatValue::set_value(float value) {
@@ -1499,7 +1499,7 @@ inline int64_t Int64Value::value() const {
   return _internal_value();
 }
 inline void Int64Value::_internal_set_value(int64_t value) {
-  
+
   _impl_.value_ = value;
 }
 inline void Int64Value::set_value(int64_t value) {
@@ -1523,7 +1523,7 @@ inline uint64_t UInt64Value::value() const {
   return _internal_value();
 }
 inline void UInt64Value::_internal_set_value(uint64_t value) {
-  
+
   _impl_.value_ = value;
 }
 inline void UInt64Value::set_value(uint64_t value) {
@@ -1547,7 +1547,7 @@ inline int32_t Int32Value::value() const {
   return _internal_value();
 }
 inline void Int32Value::_internal_set_value(int32_t value) {
-  
+
   _impl_.value_ = value;
 }
 inline void Int32Value::set_value(int32_t value) {
@@ -1571,7 +1571,7 @@ inline uint32_t UInt32Value::value() const {
   return _internal_value();
 }
 inline void UInt32Value::_internal_set_value(uint32_t value) {
-  
+
   _impl_.value_ = value;
 }
 inline void UInt32Value::set_value(uint32_t value) {
@@ -1595,7 +1595,7 @@ inline bool BoolValue::value() const {
   return _internal_value();
 }
 inline void BoolValue::_internal_set_value(bool value) {
-  
+
   _impl_.value_ = value;
 }
 inline void BoolValue::set_value(bool value) {
@@ -1618,7 +1618,7 @@ inline const std::string& StringValue::value() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void StringValue::set_value(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.value_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:google.protobuf.StringValue.value)
 }
@@ -1631,11 +1631,11 @@ inline const std::string& StringValue::_internal_value() const {
   return _impl_.value_.Get();
 }
 inline void StringValue::_internal_set_value(const std::string& value) {
-  
+
   _impl_.value_.Set(value, GetArenaForAllocation());
 }
 inline std::string* StringValue::_internal_mutable_value() {
-  
+
   return _impl_.value_.Mutable(GetArenaForAllocation());
 }
 inline std::string* StringValue::release_value() {
@@ -1644,9 +1644,9 @@ inline std::string* StringValue::release_value() {
 }
 inline void StringValue::set_allocated_value(std::string* value) {
   if (value != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.value_.SetAllocated(value, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
@@ -1672,7 +1672,7 @@ inline const std::string& BytesValue::value() const {
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
 void BytesValue::set_value(ArgT0&& arg0, ArgT... args) {
- 
+
  _impl_.value_.SetBytes(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
   // @@protoc_insertion_point(field_set:google.protobuf.BytesValue.value)
 }
@@ -1685,11 +1685,11 @@ inline const std::string& BytesValue::_internal_value() const {
   return _impl_.value_.Get();
 }
 inline void BytesValue::_internal_set_value(const std::string& value) {
-  
+
   _impl_.value_.Set(value, GetArenaForAllocation());
 }
 inline std::string* BytesValue::_internal_mutable_value() {
-  
+
   return _impl_.value_.Mutable(GetArenaForAllocation());
 }
 inline std::string* BytesValue::release_value() {
@@ -1698,9 +1698,9 @@ inline std::string* BytesValue::release_value() {
 }
 inline void BytesValue::set_allocated_value(std::string* value) {
   if (value != nullptr) {
-    
+
   } else {
-    
+
   }
   _impl_.value_.SetAllocated(value, GetArenaForAllocation());
 #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING

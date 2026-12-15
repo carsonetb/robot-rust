@@ -17,7 +17,7 @@ namespace configs {
 
 /**
  * \brief Configs that affect how software-limit switches behave.
- * 
+ *
  * \details Includes enabling software-limit switches and the
  *          threshold at which they are tripped.
  */
@@ -28,21 +28,21 @@ public:
     /**
      * \brief If enabled, the motor output is set to neutral if position
      * exceeds ForwardSoftLimitThreshold and forward output is requested.
-     * 
+     *
      * - Default Value: False
      */
     bool ForwardSoftLimitEnable = false;
     /**
      * \brief If enabled, the motor output is set to neutral if position
      * exceeds ReverseSoftLimitThreshold and reverse output is requested.
-     * 
+     *
      * - Default Value: False
      */
     bool ReverseSoftLimitEnable = false;
     /**
      * \brief Position threshold for forward soft limit features.
      * ForwardSoftLimitEnable must be enabled for this to take effect.
-     * 
+     *
      * - Minimum Value: -3.4e+38
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
@@ -52,21 +52,21 @@ public:
     /**
      * \brief Position threshold for reverse soft limit features.
      * ReverseSoftLimitEnable must be enabled for this to take effect.
-     * 
+     *
      * - Minimum Value: -3.4e+38
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
      * - Units: rotations
      */
     units::angle::turn_t ReverseSoftLimitThreshold = 0_tr;
-    
+
     /**
      * \brief Modifies this configuration's ForwardSoftLimitEnable parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * If enabled, the motor output is set to neutral if position exceeds
      * ForwardSoftLimitThreshold and forward output is requested.
-     * 
+     *
      * - Default Value: False
      *
      * \param newForwardSoftLimitEnable Parameter to modify
@@ -77,14 +77,14 @@ public:
         ForwardSoftLimitEnable = std::move(newForwardSoftLimitEnable);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ReverseSoftLimitEnable parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * If enabled, the motor output is set to neutral if position exceeds
      * ReverseSoftLimitThreshold and reverse output is requested.
-     * 
+     *
      * - Default Value: False
      *
      * \param newReverseSoftLimitEnable Parameter to modify
@@ -95,14 +95,14 @@ public:
         ReverseSoftLimitEnable = std::move(newReverseSoftLimitEnable);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ForwardSoftLimitThreshold parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Position threshold for forward soft limit features.
      * ForwardSoftLimitEnable must be enabled for this to take effect.
-     * 
+     *
      * - Minimum Value: -3.4e+38
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
@@ -116,14 +116,14 @@ public:
         ForwardSoftLimitThreshold = std::move(newForwardSoftLimitThreshold);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this configuration's ReverseSoftLimitThreshold parameter and returns itself for
      *        method-chaining and easier to use config API.
      *
      * Position threshold for reverse soft limit features.
      * ReverseSoftLimitEnable must be enabled for this to take effect.
-     * 
+     *
      * - Minimum Value: -3.4e+38
      * - Maximum Value: 3.4e+38
      * - Default Value: 0
@@ -138,7 +138,7 @@ public:
         return *this;
     }
 
-    
+
 
     std::string ToString() const override;
 

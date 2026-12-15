@@ -53,7 +53,7 @@ public:
      * \brief Requires Phoenix Pro and CANivore;
      *        Differential control with position average target and velocity
      *        difference target using voltage control.
-     * 
+     *
      * \param AverageRequest Average PositionVoltage request of the mechanism.
      * \param DifferentialRequest Differential VelocityVoltage request of the
      *                            mechanism.
@@ -74,7 +74,7 @@ public:
     {
         return "Diff_PositionVoltage_Velocity";
     }
-    
+
     /**
      * \brief Modifies this Control Request's AverageRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -89,7 +89,7 @@ public:
         AverageRequest = std::move(newAverageRequest);
         return *this;
     }
-    
+
     /**
      * \brief Modifies this Control Request's DifferentialRequest parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -146,4 +146,3 @@ public:
 }
 }
 }
-

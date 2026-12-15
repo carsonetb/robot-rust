@@ -17,14 +17,14 @@ namespace controls {
 /**
  * Follow the motor output of another Talon while ignoring the leader's invert
  * setting.
- * 
+ *
  * The follower will atomically change its output type when it receives the leader's latest output status
  * signal (DutyCycle, MotorVoltage, TorqueCurrent). If Talon is in torque control, the torque is copied -
  * which will increase the total torque applied. If Talon is in duty cycle output control, the duty cycle is
  * matched. If Talon is in voltage output control, the motor voltage is matched. Motor direction is strictly
  * determined by the configured invert and not the leader. If you want motor direction to match or oppose the
  * leader, use Follower instead.
- * 
+ *
  * The leader must ensure the status signal corresponding to its control output type (DutyCycle, MotorVoltage,
  * TorqueCurrent) is enabled. The update rate of the status signal determines the update rate of the
  * follower's output and should be no slower than 20 Hz.
@@ -56,7 +56,7 @@ public:
     /**
      * \brief Follow the motor output of another Talon while ignoring the leader's
      *        invert setting.
-     * 
+     *
      * \details The follower will atomically change its output type when it receives
      *          the leader's latest output status signal (DutyCycle, MotorVoltage,
      *          TorqueCurrent). If Talon is in torque control, the torque is copied
@@ -66,12 +66,12 @@ public:
      *          direction is strictly determined by the configured invert and not
      *          the leader. If you want motor direction to match or oppose the
      *          leader, use Follower instead.
-     *          
+     *
      *          The leader must ensure the status signal corresponding to its
      *          control output type (DutyCycle, MotorVoltage, TorqueCurrent) is
      *          enabled. The update rate of the status signal determines the update
      *          rate of the follower's output and should be no slower than 20 Hz.
-     * 
+     *
      * \param LeaderID Device ID of the leader to follow.
      */
     constexpr StrictFollower(int LeaderID) : ControlRequest{},
@@ -89,7 +89,7 @@ public:
     {
         return "StrictFollower";
     }
-    
+
     /**
      * \brief Modifies this Control Request's LeaderID parameter and returns itself for
      *        method-chaining and easier to use request API.
@@ -145,4 +145,3 @@ public:
 }
 }
 }
-

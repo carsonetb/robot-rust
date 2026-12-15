@@ -57,7 +57,7 @@ noexcept
             abs(x) > T(1e-04) ? \
             // if
                 exp(x) - T(1) :
-            // else    
+            // else
                 expm1_compute(x) );
 }
 
@@ -67,7 +67,7 @@ noexcept
  * Compile-time exponential-minus-1 function
  *
  * @param x a real-valued input.
- * @return \f$ \exp(x) - 1 \f$ using \f[ \exp(x) = \sum_{k=0}^\infty \dfrac{x^k}{k!} \f] 
+ * @return \f$ \exp(x) - 1 \f$ using \f[ \exp(x) = \sum_{k=0}^\infty \dfrac{x^k}{k!} \f]
  */
 
 template<typename T>

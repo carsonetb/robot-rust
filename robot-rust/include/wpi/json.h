@@ -3997,7 +3997,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return o << j;
     }
 #endif  // JSON_NO_IO
-    
+
     friend raw_ostream& operator<<(raw_ostream& o, const basic_json& j)
     {
         j.dump(o, 0);

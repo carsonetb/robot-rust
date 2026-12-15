@@ -1,0 +1,17 @@
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "cargo-fmt"
+name = "cargo fmt"
+language = "system"
+entry = "cargo +nightly fmt --all -- --check"
+types = ["rust"]
+
+[[repos.hooks]]
+id = "cargo-check"
+name = "cargo check"
+language = "system"
+entry = "cargo check"
+types = ["rust"]
+pass_filenames = false

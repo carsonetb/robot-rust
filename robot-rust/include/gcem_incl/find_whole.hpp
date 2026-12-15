@@ -38,9 +38,9 @@ find_whole(const T x)
 noexcept
 {
     return( abs(x - internal::floor_check(x)) >= T(0.5) ? \
-            // if 
+            // if
                 static_cast<llint_t>(internal::floor_check(x) + sgn(x)) :
-            // else 
+            // else
                 static_cast<llint_t>(internal::floor_check(x)) );
 }
 

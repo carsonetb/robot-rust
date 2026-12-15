@@ -169,7 +169,7 @@ noexcept
                 T(0) :
             // else
                 x < T(0) ? \
-                    - erf_begin(-x) : 
+                    - erf_begin(-x) :
                       erf_begin( x) );
 }
 
