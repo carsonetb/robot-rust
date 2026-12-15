@@ -65,16 +65,14 @@ autocxx::include_cpp! {
 
     generate!("LimelightHelpers::PoseEstimate")
     generate_pod!("LimelightHelpers::RawDetection")
+    derive!("LimelightHelpers::RawDetection", "Clone")
     generate_pod!("LimelightHelpers::RawTarget")
+    derive!("LimelightHelpers::RawTarget", "Clone")
     generate_pod!("LimelightHelpers::RawFiducial")
+    derive!("LimelightHelpers::RawFiducial", "Clone")
     generate_pod!("LimelightHelpers::IMUData")
+    derive!("LimelightHelpers::IMUData", "Clone")
     generate!("LimelightHelpers::Flush")
-    generate!("LimelightHelpers::getLimelightNTDouble")
-    generate!("LimelightHelpers::getLimelightNTDoubleArray")
-    generate!("LimelightHelpers::getLimelightNTString")
-    generate!("LimelightHelpers::getLimelightNTStringArray")
-    generate!("LimelightHelpers::setLimelightNTDouble")
-    generate!("LimelightHelpers::setLimelightNTDoubleArray")
     generate!("LimelightHelpers::getTV")
     generate!("LimelightHelpers::getTX")
     generate!("LimelightHelpers::getTY")
@@ -143,6 +141,9 @@ autocxx::include_cpp! {
     generate!("LimelightHelpers::getIMUData")
     generate!("LimelightHelpers::SetupPortForwarding")
     generate!("LimelightHelpers::SetupPortForwardingUSB")
+    generate_pod!("LimelightHelpers::FFIPoint")
+    generate!("LimelightHelpers::pose_estimate_pose2d")
+    generate!("LimelightHelpers::pose_estimate_timestamp")
 
     generate!("LimelightHelpers::LimelightResultsClass")
     generate!("LimelightHelpers::getLatestResults")
@@ -377,7 +378,7 @@ autocxx::include_cpp! {
 
     block!("wpi::SendableBuilder")
     block!("wpi::Sendable")
-    block!("wpi::SendableRegistry")
+    // block!("wpi::SendableRegistry")
 }
 
 pub mod talon {

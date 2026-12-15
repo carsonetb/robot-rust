@@ -10,15 +10,15 @@ exclude = ["*.so", "*.so.*"]
 
 [build-dependencies]
 bindgen = "0.73.2"
-autocxx-build = "0.27"
-miette = { version = "5.10", features = ["fancy"] }
+autocxx-build = "0.31"
+miette = { version = "7", features = ["fancy"] }
 reqwest = { version = "0.11", features = ["blocking"] }
 zip = "0.6"
 home = "0.5"
 
 [dependencies]
-autocxx = "0.30.0"
-cxx = "1.0.206"
+autocxx = "0.31.0"
+cxx = "1.0"
 frc_autolog_macro = "0.1"
 uom = "0.38.0"
 bevy_ecs = { version = "0.20.1", features = ["debug", "trace"] }

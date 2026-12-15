@@ -20,6 +20,7 @@
 #include <chrono>
 #include <cstring>
 #include <iostream>
+#include <tuple>
 
 #include "networktables/NetworkTable.h"
 #include "networktables/NetworkTableEntry.h"
@@ -860,9 +861,10 @@ namespace LimelightHelpers {
    * @param limelightName Name of the Limelight camera
    * @param validIDs Vector of valid AprilTag IDs to track
    */
-  inline void SetFiducialIDFiltersOverride(const std::string& limelightName, const std::vector<int>& validIDs) {
-    std::vector<double> validIDsDouble(validIDs.begin(), validIDs.end());
-    setLimelightNTDoubleArray(limelightName, "fiducial_id_filters_set", validIDsDouble);
+  // FUNCTION MODIFIED FROM SOURCE:
+  // Modified int parameter type to be int32_t
+  inline void SetFiducialIDFiltersOverride(const std::string& limelightName, const std::vector<double>& validIDs) {
+    setLimelightNTDoubleArray(limelightName, "fiducial_id_filters_set", validIDs);
   }
 
   /**
@@ -2004,4 +2006,21 @@ namespace LimelightHelpers {
       return LimelightResultsClass();
     }
   }
+
+  // additional helpers
+
+  struct FFIPoint {
+      double x;
+      double y;
+      double rot;
+  };
+
+  inline FFIPoint pose_estimate_pose2d(const PoseEstimate& estimate) {
+      return FFIPoint(estimate.pose.X().value(), estimate.pose.Y().value(), estimate.pose.Rotation().Radians().value());
+  }
+
+  inline double pose_estimate_timestamp(const PoseEstimate& estimate) {
+      return estimate.timestampSeconds.value();
+  }
 }  // namespace LimelightHelpers
+

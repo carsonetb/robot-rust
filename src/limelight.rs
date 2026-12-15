@@ -1,4 +1,13 @@
-use crate::ffi::limelight::*;
+use std::fmt::Display;
+
+use autocxx::WithinUniquePtr;
+use cxx::CxxVector;
+
+use crate::math::{Pose2D, Rotation2D};
+use crate::units::*;
+use crate::{ffi::limelight::*, math::Vec2};
+
+pub use crate::ffi::limelight::{IMUData, RawDetection, RawFiducial, RawTarget};
 
 macro_rules! limelight_functions {
     {
@@ -45,6 +54,21 @@ macro_rules! limelight_vec_functions {
     };
 }
 
+macro_rules! limelight_setter_functions {
+    {
+        $(
+            $rust_name:ident$(($($param:ident: $param_type:ty),+))? = $cxx_name:ident$(($($pass:expr),+))?,
+        )*
+    } => {
+        $(
+            pub fn $rust_name(&mut self$(, $($param: $param_type),+)?) {
+                cxx::let_cxx_string!(name = self.name.clone());
+                $cxx_name(&name$(, $($pass),+)?);
+            }
+        )+
+    };
+}
+
 pub struct Limelight {
     pub name: String,
 }
@@ -69,6 +93,7 @@ impl Limelight {
         get_current_pipeline_index -> f64 = getCurrentPipelineIndex,
         get_fiducial_id -> f64 = getFiducialID,
         get_heartbeat -> f64 = getHeartbeat,
+        get_imu_data -> IMUData = getIMUData,
     }
 
     limelight_string_functions! {
@@ -91,6 +116,34 @@ impl Limelight {
         get_target_pose_robot_space<f64> = getTargetPose_RobotSpace,
         get_target_color<f64> = getTargetColor,
         get_corner_coordinates<f64> = getCornerCoordinates,
+        get_raw_fiducials<RawFiducial> = getRawFiducials,
+        get_raw_detections<RawDetection> = getRawDetections,
+        get_raw_targets<RawTarget> = getRawTargets,
+    }
+
+    limelight_setter_functions! {
+        set_pipeline_index(index: i32) = setPipelineIndex(autocxx::c_int(index)),
+        set_priority_tag_id(id: i32) = setPriorityTagID(autocxx::c_int(id)),
+        set_led_mode_pipeline_control = setLEDMode_PipelineControl,
+        set_led_mode_force_blink = setLEDMode_ForceBlink,
+        set_led_mode_force_on = setLEDMode_ForceOn,
+        set_stream_mode_standard = setStreamMode_Standard,
+        set_stream_mode_pip_main = setStreamMode_PiPMain,
+        set_stream_mode_pip_secondary = setStreamMode_PiPSecondary,
+        set_crop_window(x_min: f64, x_max: f64, y_min: f64, y_max: f64) = setCropWindow(x_min, x_max, y_min, y_max),
+        set_robot_orientation(yaw: f64, yaw_rate: f64, pitch: f64, pitch_rate: f64, roll: f64, roll_rate: f64) = SetRobotOrientation(yaw, yaw_rate, pitch, pitch_rate, roll, roll_rate),
+        set_robot_orientation_no_flush(yaw: f64, yaw_rate: f64, pitch: f64, pitch_rate: f64, roll: f64, roll_rate: f64) = SetRobotOrientation_NoFlush(yaw, yaw_rate, pitch, pitch_rate, roll, roll_rate),
+        set_keystone(horizontal: f64, vertical: f64) = setKeystone(horizontal, vertical),
+        set_imu_mode(mode: i32) = SetIMUMode(autocxx::c_int(mode)),
+        set_imu_assist_alpha(alpha: f64) = SetIMUAssistAlpha(alpha),
+        set_throttle(throttle: i32) = SetThrottle(autocxx::c_int(throttle)),
+        set_fiducial_3d_offset(x: f64, y: f64, z: f64) = SetFiducial3DOffset(x, y, z),
+        set_fiducial_downscaling_override(downscale: f64) = SetFiducialDownscalingOverride(downscale as f32),
+        set_camera_pose_robot_space(forward: f64, side: f64, up: f64, roll: f64, pitch: f64, yaw: f64) = setCameraPose_RobotSpace(forward, side, up, roll, pitch, yaw),
+        trigger_snapshot = triggerSnapshot,
+        set_rewind_enabled(enabled: bool) = setRewindEnabled(enabled),
+        trigger_rewind_capture(duration: f64) = triggerRewindCapture(duration),
+        setup_port_forwarding = SetupPortForwarding,
     }
 
     pub fn get_raw_barcode_data(&self) -> Vec<String> {
@@ -100,4 +153,112 @@ impl Limelight {
             .map(|s| s.to_string())
             .collect()
     }
+
+    pub fn set_fiducial_id_filters_override(&mut self, valid_ids: &Vec<i32>) {
+        cxx::let_cxx_string!(name = self.name.clone());
+        let mut vector = CxxVector::new();
+        for &id in valid_ids {
+            vector.pin_mut().push(id as f64);
+        }
+        SetFiducialIDFiltersOverride(&name, &vector)
+    }
+
+    pub fn get_bot_pose_estimate_wpiblue(&self) -> PoseEstimate {
+        cxx::let_cxx_string!(name = self.name.clone());
+        PoseEstimate::from_cxx(getBotPoseEstimate_wpiBlue(&name).within_unique_ptr())
+    }
+
+    pub fn get_bot_pose_estimate_wpired(&self) -> PoseEstimate {
+        cxx::let_cxx_string!(name = self.name.clone());
+        PoseEstimate::from_cxx(getBotPoseEstimate_wpiRed(&name).within_unique_ptr())
+    }
+
+    pub fn get_bot_pose_estimate_wpiblue_megatag2(&self) -> PoseEstimate {
+        cxx::let_cxx_string!(name = self.name.clone());
+        PoseEstimate::from_cxx(getBotPoseEstimate_wpiBlue_MegaTag2(&name).within_unique_ptr())
+    }
+
+    pub fn get_bot_pose_estimate_wpired_megatag2(&self) -> PoseEstimate {
+        cxx::let_cxx_string!(name = self.name.clone());
+        PoseEstimate::from_cxx(getBotPoseEstimate_wpiRed_MegaTag2(&name).within_unique_ptr())
+    }
+}
+
+#[derive(Default)]
+pub struct PoseEstimate {
+    pub pose: Pose2D,
+    pub timestamp: Time,
+    pub latency: Time,
+    pub tag_count: i32,
+    pub tag_span: Length,
+    pub avg_tag_dist: Length,
+    pub avg_tag_area: f64,
+    pub raw_fiducials: Vec<RawFiducial>,
+    pub is_megatag2: bool,
+}
+
+impl Display for PoseEstimate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "Pose Estimate Information:")?;
+        writeln!(f, "Timestamp (seconds): {}", self.timestamp.value)?;
+        writeln!(f, "Latency: {} ms", self.latency.get::<millisecond>())?;
+        writeln!(f, "Tag Count: {}", self.tag_count)?;
+        writeln!(f, "Tag Span: {} meters", self.tag_span.value)?;
+        writeln!(
+            f,
+            "Average Tag Distance: {} meters",
+            self.avg_tag_dist.value
+        )?;
+        writeln!(f, "Average Tag Area: {}% of image", self.avg_tag_area)?;
+        writeln!(f, "Is MegaTag2: {}", self.is_megatag2)?;
+        writeln!(f)?;
+
+        if self.raw_fiducials.is_empty() {
+            writeln!(f, "No RawFiducials data available.")?;
+            return Ok(());
+        }
+
+        writeln!(f, "Raw Fiducials Details:")?;
+        for (i, fiducial) in self.raw_fiducials.iter().enumerate() {
+            writeln!(f, " Fiducial #{}:", i + 1)?;
+            writeln!(f, "  ID: {}", fiducial.id)?;
+            writeln!(f, "  TXNC: {}", fiducial.txnc)?;
+            writeln!(f, "  TYNC: {}", fiducial.tync)?;
+            writeln!(f, "  TA: {}", fiducial.ta)?;
+            writeln!(f, "  Distance to Camera: {} meters", fiducial.distToCamera)?;
+            writeln!(f, "  Distance to Robot: {} meters", fiducial.distToRobot)?;
+            writeln!(f, "  Ambiguity: {}", fiducial.ambiguity)?;
+            writeln!(f)?;
+        }
+
+        Ok(())
+    }
+}
+
+impl PoseEstimate {
+    pub fn is_valid(&self) -> bool {
+        !self.raw_fiducials.is_empty()
+    }
+
+    fn from_cxx(cxx: cxx::UniquePtr<crate::ffi::limelight::PoseEstimate>) -> Self {
+        let ffi_pos = pose_estimate_pose2d(&cxx);
+        Self {
+            pose: Pose2D::new(
+                Vec2::new(ffi_pos.x.meters(), ffi_pos.y.meters()),
+                Rotation2D::new(ffi_pos.rot.radians()),
+            ),
+            timestamp: pose_estimate_timestamp(&cxx).seconds(),
+            latency: cxx.latency().milliseconds(),
+            tag_count: cxx.tagCount().0,
+            tag_span: cxx.tagSpan().meters(),
+            avg_tag_dist: cxx.avgTagDist().meters(),
+            avg_tag_area: cxx.avgTagArea(),
+            raw_fiducials: cxx.rawFiducials().into_iter().cloned().collect::<Vec<_>>(),
+            is_megatag2: cxx.isMegaTag2(),
+        }
+    }
+}
+
+pub fn setup_port_forwaring_usb(usb_index: i32) {
+    SetupPortForwardingUSB(autocxx::c_int(usb_index));
 }
