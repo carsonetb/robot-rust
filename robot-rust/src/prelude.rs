@@ -12,6 +12,7 @@
 pub use crate::auto::{TankAuto, tank_auto};
 pub use crate::chooser::SendableChooser;
 pub use crate::compound::{Command, CommandMut, CompoundBehavior, CompoundCommand};
+#[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
 pub use crate::ds::{AlertType, alert};
 pub use crate::ecs::{
@@ -28,6 +29,7 @@ pub use crate::math::{
     timestamp,
 };
 pub use crate::pwm::PWMMotorController;
+#[cfg(feature = "rev")]
 pub use crate::rev::SparkMax;
 pub use crate::sim::runtime::BasicRuntime;
 pub use crate::units::revolution_per_second_cubed::revolution_per_second_cubed;

@@ -40,6 +40,10 @@ gilrs = "0.11"
 rand = "0.10.5"
 rand_distr = "0.6.0"
 
+[features]
+ctre = []
+rev = []
+
 # [profile.dev]
 # debug = true
 #
@@ -55,3 +59,35 @@ unused_dependencies = "allow"
 
 [lib]
 doctest = false
+
+[[example]]
+name = "command"
+required-features = ["ctre"]
+
+[[example]]
+name = "command_group"
+required-features = ["ctre"]
+
+[[example]]
+name = "controller"
+required-features = ["ctre"]
+
+[[example]]
+name = "drivetrain"
+required-features = ["ctre"]
+
+[[example]]
+name = "logging"
+required-features = ["ctre"]
+
+[[example]]
+name = "motor_ctre"
+required-features = ["ctre"]
+
+[[example]]
+name = "motor_rev"
+required-features = ["rev"]
+
+[[example]]
+name = "simulation"
+required-features = ["ctre"]

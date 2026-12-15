@@ -67,7 +67,7 @@ impl DrivingMotor for Mk5nDrivingMotor {
 
 struct Mk5nTurningMotor {
     pub motor: KrakenX60,
-    pub control: PositionVoltage,
+    pub _control: PositionVoltage,
 }
 
 impl Mk5nTurningMotor {
@@ -84,7 +84,7 @@ impl Mk5nTurningMotor {
         );
         Self {
             motor,
-            control: PositionVoltage::new(0.0.radians()),
+            _control: PositionVoltage::new(0.0.radians()),
         }
     }
 }
@@ -99,6 +99,7 @@ impl TurningMotor for Mk5nTurningMotor {
     }
 
     fn set_target(&mut self, target: Angle) {
+        let _ = target;
         // self.motor
         //     .set_position_voltage(self.control.with_position(target));
     }

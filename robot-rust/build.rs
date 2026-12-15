@@ -5,6 +5,7 @@ use std::{env, fs};
 
 const SO_TARGET_DIR: &str = "libraries/linux/athena/shared";
 
+#[allow(unused)]
 fn download(url: &str, so: &str, extension: &str) {
     let dir = &Path::new(&env::var("OUT_DIR").unwrap()).join(SO_TARGET_DIR);
     if !dir.exists() {
@@ -90,6 +91,7 @@ fn main() -> miette::Result<()> {
         println!("cargo:rustc-cfg=simulation");
     }
 
+    #[cfg(feature = "ctre")]
     if is_roborio {
         download(
             &format!(
@@ -199,34 +201,37 @@ fn main() -> miette::Result<()> {
         );
     }
 
-    download(
-        &format!(
-            "https://maven.revrobotics.com/com/revrobotics/frc/RevLibWpiBackendDriver/2026.0.5/RevLibWpiBackendDriver-2026.0.5-{classifier}.zip"
-        ),
-        &format!("libREVLibWpi.{extension}"),
-        extension,
-    );
-    download(
-        &format!(
-            "https://maven.revrobotics.com/com/revrobotics/frc/RevLibBackendDriver/2026.0.5/RevLibBackendDriver-2026.0.5-{classifier}.zip"
-        ),
-        &format!("libBackendDriver.{extension}"),
-        extension,
-    );
-    download(
-        &format!(
-            "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-driver/2026.0.5/REVLib-driver-2026.0.5-{classifier}.zip"
-        ),
-        &format!("libREVLibDriver.{extension}"),
-        extension,
-    );
-    download(
-        &format!(
-            "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-cpp/2026.0.5/REVLib-cpp-2026.0.5-{classifier}.zip"
-        ),
-        &format!("libREVLib.{extension}"),
-        extension,
-    );
+    #[cfg(feature = "rev")]
+    {
+        download(
+            &format!(
+                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibWpiBackendDriver/2026.0.5/RevLibWpiBackendDriver-2026.0.5-{classifier}.zip"
+            ),
+            &format!("libREVLibWpi.{extension}"),
+            extension,
+        );
+        download(
+            &format!(
+                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibBackendDriver/2026.0.5/RevLibBackendDriver-2026.0.5-{classifier}.zip"
+            ),
+            &format!("libBackendDriver.{extension}"),
+            extension,
+        );
+        download(
+            &format!(
+                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-driver/2026.0.5/REVLib-driver-2026.0.5-{classifier}.zip"
+            ),
+            &format!("libREVLibDriver.{extension}"),
+            extension,
+        );
+        download(
+            &format!(
+                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-cpp/2026.0.5/REVLib-cpp-2026.0.5-{classifier}.zip"
+            ),
+            &format!("libREVLib.{extension}"),
+            extension,
+        );
+    }
 
     local(
         &format!(
@@ -401,21 +406,28 @@ fn main() -> miette::Result<()> {
             "cargo:rustc-link-search=native={home}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/lib"
         );
     }
-    if is_roborio {
-        println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPI");
-        println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6");
-    } else {
-        println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPISim");
+    #[cfg(feature = "ctre")]
+    {
+        if is_roborio {
+            println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPI");
+            println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6");
+        } else {
+            println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPISim");
+        }
+        if is_roborio {
+            println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools");
+        } else {
+            println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools_Sim");
+        }
     }
-    if is_roborio {
-        println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools");
-    } else {
-        println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools_Sim");
+
+    #[cfg(feature = "ctre")]
+    {
+        println!("cargo:rustc-link-lib=dylib=REVLib");
+        println!("cargo:rustc-link-lib=dylib=REVLibWpi");
+        println!("cargo:rustc-link-lib=dylib=REVLibDriver");
+        println!("cargo:rustc-link-lib=dylib=BackendDriver");
     }
-    println!("cargo:rustc-link-lib=dylib=REVLib");
-    println!("cargo:rustc-link-lib=dylib=REVLibWpi");
-    println!("cargo:rustc-link-lib=dylib=REVLibDriver");
-    println!("cargo:rustc-link-lib=dylib=BackendDriver");
 
     println!("cargo:rustc-link-lib=dylib=wpilibc");
     println!("cargo:rustc-link-lib=dylib=wpimath");
