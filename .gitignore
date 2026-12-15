@@ -1,8 +1,6 @@
-/target
-/autolog_macro/target
+*/target
 *.zip
 /wpilib
-/libraries
 /ctre_sim
 compile_flags.txt
 *.wpilog
