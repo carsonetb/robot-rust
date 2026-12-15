@@ -21,12 +21,11 @@ impl Logger {
     /// the logger will publish values to NetworkTables, which can be viewed in
     /// programs like AdvantageScope.
     pub fn new(filename: &str, networktables: bool) -> Self {
-        let mut filename = str_to_wpi(filename);
-        let mut empty = str_to_wpi("");
+        let filename = str_to_wpi(filename);
+        let empty = str_to_wpi("");
 
         let mut error = 0;
-        let datalog =
-            unsafe { ffi::WPI_DataLog_CreateWriter(&mut filename, &mut error, &mut empty) };
+        let datalog = unsafe { ffi::WPI_DataLog_CreateWriter(&filename, &mut error, &empty) };
 
         Self {
             datalog,
@@ -42,11 +41,11 @@ impl Logger {
     /// instead derives [`AutoLog`], you should use [`Self::append`].
     pub fn append_value<T: Loggable>(&mut self, path: &str, value: T) {
         let entry = *self.entries.entry(path.to_string()).or_insert_with(|| {
-            let mut name = str_to_wpi(path);
-            let mut typ = str_to_wpi(T::WPI_TYPE);
-            let mut empty = str_to_wpi("");
+            let name = str_to_wpi(path);
+            let typ = str_to_wpi(T::WPI_TYPE);
+            let empty = str_to_wpi("");
 
-            unsafe { ffi::WPI_DataLog_Start(self.datalog, &mut name, &mut typ, &mut empty, now()) }
+            unsafe { ffi::WPI_DataLog_Start(self.datalog, &name, &typ, &empty, now()) }
         });
 
         T::append(self.datalog, entry, now(), &value);
@@ -61,9 +60,8 @@ impl Logger {
                     } else {
                         format!("/{path}")
                     };
-                    let out = self.nt.get_topic(&path).publisher::<T>();
 
-                    out
+                    self.nt.get_topic(&path).publisher::<T>()
                 });
             T::set_nt(publisher.publisher, now(), &value);
         }

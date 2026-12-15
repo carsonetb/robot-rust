@@ -65,6 +65,12 @@ impl Auto {
     }
 }
 
+impl Default for Auto {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct TankAuto {
     pub auto: Auto,
     pub velocity: LinearTrapezoidProfile,

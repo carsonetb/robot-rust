@@ -36,7 +36,6 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     /// * gyro_angle: The angle reported by the gyroscope.
     /// * wheel_positions: The current distances measured by each wheel.
     /// * initial_pose: The starting position of the robot on the field.
-
     pub fn new(
         kinematics: K,
         gyro_angle: Rotation2D,
@@ -63,7 +62,6 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     /// * gyro_angle: The angle reported by the gyroscope.
     /// * wheel_positions: The current distances measured by each wheel.
     /// * pose: The position on the field that your robot is at.
-
     pub fn reset_position(&mut self, gyro_angle: Rotation2D, wheel_positions: P, pose: Pose2D) {
         self.pose = pose;
         self.previous_angle = pose.rotation;
@@ -107,7 +105,6 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     ///
     /// * gyro_angle: The angle reported by the gyroscope.
     /// * wheel_positions: The current distances measured by each wheel.
-
     pub fn update(&mut self, gyro_angle: Rotation2D, wheel_positions: P) -> Pose2D {
         let angle = gyro_angle.rotated(&self.gyro_offset);
         let mut twist = self

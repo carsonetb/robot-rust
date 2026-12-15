@@ -26,7 +26,7 @@ pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {
 #[allow(unused)]
 pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> &str {
     unsafe {
-        let bytes = std::slice::from_raw_parts(s.str_ as *const u8, s.len);
+        let bytes = std::slice::from_raw_parts(s.str_, s.len);
         str::from_utf8_unchecked(bytes)
     }
 }

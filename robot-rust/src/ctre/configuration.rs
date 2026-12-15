@@ -80,6 +80,12 @@ impl TalonFXConfiguration {
     }
 }
 
+impl Default for TalonFXConfiguration {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct Slot0Configs {
     pub(super) conf: cxx::UniquePtr<ffi::Slot0Configs>,
 }
@@ -135,6 +141,12 @@ impl Slot0Configs {
     }
 }
 
+impl Default for Slot0Configs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct MotionMagicConfigs {
     conf: cxx::UniquePtr<ffi::MotionMagicConfigs>,
 }
@@ -168,6 +180,12 @@ impl MotionMagicConfigs {
     }
 
     // TODO: Expo whatever that is.
+}
+
+impl Default for MotionMagicConfigs {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 pub struct FeedbackConfigs {
@@ -214,6 +232,12 @@ impl FeedbackConfigs {
     }
 }
 
+impl Default for FeedbackConfigs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct MotorOutputConfigs {
     conf: cxx::UniquePtr<ffi::MotorOutputConfigs>,
 }
@@ -237,6 +261,12 @@ impl MotorOutputConfigs {
             .pin_mut()
             .WithNeutralMode(ffi::NeutralModeValue::new(c_int(mode as i32)).within_unique_ptr());
         self
+    }
+}
+
+impl Default for MotorOutputConfigs {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -282,6 +312,12 @@ impl CurrentLimitsConfigs {
     }
 }
 
+impl Default for CurrentLimitsConfigs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct TorqueCurrentConfigs {
     conf: cxx::UniquePtr<ffi::TorqueCurrentConfigs>,
 }
@@ -306,6 +342,12 @@ impl TorqueCurrentConfigs {
     pub fn with_torque_neutral_deadband(mut self, value: Amps) -> Self {
         ffi::talon::set_neutral_deadband(self.conf.pin_mut(), value.value);
         self
+    }
+}
+
+impl Default for TorqueCurrentConfigs {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -340,6 +382,12 @@ impl CANCoderConfiguration {
     }
 }
 
+impl Default for CANCoderConfiguration {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct MagnetSensorConfigs {
     conf: cxx::UniquePtr<ffi::MagnetSensorConfigs>,
 }
@@ -366,6 +414,12 @@ impl MagnetSensorConfigs {
     pub fn with_discontinuity_point(mut self, value: Angle) -> Self {
         ffi::cancoder::set_discontinuity_point(self.conf.pin_mut(), value.get::<revolution>());
         self
+    }
+}
+
+impl Default for MagnetSensorConfigs {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -405,6 +459,12 @@ impl Pigeon2Configuration {
     }
 }
 
+impl Default for Pigeon2Configuration {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct MountPoseConfigs {
     conf: cxx::UniquePtr<ffi::MountPoseConfigs>,
 }
@@ -429,6 +489,12 @@ impl MountPoseConfigs {
     pub fn with_roll(mut self, value: Angle) -> Self {
         ffi::pigeon2::mountpose::set_roll(self.conf.pin_mut(), value.get::<degree>());
         self
+    }
+}
+
+impl Default for MountPoseConfigs {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -459,6 +525,12 @@ impl GyroTrimConfigs {
     }
 }
 
+impl Default for GyroTrimConfigs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct ClosedLoopGeneralConfigs {
     conf: cxx::UniquePtr<ffi::ClosedLoopGeneralConfigs>,
 }
@@ -478,5 +550,11 @@ impl ClosedLoopGeneralConfigs {
     pub fn with_differential_continuous_wrap(mut self, value: bool) -> Self {
         self.conf.pin_mut().WithDifferentialContinuousWrap(value);
         self
+    }
+}
+
+impl Default for ClosedLoopGeneralConfigs {
+    fn default() -> Self {
+        Self::new()
     }
 }

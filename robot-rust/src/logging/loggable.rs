@@ -106,14 +106,14 @@ impl Loggable for &str {
     const NT_TYPE: NetworkTablesType = NetworkTablesType::String;
 
     fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
-        let value = str_to_wpi(&value);
+        let value = str_to_wpi(value);
         unsafe {
             ffi::WPI_DataLog_AppendString(datalog, entry, &value, timestamp);
         }
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value = str_to_wpi(&value);
+        let value = str_to_wpi(value);
         unsafe {
             ffi::NT_SetString(publisher, timestamp, &value);
         }
@@ -125,14 +125,14 @@ impl Loggable for String {
     const NT_TYPE: NetworkTablesType = NetworkTablesType::String;
 
     fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
-        let value = str_to_wpi(&value);
+        let value = str_to_wpi(value);
         unsafe {
             ffi::WPI_DataLog_AppendString(datalog, entry, &value, timestamp);
         }
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value = str_to_wpi(&value);
+        let value = str_to_wpi(value);
         unsafe {
             ffi::NT_SetString(publisher, timestamp, &value);
         }
@@ -181,7 +181,7 @@ impl Loggable for &[f64] {
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value: Vec<f64> = value.iter().map(|&b| b as f64).collect();
+        let value: Vec<f64> = value.iter().copied().collect();
         unsafe {
             ffi::NT_SetDoubleArray(publisher, timestamp, value.as_ptr(), value.len());
         }
@@ -205,7 +205,7 @@ impl Loggable for &[f32] {
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value: Vec<f32> = value.iter().map(|&b| b as f32).collect();
+        let value: Vec<f32> = value.iter().copied().collect();
         unsafe {
             ffi::NT_SetFloatArray(publisher, timestamp, value.as_ptr(), value.len());
         }

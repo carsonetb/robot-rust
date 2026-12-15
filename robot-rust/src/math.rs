@@ -591,14 +591,13 @@ impl Pose3D {
         let theta = rvec.length();
         let theta_sq = theta * theta;
 
-        let c;
-        if theta.abs() < 1e-7 {
-            c = 1.0 / 12.0 + theta_sq / 720.0 + theta_sq * theta_sq / 30240.0;
+        let c = if theta.abs() < 1e-7 {
+            1.0 / 12.0 + theta_sq / 720.0 + theta_sq * theta_sq / 30240.0
         } else {
             let a = theta.sin() / theta;
             let b = (1.0 - theta.cos()) / theta_sq;
-            c = (1.0 - a / (2.0 * b)) / theta_sq;
-        }
+            (1.0 - a / (2.0 * b)) / theta_sq
+        };
 
         let v_inv = glam::DMat3::IDENTITY - 0.5 * omega + c * omega_sq;
 

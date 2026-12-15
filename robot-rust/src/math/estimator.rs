@@ -95,8 +95,8 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         let latest_vision_update = if self.vision_updates.is_empty() {
             None
         } else {
-            let latest = self.vision_updates.last_key_value().unwrap().clone();
-            Some((latest.0.clone(), latest.1.clone()))
+            let latest = self.vision_updates.last_key_value().unwrap();
+            Some((*latest.0, latest.1.clone()))
         };
         self.odometry_pose_buffer.clear();
         self.vision_updates.clear();
@@ -119,8 +119,8 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         let latest_vision_update = if self.vision_updates.is_empty() {
             None
         } else {
-            let latest = self.vision_updates.last_key_value().unwrap().clone();
-            Some((latest.0.clone(), latest.1.clone()))
+            let latest = self.vision_updates.last_key_value().unwrap();
+            Some((*latest.0, latest.1.clone()))
         };
         self.odometry_pose_buffer.clear();
         self.vision_updates.clear();
@@ -163,11 +163,7 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
 
         let odometry_estimate = self.odometry_pose_buffer.sample(timestamp.seconds());
 
-        if let Some(estimate) = odometry_estimate {
-            Some(vision_update.compensate(estimate))
-        } else {
-            None
-        }
+        odometry_estimate.map(|estimate| vision_update.compensate(estimate))
     }
 
     pub fn add_vision_measurement(&mut self, timestamp: Time, pose: Pose2D) {

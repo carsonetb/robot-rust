@@ -90,6 +90,12 @@ impl SparkBaseConfig {
     }
 }
 
+impl Default for SparkBaseConfig {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Drop for SparkBaseConfig {
     fn drop(&mut self) {
         unsafe {
@@ -168,6 +174,12 @@ impl AbsoluteEncoderConfig {
     }
 }
 
+impl Default for AbsoluteEncoderConfig {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct AnalogSensorConfig {
     conf: cxx::UniquePtr<ffi::rev::AnalogSensorConfig>,
 }
@@ -192,6 +204,12 @@ impl AnalogSensorConfig {
     pub fn with_velocity_conversion_factor(mut self, factor: f64) -> Self {
         self.conf.pin_mut().VelocityConversionFactor(factor);
         self
+    }
+}
+
+impl Default for AnalogSensorConfig {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -250,6 +268,12 @@ impl EncoderConfig {
     pub fn with_uvw_measurement_period(mut self, period_ms: i32) -> Self {
         self.conf.pin_mut().UvwMeasurementPeriod(c_int(period_ms));
         self
+    }
+}
+
+impl Default for EncoderConfig {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -341,5 +365,11 @@ impl ClosedLoopConfig {
             .pin_mut()
             .SetFeedbackSensor1(sensor.to_ffi(), c_int(id));
         self
+    }
+}
+
+impl Default for ClosedLoopConfig {
+    fn default() -> Self {
+        Self::new()
     }
 }
