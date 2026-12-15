@@ -114,6 +114,7 @@ impl TalonFX {
     /// motor.
     pub fn new(id: i32, bus: &'static str) -> Self {
         // TODO: Deprecated CANBus string intialization.
+        #[allow(deprecated)]
         let motor = ffi::talon::TalonFX::new3(autocxx::c_int(id), bus).within_unique_ptr();
 
         Self {
@@ -302,6 +303,7 @@ impl CANCoder {
     pub fn new(id: i32, bus: &str) -> Self {
         Self {
             // TODO: Deprecated CANBus string intialization.
+            #[allow(deprecated)]
             coder: ffi::cancoder::CANcoder::new3(autocxx::c_int(id), bus).within_unique_ptr(),
         }
     }
@@ -356,6 +358,7 @@ impl Pigeon2 {
             bus,
             id,
             // TODO: Deprecated CANBus string intialization.
+            #[allow(deprecated)]
             gyro: ffi::pigeon2::Pigeon2::new3(autocxx::c_int(id), bus).within_unique_ptr(),
         }
     }
