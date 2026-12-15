@@ -2,6 +2,10 @@
 name = "cargo-robot-rust"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "CLI helper for robot-rust."
+homepage = "https://carsonetb.github.io/robot-rust"
+repository = "https://github.com/carsonetb/robot-rust"
 
 [[bin]]
 name = "cargo-robot"
