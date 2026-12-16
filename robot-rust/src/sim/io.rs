@@ -48,6 +48,12 @@ impl SimulatorInputs {
     }
 }
 
+impl Default for SimulatorInputs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// Outputs of the simulator. Do not create this type manually.
 #[derive(Clone)]
 pub struct SimulatorOutputs {
@@ -82,6 +88,12 @@ impl SimulatorOutputs {
     /// [`GyroInputs`] if it doesn't exist.
     pub fn gyro(&mut self, bus: &'static str, id: i32) -> &mut GyroOutputs {
         self.gyros.entry((bus, id)).or_default()
+    }
+}
+
+impl Default for SimulatorOutputs {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

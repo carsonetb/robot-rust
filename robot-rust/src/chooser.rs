@@ -218,3 +218,9 @@ impl<T> Drop for SendableChooser<T> {
         }
     }
 }
+
+impl<T> Default for SendableChooser<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}

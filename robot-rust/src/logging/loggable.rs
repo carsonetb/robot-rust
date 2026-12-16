@@ -11,7 +11,7 @@ pub trait Loggable {
     const NT_TYPE: NetworkTablesType;
 
     /// Append this type at the entry and timestamp, to the logger.
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self);
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self);
     /// Publish this value at the timestamp.
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self);
 }
@@ -20,7 +20,7 @@ impl Loggable for bool {
     const WPI_TYPE: &'static str = "boolean";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::Boolean;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendBoolean(datalog, entry, *value as i32, timestamp);
         }
@@ -37,7 +37,7 @@ impl Loggable for f64 {
     const WPI_TYPE: &'static str = "double";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::Double;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendDouble(datalog, entry, *value, timestamp);
         }
@@ -54,7 +54,7 @@ impl Loggable for f32 {
     const WPI_TYPE: &'static str = "float";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::Float;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendFloat(datalog, entry, *value, timestamp);
         }
@@ -71,7 +71,7 @@ impl Loggable for i64 {
     const WPI_TYPE: &'static str = "int";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::Integer;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendInteger(datalog, entry, *value, timestamp);
         }
@@ -88,7 +88,7 @@ impl Loggable for i32 {
     const WPI_TYPE: &'static str = "int";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::Integer;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendInteger(datalog, entry, *value as i64, timestamp);
         }
@@ -105,7 +105,7 @@ impl Loggable for &str {
     const WPI_TYPE: &'static str = "string";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::String;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         let value = str_to_wpi(value);
         unsafe {
             ffi::WPI_DataLog_AppendString(datalog, entry, &value, timestamp);
@@ -124,7 +124,7 @@ impl Loggable for String {
     const WPI_TYPE: &'static str = "string";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::String;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         let value = str_to_wpi(value);
         unsafe {
             ffi::WPI_DataLog_AppendString(datalog, entry, &value, timestamp);
@@ -143,7 +143,7 @@ impl Loggable for &[bool] {
     const WPI_TYPE: &'static str = "boolean[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::BooleanArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         let value: Vec<i32> = value.iter().map(|&b| b as i32).collect();
         unsafe {
             ffi::WPI_DataLog_AppendBooleanArray(
@@ -168,7 +168,7 @@ impl Loggable for &[f64] {
     const WPI_TYPE: &'static str = "double[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::DoubleArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendDoubleArray(
                 datalog,
@@ -181,7 +181,7 @@ impl Loggable for &[f64] {
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value: Vec<f64> = value.iter().copied().collect();
+        let value: Vec<f64> = value.to_vec();
         unsafe {
             ffi::NT_SetDoubleArray(publisher, timestamp, value.as_ptr(), value.len());
         }
@@ -192,7 +192,7 @@ impl Loggable for &[f32] {
     const WPI_TYPE: &'static str = "float[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::FloatArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendFloatArray(
                 datalog,
@@ -205,7 +205,7 @@ impl Loggable for &[f32] {
     }
 
     fn set_nt(publisher: ffi::NT_Publisher, timestamp: i64, value: &Self) {
-        let value: Vec<f32> = value.iter().copied().collect();
+        let value: Vec<f32> = value.to_vec();
         unsafe {
             ffi::NT_SetFloatArray(publisher, timestamp, value.as_ptr(), value.len());
         }
@@ -216,7 +216,7 @@ impl Loggable for &[i64] {
     const WPI_TYPE: &'static str = "int[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::IntegerArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         unsafe {
             ffi::WPI_DataLog_AppendIntegerArray(
                 datalog,
@@ -240,7 +240,7 @@ impl Loggable for &[&str] {
     const WPI_TYPE: &'static str = "string[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::StringArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         let value: Vec<ffi::WPI_String> = value.iter().map(|s| str_to_wpi(s)).collect();
         unsafe {
             ffi::WPI_DataLog_AppendStringArray(
@@ -265,7 +265,7 @@ impl Loggable for &[String] {
     const WPI_TYPE: &'static str = "string[]";
     const NT_TYPE: NetworkTablesType = NetworkTablesType::StringArray;
 
-    fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
+    unsafe fn append(datalog: *mut ffi::WPI_DataLog, entry: i32, timestamp: i64, value: &Self) {
         let value: Vec<ffi::WPI_String> = value.iter().map(|s| str_to_wpi(s)).collect();
         unsafe {
             ffi::WPI_DataLog_AppendStringArray(

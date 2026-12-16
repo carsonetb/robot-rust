@@ -5,8 +5,9 @@ repo = "local"
 id = "cargo-fmt"
 name = "cargo fmt"
 language = "system"
-entry = "cargo +nightly fmt --all -- --check"
+entry = "cargo fmt --all"
 types = ["rust"]
+pass_filenames = false
 
 [[repos.hooks]]
 id = "cargo-check"

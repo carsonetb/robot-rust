@@ -7,7 +7,6 @@ hooks = [
     { id = "check-merge-conflict" },
     { id = "check-toml" },
     { id = "trailing-whitespace" },
-    { id = "end-of-file-fixer" },
 ]
 
 [[repos]]

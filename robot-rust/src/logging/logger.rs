@@ -48,7 +48,9 @@ impl Logger {
             unsafe { ffi::WPI_DataLog_Start(self.datalog, &name, &typ, &empty, now()) }
         });
 
-        T::append(self.datalog, entry, now(), &value);
+        unsafe {
+            T::append(self.datalog, entry, now(), &value);
+        }
 
         if self.networktables {
             let publisher = self

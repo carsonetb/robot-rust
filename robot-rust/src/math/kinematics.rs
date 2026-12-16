@@ -526,8 +526,8 @@ impl<const N: usize> SwerveDriveKinematics<N> {
             && speeds.vy.abs() < 1e-9.meters_per_second()
             && speeds.omega.abs() < 1e-9.radians_per_second()
         {
-            for i in 0..N {
-                states[i] = SwerveModuleState {
+            for state in &mut states {
+                *state = SwerveModuleState {
                     speed: 0.0.meters_per_second(),
                     angle: Rotation2D::new(0.0.radians()),
                 };
