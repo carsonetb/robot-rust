@@ -414,7 +414,7 @@ impl Rotation3D {
         Rotation2D::new(self.z())
     }
 
-    pub(crate) fn to_glam_vector(&self) -> glam::DVec3 {
+    pub(crate) fn to_glam_vector(self) -> glam::DVec3 {
         let (axis, angle) = self.quat.to_axis_angle();
         axis * angle
     }

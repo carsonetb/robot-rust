@@ -148,9 +148,11 @@ pub enum CompoundBehavior {
     Race,
 }
 
+type CommandGroupGetter = fn(&mut World) -> Option<&mut dyn AnyCommand>;
+
 pub struct CompoundCommand<T> {
     sequence_index: usize,
-    group: Vec<fn(&mut World) -> Option<&mut dyn AnyCommand>>,
+    group: Vec<CommandGroupGetter>,
     behavior: CompoundBehavior,
     _t: PhantomData<T>,
 }
@@ -188,7 +190,7 @@ impl<T: 'static> CompoundCommand<T> {
             .with_handler(CompoundCommandsPeriodic, Self::handler)
     }
 
-    fn getter_function<C: AnyCommand + 'static>() -> fn(&mut World) -> Option<&mut dyn AnyCommand> {
+    fn getter_function<C: AnyCommand + 'static>() -> CommandGroupGetter {
         |world| {
             // println!("get {}", std::any::type_name::<C>());
             world

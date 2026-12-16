@@ -1,9 +1,11 @@
 use crate::prelude::*;
 
+type InterpolatingFunction<T> = Box<dyn Fn(&T, &T, f64) -> T>;
+
 pub struct TimeInterpolatableBuffer<T> {
     history_size: Time,
     past_snapshots: Vec<(Time, T)>,
-    interpolating_func: Box<dyn Fn(&T, &T, f64) -> T>,
+    interpolating_func: InterpolatingFunction<T>,
 }
 
 impl<T: Clone> TimeInterpolatableBuffer<T> {
@@ -23,6 +25,8 @@ impl<T: Clone> TimeInterpolatableBuffer<T> {
             // let (first_after_time, first_after_t) =
             //     self.past_snapshots.get(first_after_index).unwrap();
 
+            // Ignore to stay similar to the original implementation.
+            #[allow(clippy::if_same_then_else)]
             if first_after == 0 {
                 self.past_snapshots.insert(first_after, (time, sample));
             } else if first_after == 1 || self.past_snapshots[first_after - 1].0 < time {
