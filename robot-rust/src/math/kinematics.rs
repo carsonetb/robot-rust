@@ -152,8 +152,8 @@ impl Div<f64> for ChassisSpeeds {
 /// positions.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DifferentialDriveWheelPositions {
-    left: Length,
-    right: Length,
+    pub left: Length,
+    pub right: Length,
 }
 
 impl DifferentialDriveWheelPositions {
@@ -205,7 +205,7 @@ impl DifferentialDriveWheelSpeeds {
 /// documentation for [`Kinematics`] for more information.
 #[derive(Debug, Clone, Copy)]
 pub struct DifferentialDriveKinematics {
-    width: Length,
+    pub width: Length,
 }
 
 impl DifferentialDriveKinematics {

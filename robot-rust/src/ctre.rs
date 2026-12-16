@@ -18,6 +18,7 @@ use std::ffi::CStr;
 use std::pin::Pin;
 
 use crate::ffi;
+use crate::interface::{MotorController, SetpointController};
 use crate::prelude::*;
 use crate::sim::prelude::*;
 
@@ -107,6 +108,8 @@ pub struct TalonFX {
     stored_position: Angle,
     stored_velocity: AngularVelocity,
     stored_acceleration: AngularAcceleration,
+    velocity: VelocityVoltage,
+    position: PositionVoltage,
 }
 
 impl TalonFX {
@@ -127,6 +130,8 @@ impl TalonFX {
             stored_position: 0.0.degrees(),
             stored_velocity: 0.0.degrees_per_second(),
             stored_acceleration: 0.0.degrees_per_second_squared(),
+            velocity: VelocityVoltage::new(0.0.radians_per_second()),
+            position: PositionVoltage::new(0.0.radians()),
         }
     }
 
@@ -221,8 +226,20 @@ impl TalonFX {
         self.update_stored();
     }
 
+    pub fn set_velocity_voltage_value(&mut self, control: AngularVelocity) {
+        self.velocity.velocity = control;
+        ffi::talon::set_velocity_voltage(self.motor.pin_mut(), self.velocity.get_ffi().pin_mut());
+        self.update_stored();
+    }
+
     pub fn set_position_voltage(&mut self, control: &mut PositionVoltage) {
         ffi::talon::set_position_voltage(self.motor.pin_mut(), control.get_ffi().pin_mut());
+        self.update_stored();
+    }
+
+    pub fn set_position_voltage_value(&mut self, control: Angle) {
+        self.position.position = control;
+        ffi::talon::set_position_voltage(self.motor.pin_mut(), self.position.get_ffi().pin_mut());
         self.update_stored();
     }
 
@@ -286,6 +303,48 @@ impl TalonFX {
     #[allow(unused)]
     fn simulator(&mut self) -> Pin<&mut ffi::sim::TalonFXSimState> {
         ffi::sim::talonfx_sim_state(self.motor.pin_mut())
+    }
+}
+
+impl MotorController for TalonFX {
+    fn set(&mut self, speed: f64) {
+        self.set(speed);
+    }
+
+    fn set_voltage(&mut self, voltage: Voltage) {
+        self.set_voltage(voltage);
+    }
+
+    fn get(&mut self) -> f64 {
+        self.get_duty_cycle()
+    }
+
+    fn set_inverted(&mut self, _inverted: bool) {
+        warn!("TalonFX does not support setting an inversion value.");
+    }
+
+    fn get_inverted(&self) -> bool {
+        false
+    }
+
+    fn disable(&mut self) {
+        self.coast();
+    }
+
+    fn stop_motor(&mut self) {
+        self.neutral();
+    }
+}
+
+impl SetpointController<Angle> for TalonFX {
+    fn set_target(&mut self, target: Angle) {
+        self.set_position_voltage_value(target);
+    }
+}
+
+impl SetpointController<Rotation2D> for TalonFX {
+    fn set_target(&mut self, target: Rotation2D) {
+        self.set_position_voltage_value(target.value);
     }
 }
 

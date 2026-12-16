@@ -336,6 +336,26 @@ impl DifferentialDrivePoseEstimator {
     }
 }
 
+impl
+    Into<
+        PoseEstimator<
+            DifferentialDriveWheelSpeeds,
+            DifferentialDriveWheelPositions,
+            DifferentialDriveKinematics,
+        >,
+    > for DifferentialDrivePoseEstimator
+{
+    fn into(
+        self,
+    ) -> PoseEstimator<
+        DifferentialDriveWheelSpeeds,
+        DifferentialDriveWheelPositions,
+        DifferentialDriveKinematics,
+    > {
+        self.0
+    }
+}
+
 #[derive(Deref, DerefMut)]
 pub struct SwerveDrivePoseEstimator<const N: usize>(
     PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
@@ -368,5 +388,17 @@ impl<const N: usize> SwerveDrivePoseEstimator<N> {
             state_std_devs,
             vision_measurement_std_devs,
         ))
+    }
+}
+
+impl<const N: usize>
+    Into<PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>>
+    for SwerveDrivePoseEstimator<N>
+{
+    fn into(
+        self,
+    ) -> PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>
+    {
+        self.0
     }
 }

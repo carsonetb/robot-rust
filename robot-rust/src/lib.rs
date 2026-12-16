@@ -35,6 +35,7 @@ pub mod chooser;
 pub mod compound;
 #[cfg(feature = "ctre")]
 pub mod ctre;
+pub mod drivetrain;
 pub mod ds;
 pub mod ecs;
 pub mod ffi;

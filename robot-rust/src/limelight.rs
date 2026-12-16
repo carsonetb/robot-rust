@@ -3,6 +3,7 @@ use std::fmt::Display;
 use autocxx::WithinUniquePtr;
 use cxx::CxxVector;
 
+use crate::interface::Vision;
 use crate::math::{Pose2D, Rotation2D};
 use crate::units::*;
 use crate::{ffi::limelight::*, math::Vec2};
@@ -181,6 +182,16 @@ impl Limelight {
     pub fn get_bot_pose_estimate_wpired_megatag2(&self) -> PoseEstimate {
         cxx::let_cxx_string!(name = self.name.clone());
         PoseEstimate::from_cxx(getBotPoseEstimate_wpiRed_MegaTag2(&name).within_unique_ptr())
+    }
+}
+
+impl Vision for Limelight {
+    fn pose_absolute(&self) -> Pose2D {
+        self.get_bot_pose_estimate_wpiblue().pose
+    }
+
+    fn pose_gyro_compensated(&self) -> Pose2D {
+        self.get_bot_pose_estimate_wpiblue_megatag2().pose
     }
 }
 

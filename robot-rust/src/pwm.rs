@@ -95,7 +95,7 @@ impl MotorController for PWMMotorController {
         ffi::pwm::set_voltage(self.motor.pin_mut(), voltage.value);
     }
 
-    fn get(&self) -> f64 {
+    fn get(&mut self) -> f64 {
         self.motor.Get()
     }
 
