@@ -120,6 +120,13 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
 
     println!("Transfering binary ...");
     run(
+        Command::new("ssh")
+            .args([&host, "rm", "-rf", "/home/lvuser/frcUserProgram"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null()),
+        "Failed to chmod binary.",
+    )?;
+    run(
         Command::new("scp")
             .args([
                 binary.as_str(),
@@ -131,14 +138,14 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
     )?;
     run(
         Command::new("ssh")
-            .args([&host, "\"chmod +x /home/lvuser/frcUserProgram\""])
+            .args([&host, "chmod", "+x", "/home/lvuser/frcUserProgram"])
             .stdout(Stdio::null())
             .stderr(Stdio::null()),
         "Failed to chmod binary.",
     )?;
 
     let remote_files = Command::new("ssh")
-        .args([&host, "\"ls /home/lvuser\""])
+        .args([&host, "ls", "/home/lvuser"])
         .output()
         .unwrap();
 
@@ -197,7 +204,7 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
     )?;
     run(
         Command::new("ssh")
-            .args([&host, "\"chmod +x /home/lvuser/robotCommand\""])
+            .args([&host, "chmod", "+x", "/home/lvuser/robotCommand"])
             .stdout(Stdio::null())
             .stderr(Stdio::null()),
         "Couldn't chmod robotCommand.",
@@ -206,7 +213,9 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
 
     if !norun {
         run(
-            Command::new("ssh").args([&host, "\"./robotCommand\""]),
+            Command::new("ssh").args([&host, "./robotCommand"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null()),,
             "Couldn't chmod robotCommand.",
         )?;
     }

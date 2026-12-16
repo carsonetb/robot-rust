@@ -7,7 +7,7 @@ const SO_TARGET_DIR: &str = "libraries/linux/athena/shared";
 
 #[allow(unused)]
 fn download(url: &str, so: &str, extension: &str) {
-    let dir = &Path::new(&env::var("OUT_DIR").unwrap()).join(SO_TARGET_DIR);
+    let dir = &Path::new(dbg!(&env::var("OUT_DIR").unwrap())).join(SO_TARGET_DIR);
     if !dir.exists() {
         fs::create_dir_all(dir).unwrap();
     }
@@ -35,13 +35,14 @@ fn download(url: &str, so: &str, extension: &str) {
 
 fn local(path: &str, so: &str, extension: &str) {
     let dir = Path::new(&env::var("OUT_DIR").unwrap()).join(SO_TARGET_DIR);
+    std::fs::create_dir_all(&dir).unwrap();
     let dest_str = format!("{}/{so}", dir.to_str().unwrap());
     let dest = Path::new(&dest_str);
     if dest.exists() {
         return;
     }
 
-    println!("Copying {}", path);
+    println!("Copying {} to {}", path, dest.display());
 
     let home = home::home_dir().unwrap();
     let from = home.join(path);
