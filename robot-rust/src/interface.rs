@@ -1,4 +1,4 @@
-use crate::math::Pose2D;
+use crate::limelight::PoseEstimate;
 use crate::math::kinematics::ChassisSpeeds;
 use crate::units::*;
 
@@ -12,6 +12,11 @@ pub trait MotorController {
     fn stop_motor(&mut self);
 }
 
+pub trait MotorEncoder {
+    fn get_position(&mut self) -> Angle;
+    fn get_velocity(&mut self) -> AngularVelocity;
+}
+
 pub trait Gyro {
     fn get_yaw(&mut self) -> Angle;
     fn get_pitch(&mut self) -> Angle;
@@ -22,11 +27,13 @@ pub trait SetpointController<U> {
     fn set_target(&mut self, target: U);
 }
 
-pub trait DrivetrainController {
+pub trait DrivetrainController<S, P> {
     fn drive(&mut self, speeds: ChassisSpeeds);
+    fn get_positions(&mut self) -> P;
+    fn get_speeds(&mut self) -> S;
 }
 
 pub trait Vision {
-    fn pose_absolute(&self) -> Pose2D;
-    fn pose_gyro_compensated(&self) -> Pose2D;
+    fn pose_absolute(&mut self) -> Option<PoseEstimate>;
+    fn pose_gyro_compensated(&mut self) -> Option<PoseEstimate>;
 }

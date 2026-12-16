@@ -1,30 +1,37 @@
 use std::marker::PhantomData;
 
-use crate::interface::{DrivetrainController, Gyro, MotorController, SetpointController, Vision};
+use crate::interface::{
+    DrivetrainController, Gyro, MotorController, MotorEncoder, SetpointController, Vision,
+};
 use crate::math::estimator::PoseEstimator;
 use crate::math::kinematics::{
-    ChassisSpeeds, DifferentialDriveKinematics, DifferentialDriveWheelPositions,
-    DifferentialDriveWheelSpeeds, Kinematics, SwerveDriveKinematics,
+    ChassisSpeeds, Kinematics, SwerveDriveKinematics, SwerveModulePosition, SwerveModuleState,
 };
-use crate::math::{Rotation2D, Vec2};
+use crate::math::{Pose2D, Rotation2D, Vec2};
 use crate::units::*;
 
-pub struct SwerveDrivetrainController<const N: usize, T, D>
+pub struct SwerveDrivetrainController<const N: usize, T, D, TE, DE>
 where
     T: MotorController + SetpointController<Rotation2D>,
     D: MotorController + SetpointController<AngularVelocity>,
+    TE: MotorEncoder,
+    DE: MotorEncoder,
 {
     kinematics: SwerveDriveKinematics<N>,
     rotation_center: Vec2,
     wheel_radius: Length,
     turning: [T; N],
     driving: [D; N],
+    turning_encoders: [TE; N],
+    driving_encoders: [DE; N],
 }
 
-impl<const N: usize, T, D> SwerveDrivetrainController<N, T, D>
+impl<const N: usize, T, D, TE, DE> SwerveDrivetrainController<N, T, D, TE, DE>
 where
     T: MotorController + SetpointController<Rotation2D>,
     D: MotorController + SetpointController<AngularVelocity>,
+    TE: MotorEncoder,
+    DE: MotorEncoder,
 {
     pub fn new(
         rotation_center: Vec2,
@@ -32,6 +39,8 @@ where
         modules: [Vec2; N],
         turning: [T; N],
         driving: [D; N],
+        turning_encoders: [TE; N],
+        driving_encoders: [DE; N],
     ) -> Self {
         Self {
             kinematics: SwerveDriveKinematics::new(modules),
@@ -39,14 +48,20 @@ where
             wheel_radius,
             turning,
             driving,
+            turning_encoders,
+            driving_encoders,
         }
     }
 }
 
-impl<const N: usize, T, D> DrivetrainController for SwerveDrivetrainController<N, T, D>
+impl<const N: usize, T, D, TE, DE>
+    DrivetrainController<[SwerveModuleState; N], [SwerveModulePosition; N]>
+    for SwerveDrivetrainController<N, T, D, TE, DE>
 where
     T: MotorController + SetpointController<Rotation2D>,
     D: MotorController + SetpointController<AngularVelocity>,
+    TE: MotorEncoder,
+    DE: MotorEncoder,
 {
     fn drive(&mut self, speeds: ChassisSpeeds) {
         let states = self
@@ -60,11 +75,33 @@ where
             driving.set_target(state.speed.to_angular(self.wheel_radius));
         }
     }
+
+    fn get_positions(&mut self) -> [SwerveModulePosition; N] {
+        std::array::from_fn(|i| {
+            SwerveModulePosition::new(
+                self.driving_encoders[i]
+                    .get_position()
+                    .to_linear(self.wheel_radius),
+                Rotation2D::new(self.turning_encoders[i].get_position()),
+            )
+        })
+    }
+
+    fn get_speeds(&mut self) -> [SwerveModuleState; N] {
+        std::array::from_fn(|i| {
+            SwerveModuleState::new(
+                self.driving_encoders[i]
+                    .get_velocity()
+                    .to_linear(self.wheel_radius),
+                Rotation2D::new(self.turning_encoders[i].get_position()),
+            )
+        })
+    }
 }
 
 pub struct Drivetrain<C, S, P, K, G, V>
 where
-    C: DrivetrainController,
+    C: DrivetrainController<S, P>,
     K: Kinematics<S, P>,
     G: Gyro,
     V: Vision,
@@ -78,7 +115,7 @@ where
 
 impl<C, S, P, K, G, V> Drivetrain<C, S, P, K, G, V>
 where
-    C: DrivetrainController,
+    C: DrivetrainController<S, P>,
     K: Kinematics<S, P>,
     G: Gyro,
     V: Vision,
@@ -97,13 +134,33 @@ where
             _phantom: PhantomData,
         }
     }
+
+    pub fn drive(&mut self, vx: Velocity, vy: Velocity, omega: AngularVelocity) {
+        self.controller.drive(ChassisSpeeds::from_field_relative(
+            vx,
+            vy,
+            omega,
+            Rotation2D::new(self.gyro.get_yaw()),
+        ));
+    }
+
+    pub fn update(&mut self) -> Pose2D {
+        if let Some(estimate) = self.vision.pose_gyro_compensated() {
+            self.estimator
+                .add_vision_measurement(estimate.timestamp, estimate.pose);
+        }
+        self.estimator.update(
+            Rotation2D::new(self.gyro.get_yaw()),
+            self.controller.get_positions(),
+        )
+    }
 }
 
-pub type SwerveDrivetrain<const N: usize, T, D, G, V> = Drivetrain<
-    SwerveDrivetrainController<N, T, D>,
-    DifferentialDriveWheelSpeeds,
-    DifferentialDriveWheelPositions,
-    DifferentialDriveKinematics,
+pub type SwerveDrivetrain<const N: usize, T, D, TE, TD, G, V> = Drivetrain<
+    SwerveDrivetrainController<N, T, D, TE, TD>,
+    SwerveModuleState,
+    SwerveModulePosition,
+    SwerveDriveKinematics<N>,
     G,
     V,
 >;

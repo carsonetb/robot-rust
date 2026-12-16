@@ -72,11 +72,17 @@ macro_rules! limelight_setter_functions {
 
 pub struct Limelight {
     pub name: String,
+    pub latest_timestamp: Time,
+    pub latest_timestamp_mt2: Time,
 }
 
 impl Limelight {
     pub fn new(name: impl Into<String>) -> Self {
-        Self { name: name.into() }
+        Self {
+            name: name.into(),
+            latest_timestamp: 0.0.seconds(),
+            latest_timestamp_mt2: 0.0.seconds(),
+        }
     }
 
     limelight_functions! {
@@ -186,12 +192,24 @@ impl Limelight {
 }
 
 impl Vision for Limelight {
-    fn pose_absolute(&self) -> Pose2D {
-        self.get_bot_pose_estimate_wpiblue().pose
+    fn pose_absolute(&mut self) -> Option<PoseEstimate> {
+        let estimate = self.get_bot_pose_estimate_wpiblue();
+        if estimate.timestamp != self.latest_timestamp {
+            self.latest_timestamp = estimate.timestamp;
+            Some(estimate)
+        } else {
+            None
+        }
     }
 
-    fn pose_gyro_compensated(&self) -> Pose2D {
-        self.get_bot_pose_estimate_wpiblue_megatag2().pose
+    fn pose_gyro_compensated(&mut self) -> Option<PoseEstimate> {
+        let estimate = self.get_bot_pose_estimate_wpiblue_megatag2();
+        if estimate.timestamp != self.latest_timestamp_mt2 {
+            self.latest_timestamp_mt2 = estimate.timestamp;
+            Some(estimate)
+        } else {
+            None
+        }
     }
 }
 
