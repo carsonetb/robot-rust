@@ -5,7 +5,7 @@ fn hello_world() {
 }
 
 fn main() {
-    let mut state: State = State::new();
+    let mut state: State = State::new().unwrap();
 
     state.add_systems(Init, hello_world);
 
