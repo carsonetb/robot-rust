@@ -9,6 +9,7 @@
   - [Commands](./programming/commands.md)
 - [Logging](./logging.md)
 - [Simulation](./simulation.md)
+- [Deploy Times](./deploy_times.md)
 - [Advanced](./advanced.md)
   - [Segmentation Faults](./advanced/segfaults.md)
   - [Contributing & Writing Bindings](./advanced/bindings.md)

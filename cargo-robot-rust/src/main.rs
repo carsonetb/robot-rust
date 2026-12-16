@@ -1,7 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
-    path::PathBuf,
-    process::{Command, Stdio},
+    path::{Path, PathBuf},
+    process::{Command, ExitCode, Stdio},
 };
 
 use anyhow::{Context, Result, bail};
@@ -10,6 +10,10 @@ use clap::Parser;
 use serde::Deserialize;
 
 const DEPLOY_TARGET: &'static str = "arm-unknown-linux-gnueabi";
+const TEMPLATE_CARGO_TOML: &'static str = include_str!("../resources/templates/Cargo.toml.tpl");
+const TEMPLATE_MAIN_RS: &'static str = include_str!("../resources/templates/main.rs.tpl");
+const TEMPLATE_GITIGNORE: &'static str = include_str!("../resources/templates/.gitignore.tpl");
+const TEMPLATE_CONFIG_TOML: &'static str = include_str!("../resources/templates/config.toml.tpl");
 
 #[derive(Parser)]
 #[command(name = "cargo", bin_name = "cargo")]
@@ -41,6 +45,29 @@ enum Subcommand {
         /// run it yourself.
         #[arg(long)]
         norun: bool,
+
+        /// Use `rsync` to transfer the binary. See book chapter 5.
+        #[arg(long)]
+        rsync: bool,
+    },
+    /// Build using the correct environment. To build normally the
+    /// correct .cargo/config.toml configuration from
+    /// https://github.com/carsonetb/robot-rust is required.
+    Build {
+        /// Whether to build a release or debug build. Default is false, a debug
+        /// build.
+        #[arg(long)]
+        release: bool,
+    },
+    /// Create a new project complete with demo code, dependencies, and a
+    /// .cargo/config.toml.
+    New {
+        /// Name of the project.
+        name: String,
+
+        /// Team number, for example 3636.
+        #[arg(short, long)]
+        team: Option<u32>,
     },
 }
 
@@ -49,7 +76,21 @@ struct RobotMetadata {
     team: Option<u32>,
 }
 
-fn main() -> Result<()> {
+fn main() -> ExitCode {
+    if let Err(err) = cli() {
+        eprintln!("Error: {err}");
+
+        for cause in err.chain().skip(1) {
+            eprintln!("  Caused by: {cause}");
+        }
+
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
+}
+
+fn cli() -> Result<()> {
     let CargoCLI::Robot(args) = CargoCLI::parse();
 
     match args.command {
@@ -57,15 +98,18 @@ fn main() -> Result<()> {
             team,
             release,
             norun,
-        } => deploy(team, release, norun),
+            rsync,
+        } => deploy(team, release, norun, rsync),
+        Subcommand::Build { release } => build(release),
+        Subcommand::New { name, team } => new(name, team),
     }
 }
 
-fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> {
-    let meta = MetadataCommand::new()
+fn get_meta() -> Result<(cargo_metadata::Metadata, RobotMetadata)> {
+    let meta: cargo_metadata::Metadata = MetadataCommand::new()
         .exec()
-        .expect("Run command inside a Cargo project with a Cargo.toml!");
-    let root_pkg = meta.root_package().expect("No root package found.");
+        .context("Run command inside a Cargo project with a Cargo.toml!")?;
+    let root_pkg = meta.root_package().context("No root package found.")?;
 
     let robot_meta: RobotMetadata = root_pkg
         .metadata
@@ -75,10 +119,10 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
         .transpose()?
         .unwrap_or_default();
 
-    let team = team_override.or(robot_meta.team).expect(
-        "Set [package.metadata.robot-rust] team = [NUM] in Cargo.toml or pass --team [NUM]!",
-    );
+    Ok((meta, robot_meta))
+}
 
+fn build(release: bool) -> Result<()> {
     let mut build = Command::new("cargo");
     build
         .args(["build", "--target", DEPLOY_TARGET])
@@ -101,7 +145,20 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
     if release {
         build.arg("--release");
     }
-    run(&mut build, "Deploy failed!")?;
+    run(&mut build, "Build failed!")?;
+
+    Ok(())
+}
+
+fn deploy(team_override: Option<u32>, release: bool, norun: bool, rsync: bool) -> Result<()> {
+    let (meta, robot_meta) = get_meta()?;
+    let root_pkg = meta.root_package().context("No root package found.")?;
+
+    build(release)?;
+
+    let team = team_override.or(robot_meta.team).context(
+        "Set [package.metadata.robot-rust] team = [NUM] in Cargo.toml or pass --team [NUM]!",
+    )?;
 
     let profile = if release { "release" } else { "debug" };
     let binary = meta
@@ -126,16 +183,30 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
             .stderr(Stdio::null()),
         "Failed to chmod binary.",
     )?;
-    run(
-        Command::new("scp")
-            .args([
-                binary.as_str(),
-                &format!("{host}:/home/lvuser/frcUserProgram"),
-            ])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null()),
-        "Failed to transfer binary.",
-    )?;
+    if rsync {
+        run(
+            Command::new("rsync")
+                .args([
+                    "-z",
+                    binary.as_str(),
+                    &format!("{host}:/home/lvuser/frcUserProgram"),
+                ])
+                .stdout(Stdio::null()),
+            "Failed to transfer binary (using rsync).",
+        )?;
+    } else {
+        println!("\nINFO: Install `rsync` for much faster deploy times! See the book chapter 5.\n");
+        run(
+            Command::new("scp")
+                .args([
+                    "-C",
+                    binary.as_str(),
+                    &format!("{host}:/home/lvuser/frcUserProgram"),
+                ])
+                .stdout(Stdio::null()),
+            "Failed to transfer binary (using scp).",
+        )?;
+    }
     run(
         Command::new("ssh")
             .args([&host, "chmod", "+x", "/home/lvuser/frcUserProgram"])
@@ -147,7 +218,7 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
     let remote_files = Command::new("ssh")
         .args([&host, "ls", "/home/lvuser"])
         .output()
-        .unwrap();
+        .context("Could not run 'ls /home/lvuser' on the RIO, was it disconnected?")?;
 
     if !remote_files.status.success() {
         bail!(
@@ -213,14 +284,47 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool) -> Result<()> 
 
     if !norun {
         run(
-            Command::new("ssh").args([&host, "./robotCommand"])
+            Command::new("ssh")
+                .args([&host, "./robotCommand"])
                 .stdout(Stdio::null())
-                .stderr(Stdio::null()),,
+                .stderr(Stdio::null()),
             "Couldn't chmod robotCommand.",
         )?;
     }
 
     println!("Deployed!");
+
+    Ok(())
+}
+
+fn new(name: String, team: Option<u32>) -> Result<()> {
+    let team = match team {
+        Some(team) => team,
+        None => {
+            println!(
+                "WARNING: You should set the team number in Cargo.toml! It has defaulted to zero."
+            );
+            0
+        }
+    };
+
+    let root = Path::new(&name);
+    if root.exists() {
+        bail!("Directory `{name}` already exists.");
+    }
+
+    let cargo = TEMPLATE_CARGO_TOML
+        .replace("{{name}}", &name)
+        .replace("{{team}}", &team.to_string());
+
+    std::fs::create_dir_all(root.join("src"))?;
+    std::fs::create_dir_all(root.join(".cargo"))?;
+    std::fs::write(root.join("Cargo.toml"), cargo)?;
+    std::fs::write(root.join("src/main.rs"), TEMPLATE_MAIN_RS)?;
+    std::fs::write(root.join(".cargo/config.toml"), TEMPLATE_CONFIG_TOML)?;
+    std::fs::write(root.join(".gitignore"), TEMPLATE_GITIGNORE)?;
+
+    let _ = Command::new("git").args(["init", &name]).status();
 
     Ok(())
 }
