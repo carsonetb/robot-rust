@@ -371,10 +371,10 @@ impl MecanumDriveKinematics {
 
     fn set_inverse_kinematics(&mut self, fl: Vec2, fr: Vec2, rl: Vec2, rr: Vec2) {
         self.ik = nalgebra::matrix![
-            1.0, -1.0, (-(fl.x + fl.y)).value;
-            1.0, 1.0, (fr.x - fr.y).value;
-            1.0, 1.0, (rl.x - rl.y).value;
-            1.0, -1.0, (-(rr.x + rr.y)).value;
+            1.0, -1.0, 1.0;
+            1.0, 1.0, -1.0;
+            1.0, 1.0, 1.0;
+            1.0, -1.0, -1.0;
         ];
     }
 }
