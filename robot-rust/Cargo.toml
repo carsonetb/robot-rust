@@ -91,3 +91,7 @@ required-features = ["rev"]
 [[example]]
 name = "simulation"
 required-features = ["ctre"]
+
+[[example]]
+name = "mk5n_drivetrain"
+required-features = ["ctre"]

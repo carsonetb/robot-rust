@@ -158,8 +158,8 @@ where
 
 pub type SwerveDrivetrain<const N: usize, T, D, TE, TD, G, V> = Drivetrain<
     SwerveDrivetrainController<N, T, D, TE, TD>,
-    SwerveModuleState,
-    SwerveModulePosition,
+    [SwerveModuleState; 4],
+    [SwerveModulePosition; 4],
     SwerveDriveKinematics<N>,
     G,
     V,

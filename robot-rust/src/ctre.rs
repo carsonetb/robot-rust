@@ -18,7 +18,7 @@ use std::ffi::CStr;
 use std::pin::Pin;
 
 use crate::ffi;
-use crate::interface::{MotorController, SetpointController};
+use crate::interface::{Gyro, MotorController, MotorEncoder, SetpointController};
 use crate::prelude::*;
 use crate::sim::prelude::*;
 
@@ -348,6 +348,12 @@ impl SetpointController<Rotation2D> for TalonFX {
     }
 }
 
+impl SetpointController<AngularVelocity> for TalonFX {
+    fn set_target(&mut self, target: AngularVelocity) {
+        self.set_velocity_voltage_value(target);
+    }
+}
+
 /// A CAN based magnetic encoder that provides absolute and relative position
 /// along with filtered velocity.
 ///
@@ -400,6 +406,16 @@ impl CANCoder {
             ffi::cancoder::set_position(self.coder.pin_mut(), angle.get::<revolution>())
                 .within_unique_ptr(),
         )
+    }
+}
+
+impl MotorEncoder for CANCoder {
+    fn get_position(&mut self) -> Angle {
+        self.get_position(true)
+    }
+
+    fn get_velocity(&mut self) -> AngularVelocity {
+        self.get_velocity(true)
     }
 }
 
@@ -493,5 +509,19 @@ impl Pigeon2 {
         StatusCode::new(
             ffi::pigeon2::set_yaw(self.gyro.pin_mut(), yaw.get::<degree>()).within_unique_ptr(),
         )
+    }
+}
+
+impl Gyro for Pigeon2 {
+    fn get_yaw(&mut self) -> Angle {
+        self.get_yaw()
+    }
+
+    fn get_pitch(&mut self) -> Angle {
+        self.get_pitch()
+    }
+
+    fn get_roll(&mut self) -> Angle {
+        self.get_roll()
     }
 }

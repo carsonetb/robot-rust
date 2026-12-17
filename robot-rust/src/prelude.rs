@@ -14,6 +14,7 @@ pub use crate::chooser::SendableChooser;
 pub use crate::compound::{Command, CommandMut, CompoundBehavior, CompoundCommand};
 #[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
+pub use crate::drivetrain::{SwerveDrivetrain, SwerveDrivetrainController};
 pub use crate::ds::{AlertType, alert};
 pub use crate::ecs::{
     AutonomousExit, AutonomousInit, AutonomousPeriodic, DisabledExit, DisabledInit,
@@ -22,6 +23,7 @@ pub use crate::ecs::{
 };
 pub use crate::hal::{Alliance, AllianceStation};
 pub use crate::hid::XboxController;
+pub use crate::limelight::Limelight;
 pub use crate::logging::{AutoLog, Loggable, Logger, now};
 pub use crate::math::control::*;
 pub use crate::math::{
