@@ -49,5 +49,7 @@ pub mod prelude;
 pub mod pwm;
 #[cfg(feature = "rev")]
 pub mod rev;
+#[cfg(feature = "serde")]
+pub mod serde;
 pub mod sim;
 pub mod units;

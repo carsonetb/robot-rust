@@ -14,12 +14,16 @@
 //! * [Pigeon2] gyro.
 
 use autocxx::WithinUniquePtr;
+#[cfg(feature = "serde")]
+use serde::Deserialize;
 use std::ffi::CStr;
 use std::pin::Pin;
 
 use crate::ffi;
 use crate::interface::{Gyro, MotorController, MotorEncoder, SetpointController};
 use crate::prelude::*;
+#[cfg(feature = "serde")]
+use crate::serde::SerializedCANDevice;
 use crate::sim::prelude::*;
 
 use prelude::*;
@@ -99,7 +103,7 @@ pub enum TalonFXMotorType {
 /// Wrapper for any motor powered by the TalonFX system.
 #[allow(unused)]
 pub struct TalonFX {
-    bus: &'static str,
+    bus: String,
     id: i32,
     motor_type: MotorType,
     gearing: f64,
@@ -115,14 +119,14 @@ pub struct TalonFX {
 impl TalonFX {
     /// Create a new motor object. Specify the CAN ID and the CAN bus of the
     /// motor.
-    pub fn new(id: i32, bus: &'static str) -> Self {
+    pub fn new(id: i32, bus: &str) -> Self {
         // TODO: Deprecated CANBus string intialization.
         #[allow(deprecated)]
         let motor = ffi::talon::TalonFX::new3(autocxx::c_int(id), bus).within_unique_ptr();
 
         Self {
             id,
-            bus,
+            bus: bus.into(),
             motor,
             motor_type: MotorType::KrakenX60,
             gearing: 1.0,
@@ -354,6 +358,17 @@ impl SetpointController<AngularVelocity> for TalonFX {
     }
 }
 
+#[cfg(feature = "serde")]
+impl<'de> Deserialize<'de> for TalonFX {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let val = SerializedCANDevice::deserialize(deserializer)?;
+        Ok(TalonFX::new(val.id, &val.bus))
+    }
+}
+
 /// A CAN based magnetic encoder that provides absolute and relative position
 /// along with filtered velocity.
 ///
@@ -419,18 +434,29 @@ impl MotorEncoder for CANCoder {
     }
 }
 
+#[cfg(feature = "serde")]
+impl<'de> Deserialize<'de> for CANCoder {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let val = SerializedCANDevice::deserialize(deserializer)?;
+        Ok(CANCoder::new(val.id, &val.bus))
+    }
+}
+
 pub struct Pigeon2 {
     #[allow(unused)]
-    bus: &'static str,
+    bus: String,
     #[allow(unused)]
     id: i32,
     gyro: cxx::UniquePtr<ffi::pigeon2::Pigeon2>,
 }
 
 impl Pigeon2 {
-    pub fn new(bus: &'static str, id: i32) -> Self {
+    pub fn new(id: i32, bus: &str) -> Self {
         Self {
-            bus,
+            bus: bus.into(),
             id,
             // TODO: Deprecated CANBus string intialization.
             #[allow(deprecated)]
@@ -523,5 +549,16 @@ impl Gyro for Pigeon2 {
 
     fn get_roll(&mut self) -> Angle {
         self.get_roll()
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de> Deserialize<'de> for Pigeon2 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let val = SerializedCANDevice::deserialize(deserializer)?;
+        Ok(Pigeon2::new(val.id, &val.bus))
     }
 }

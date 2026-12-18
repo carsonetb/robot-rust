@@ -4399,6 +4399,7 @@ dependencies = [
  "rand",
  "rand_distr",
  "reqwest",
+ "serde",
  "tracing",
  "tracing-subscriber",
  "uom",

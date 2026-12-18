@@ -34,7 +34,7 @@ fn main() {
             [SwerveModulePosition::default(); 4],
             Pose2D::default(),
         ),
-        Pigeon2::new("*", 0),
+        Pigeon2::new(0, "*"),
         Limelight::new("Limelight-Left"),
     ));
 

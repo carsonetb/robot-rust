@@ -2,6 +2,8 @@ use std::fmt::Display;
 
 use autocxx::WithinUniquePtr;
 use cxx::CxxVector;
+#[cfg(feature = "serde")]
+use serde::Deserialize;
 
 use crate::interface::Vision;
 use crate::math::{Pose2D, Rotation2D};
@@ -210,6 +212,23 @@ impl Vision for Limelight {
         } else {
             None
         }
+    }
+}
+
+#[cfg(feature = "serde")]
+#[derive(Deserialize)]
+pub struct SerializedLimelight {
+    name: String,
+}
+
+#[cfg(feature = "serde")]
+impl<'de> Deserialize<'de> for Limelight {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let val = SerializedLimelight::deserialize(deserializer)?;
+        Ok(Limelight::new(&val.name))
     }
 }
 
