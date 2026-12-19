@@ -14,6 +14,7 @@ const TEMPLATE_CARGO_TOML: &'static str = include_str!("../resources/templates/C
 const TEMPLATE_MAIN_RS: &'static str = include_str!("../resources/templates/main.rs.tpl");
 const TEMPLATE_GITIGNORE: &'static str = include_str!("../resources/templates/.gitignore.tpl");
 const TEMPLATE_CONFIG_TOML: &'static str = include_str!("../resources/templates/config.toml.tpl");
+const ROBOT_COMMAND: &'static str = include_str!("../resources/robotCommand");
 
 #[derive(Parser)]
 #[command(name = "cargo", bin_name = "cargo")]
@@ -49,6 +50,12 @@ enum Subcommand {
         /// Use `rsync` to transfer the binary. See book chapter 5.
         #[arg(long)]
         rsync: bool,
+
+        /// Attach the robot command to the terminal, so you can see the output
+        /// directly from `cargo robot deploy`. Otherwise the session will be
+        /// logged into a file on the RIO.
+        #[arg(long)]
+        attach: bool,
     },
     /// Build using the correct environment. To build normally the
     /// correct .cargo/config.toml configuration from
@@ -99,7 +106,8 @@ fn cli() -> Result<()> {
             release,
             norun,
             rsync,
-        } => deploy(team, release, norun, rsync),
+            attach,
+        } => deploy(team, release, norun, rsync, attach),
         Subcommand::Build { release } => build(release),
         Subcommand::New { name, team } => new(name, team),
     }
@@ -150,7 +158,13 @@ fn build(release: bool) -> Result<()> {
     Ok(())
 }
 
-fn deploy(team_override: Option<u32>, release: bool, norun: bool, rsync: bool) -> Result<()> {
+fn deploy(
+    team_override: Option<u32>,
+    release: bool,
+    norun: bool,
+    rsync: bool,
+    attach: bool,
+) -> Result<()> {
     let (meta, robot_meta) = get_meta()?;
     let root_pkg = meta.root_package().context("No root package found.")?;
 
@@ -262,10 +276,7 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool, rsync: bool) -
         run(&mut scp, "Failed to copy .so libraries.")?;
     }
 
-    std::fs::write(
-        "robotCommand",
-        "env LD_LIBRARY_PATH=/home/lvuser ./frcUserProgram",
-    )?;
+    std::fs::write("robotCommand", ROBOT_COMMAND)?;
     run(
         Command::new("scp")
             .args(["robotCommand", &format!("{host}:/home/lvuser/robotCommand")])
@@ -283,13 +294,29 @@ fn deploy(team_override: Option<u32>, release: bool, norun: bool, rsync: bool) -
     std::fs::remove_file("robotCommand")?;
 
     if !norun {
-        run(
-            Command::new("ssh")
-                .args([&host, "./robotCommand"])
-                .stdout(Stdio::null())
-                .stderr(Stdio::null()),
-            "Couldn't chmod robotCommand.",
-        )?;
+        if attach {
+            run(
+                Command::new("ssh")
+                    .args([&host, "./robotCommand"])
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null()),
+                "Couldn't run robotCommand.",
+            )?;
+        } else {
+            run(
+                Command::new("ssh")
+                    .args([
+                        &host,
+                        &format!(
+                            "nohup ./robotCommand > log_{}.txt 2>&1 &",
+                            chrono::Local::now().format("%H:%M:%S--%Y-%m-%d")
+                        ),
+                    ])
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null()),
+                "Couldn't chmod robotCommand.",
+            )?;
+        }
     }
 
     println!("Deployed!");
