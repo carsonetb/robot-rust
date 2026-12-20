@@ -1,3 +1,4 @@
 #!/bin/sh
 export LD_LIBRARY_PATH=/home/lvuser:/usr/local/frc/third-party/lib:$LD_LIBRARY_PATH
+export RUST_BACKTRACE=1
 exec /home/lvuser/frcUserProgram
