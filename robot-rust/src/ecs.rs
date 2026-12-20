@@ -36,6 +36,49 @@ pub enum Mode {
     Utility,
 }
 
+/// System information provided by the HAL.
+#[derive(Debug, Clone, Default)]
+pub struct SystemInfo {
+    /// If this system information is valid.
+    pub valid: bool,
+    /// If the system outputs are currently active.
+    pub active: bool,
+    /// If the system is in a browned out state.
+    pub brownout: bool,
+    /// The number of times the system has been disabled due to communication
+    /// errors with the Dirver Station.
+    ///
+    /// On Systemcore the count is kept by the communication daemon, so it
+    /// persists across robot program restarts.
+    pub comms_disable_count: i32,
+    /// The number of times the system has entered a brownout.
+    pub brownout_count: i32,
+    pub cpu_utilization: f64,
+    /// The amount of RAM currently available, in bytes.
+    pub ram_available: i64,
+    /// The amount of storage currently available, in bytes.
+    pub storage_available: i64,
+}
+
+impl AutoLog for SystemInfo {
+    fn append_to(self, logger: &mut Logger, path: &str) {
+        logger.append_value(&format!("{path}/Valid"), self.valid);
+        logger.append_value(&format!("{path}/Active"), self.active);
+        logger.append_value(&format!("{path}/Brownout"), self.brownout);
+        logger.append_value(
+            &format!("{path}/Comms Disable Count"),
+            self.comms_disable_count,
+        );
+        logger.append_value(&format!("{path}/Brownout Count"), self.brownout_count);
+        logger.append_value(&format!("{path}/CPU Utilization"), self.cpu_utilization);
+        logger.append_value(&format!("{path}/RAM Available (bytes)"), self.ram_available);
+        logger.append_value(
+            &format!("{path}/Storage Available (bytes)"),
+            self.storage_available,
+        );
+    }
+}
+
 /// Ran at the start of the robot program.
 #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Init;
@@ -164,6 +207,7 @@ impl<R: SimRuntime> State<R> {
         let model = Model::Simulation;
         world.insert_non_send(model);
         world.insert_non_send(Mode::None);
+        world.insert_non_send(SystemInfo::default());
 
         match hal::get_alliance() {
             Ok(alliance) => {
@@ -198,10 +242,14 @@ impl<R: SimRuntime> State<R> {
     }
 
     /// Step the program once. This is useful for testing.
-    pub fn step(&mut self, model: Model, comms: &Arc<Mutex<GUICommunicator>>) {
+    pub fn step(
+        &mut self,
+        model: Model,
+        comms: &Arc<Mutex<GUICommunicator>>,
+    ) -> Result<(), hal::HALError> {
         if model == Model::Competition && !ds::refresh() {
             warn!("DS failed to refresh data.");
-            return;
+            return Ok(()); // TODO: better error reporting
         }
 
         let mode = if model == Model::Competition {
@@ -248,6 +296,20 @@ impl<R: SimRuntime> State<R> {
             ds.mode
         };
 
+        *self.world.non_send_mut::<SystemInfo>() = SystemInfo {
+            valid: true,
+            active: hal::get_system_active()?,
+            brownout: hal::get_browned_out()?,
+            comms_disable_count: hal::get_comms_disable_count()?,
+            brownout_count: hal::get_brownout_count()?,
+            cpu_utilization: hal::get_cpu_utilization()?,
+            ram_available: hal::get_ram_available()?,
+            storage_available: hal::get_storage_available()?,
+        };
+
+        #[cfg(simulation)]
+        hal::sim_before_periodic();
+
         *self.world.non_send_mut::<Mode>() = mode;
 
         // to ensure commands are updated for the compound commands, and
@@ -287,10 +349,15 @@ impl<R: SimRuntime> State<R> {
 
         self.world.run_schedule(Periodic);
 
+        #[cfg(simulation)]
+        hal::sim_after_periodic();
+
         if model == Model::Simulation {
             self.world.run_schedule(SimulatorPeriodic);
             std::thread::sleep(Duration::from_millis(20));
         }
+
+        Ok(())
     }
 
     /// Run the main loop, starting by running the Init schedule. The loop
@@ -321,7 +388,12 @@ impl<R: SimRuntime> State<R> {
         self.world.run_schedule(Init);
 
         loop {
-            self.step(model, &comms);
+            match self.step(model, &comms) {
+                Ok(_) => (),
+                Err(err) => {
+                    error!("Program step failed: {}", err.message)
+                }
+            }
         }
     }
 

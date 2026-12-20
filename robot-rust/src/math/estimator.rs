@@ -364,7 +364,7 @@ impl
 
 #[derive(Deref, DerefMut)]
 pub struct SwerveDrivePoseEstimator<const N: usize>(
-    PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
+    PoseEstimator<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
 );
 
 impl<const N: usize> SwerveDrivePoseEstimator<N> {
@@ -398,12 +398,17 @@ impl<const N: usize> SwerveDrivePoseEstimator<N> {
 }
 
 impl<const N: usize>
-    Into<PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>>
-    for SwerveDrivePoseEstimator<N>
+    Into<
+        PoseEstimator<
+            [SwerveModuleVelocity; N],
+            [SwerveModulePosition; N],
+            SwerveDriveKinematics<N>,
+        >,
+    > for SwerveDrivePoseEstimator<N>
 {
     fn into(
         self,
-    ) -> PoseEstimator<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>
+    ) -> PoseEstimator<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>
     {
         self.0
     }

@@ -213,7 +213,7 @@ impl DifferentialDriveOdometry {
 /// * N: Number of swerve modules to use, typically 4.
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct SwerveDriveOdometry<const N: usize>(
-    pub Odometry<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
+    pub Odometry<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
 );
 
 impl<const N: usize> SwerveDriveOdometry<N> {
@@ -383,7 +383,7 @@ impl DifferentialDriveOdometry3D {
 
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct SwerveDriveOdometry3D<const N: usize>(
-    pub Odometry3D<[SwerveModuleState; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
+    pub Odometry3D<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
 );
 
 impl<const N: usize> SwerveDriveOdometry3D<N> {

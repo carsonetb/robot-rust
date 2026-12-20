@@ -89,21 +89,7 @@ impl NetworkTablesTopic {
                 self.topic,
                 T::NT_TYPE as u32,
                 &str_to_wpi(T::NT_TYPE.to_str()),
-                &NT_PubSubOptions {
-                    structSize: std::mem::size_of::<NT_PubSubOptions>() as u32,
-                    periodic: 0.02,
-                    sendAll: 1,
-                    pollStorage: 0,
-                    excludePublisher: 0,
-                    topicsOnly: 0,
-                    prefixMatch: 0,
-                    keepDuplicates: 0,
-                    disableRemote: 0,
-                    disableLocal: 0,
-                    excludeSelf: 0,
-                    hidden: 0,
-                    disableSignal: 0,
-                },
+                &create_pub_sub_options(),
             )
         })
     }
@@ -193,6 +179,24 @@ impl NetworkTablesType {
             NetworkTablesType::IntegerArray => "int[]",
             NetworkTablesType::FloatArray => "float[]",
         }
+    }
+}
+
+pub fn create_pub_sub_options() -> NT_PubSubOptions {
+    NT_PubSubOptions {
+        structSize: std::mem::size_of::<NT_PubSubOptions>() as u32,
+        periodic: 0.02,
+        sendAll: 1,
+        pollStorage: 0,
+        excludePublisher: 0,
+        topicsOnly: 0,
+        prefixMatch: 0,
+        keepDuplicates: 0,
+        disableRemote: 0,
+        disableLocal: 0,
+        excludeSelf: 0,
+        hidden: 0,
+        disableSignal: 0,
     }
 }
 

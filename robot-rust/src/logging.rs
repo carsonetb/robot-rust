@@ -15,6 +15,7 @@ pub mod autolog;
 pub mod loggable;
 pub mod logger;
 pub mod nt;
+pub mod packed;
 
 pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {
     ffi::WPI_String {

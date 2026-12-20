@@ -461,19 +461,12 @@ impl SwerveModulePosition {
 /// a speeds type because knowing the angular velocity of the swerve module
 /// rotation would be pretty useless.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
-pub struct SwerveModuleState {
+pub struct SwerveModuleVelocity {
     pub speed: Velocity,
     pub angle: Rotation2D,
 }
 
-impl AutoLog for SwerveModuleState {
-    fn append_to(self, logger: &mut Logger, path: &str) {
-        self.speed.append_to(logger, &format!("{path}/speed"));
-        self.angle.value.append_to(logger, &format!("{path}/angle"));
-    }
-}
-
-impl SwerveModuleState {
+impl SwerveModuleVelocity {
     pub fn new(speed: Velocity, angle: Rotation2D) -> Self {
         Self { speed, angle }
     }
@@ -494,6 +487,21 @@ impl SwerveModuleState {
 
     pub fn cosine_scale(&mut self, current_angle: Rotation2D) {
         self.speed *= (self.angle - current_angle).cos()
+    }
+}
+
+impl PackedStruct for SwerveModuleVelocity {
+    const TYPE_NAME: &'static str = "SwerveModuleVelocity";
+    const SCHEMA: &'static str = "double velocity;Rotation2d angle";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.speed.get::<meter_per_second>().to_le_bytes());
+        self.angle.pack(buffer);
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
+        logger.register_packed::<Rotation2D>();
     }
 }
 
@@ -521,15 +529,15 @@ impl<const N: usize> SwerveDriveKinematics<N> {
         &mut self,
         speeds: ChassisSpeeds,
         rotation_center: Vec2,
-    ) -> [SwerveModuleState; N] {
-        let mut states = [SwerveModuleState::default(); N];
+    ) -> [SwerveModuleVelocity; N] {
+        let mut states = [SwerveModuleVelocity::default(); N];
 
         if speeds.vx.abs() < 1e-9.meters_per_second()
             && speeds.vy.abs() < 1e-9.meters_per_second()
             && speeds.omega.abs() < 1e-9.radians_per_second()
         {
             for state in &mut states {
-                *state = SwerveModuleState {
+                *state = SwerveModuleVelocity {
                     speed: 0.0.meters_per_second(),
                     angle: Rotation2D::new(0.0.radians()),
                 };
@@ -551,7 +559,7 @@ impl<const N: usize> SwerveDriveKinematics<N> {
                 Rotation2D::new(0.0.radians())
             };
 
-            states[i] = SwerveModuleState { speed, angle };
+            states[i] = SwerveModuleVelocity { speed, angle };
         }
 
         states
@@ -596,7 +604,7 @@ impl<const N: usize> SwerveDriveKinematics<N> {
         Twist2D { dx, dy, dtheta }
     }
 
-    pub fn desaturate_wheel_speeds(states: &mut [SwerveModuleState; N], max_speed: Velocity) {
+    pub fn desaturate_wheel_speeds(states: &mut [SwerveModuleVelocity; N], max_speed: Velocity) {
         let real_max = states
             .iter()
             .map(|s| s.speed.abs().value)
@@ -611,10 +619,10 @@ impl<const N: usize> SwerveDriveKinematics<N> {
     }
 }
 
-impl<const N: usize> Kinematics<[SwerveModuleState; N], [SwerveModulePosition; N]>
+impl<const N: usize> Kinematics<[SwerveModuleVelocity; N], [SwerveModulePosition; N]>
     for SwerveDriveKinematics<N>
 {
-    fn to_chassis_speeds(&mut self, module_states: &[SwerveModuleState; N]) -> ChassisSpeeds {
+    fn to_chassis_speeds(&mut self, module_states: &[SwerveModuleVelocity; N]) -> ChassisSpeeds {
         let n = N as f64;
         let mut sum_rx = 0.0;
         let mut sum_ry = 0.0;
@@ -653,7 +661,7 @@ impl<const N: usize> Kinematics<[SwerveModuleState; N], [SwerveModulePosition; N
         ChassisSpeeds { vx, vy, omega }
     }
 
-    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> [SwerveModuleState; N] {
+    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> [SwerveModuleVelocity; N] {
         self.to_swerve_module_states(*chassis_speeds, Vec2::default())
     }
 

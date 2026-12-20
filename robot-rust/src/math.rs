@@ -6,6 +6,7 @@ use std::time::Instant;
 use derive_more::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use uom::typenum::P2;
 
+use crate::logging::packed::PackedStruct;
 use crate::prelude::*;
 
 pub mod control;
@@ -87,6 +88,19 @@ impl Rotation2D {
 
     pub fn tan(&self) -> f64 {
         self.value.get::<radian>().tan()
+    }
+}
+
+impl PackedStruct for Rotation2D {
+    const TYPE_NAME: &'static str = "Rotation2d";
+    const SCHEMA: &'static str = "double value";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.value.get::<radian>().to_le_bytes());
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
     }
 }
 
@@ -188,6 +202,20 @@ impl Div<f64> for Vec2 {
 
     fn div(self, rhs: f64) -> Self::Output {
         Self::new(self.x / rhs, self.y / rhs)
+    }
+}
+
+impl PackedStruct for Vec2 {
+    const TYPE_NAME: &'static str = "Translation2d";
+    const SCHEMA: &'static str = "double x;double y";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.x.value.to_le_bytes());
+        buffer.extend_from_slice(&self.y.value.to_le_bytes());
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
     }
 }
 
@@ -300,6 +328,22 @@ impl Pose2D {
     }
 }
 
+impl PackedStruct for Pose2D {
+    const TYPE_NAME: &'static str = "Pose2d";
+    const SCHEMA: &'static str = "Translation2d translation;Rotation2d rotation";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        self.pos.pack(buffer);
+        self.rotation.pack(buffer);
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
+        logger.register_packed::<Vec2>();
+        logger.register_packed::<Rotation2D>();
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct RobotVelocity2D {
     pub velocity: Velocity2,
@@ -340,7 +384,38 @@ impl Twist2D {
     }
 }
 
+impl PackedStruct for Twist2D {
+    const TYPE_NAME: &'static str = "Twist2d";
+    const SCHEMA: &'static str = "double dx;double dy;double dtheta";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.dx.value.to_le_bytes());
+        buffer.extend_from_slice(&self.dy.value.to_le_bytes());
+        buffer.extend_from_slice(&self.dtheta.value.to_le_bytes());
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
+    }
+}
+
 pub type Quaternion = glam::DQuat;
+
+impl PackedStruct for Quaternion {
+    const TYPE_NAME: &'static str = "Quaternion";
+    const SCHEMA: &'static str = "double w;double x;double y;double z";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.w.to_le_bytes());
+        buffer.extend_from_slice(&self.x.to_le_bytes());
+        buffer.extend_from_slice(&self.y.to_le_bytes());
+        buffer.extend_from_slice(&self.z.to_le_bytes());
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
+    }
+}
 
 #[derive(
     Debug,
@@ -417,6 +492,20 @@ impl Rotation3D {
     pub(crate) fn to_glam_vector(self) -> glam::DVec3 {
         let (axis, angle) = self.quat.to_axis_angle();
         axis * angle
+    }
+}
+
+impl PackedStruct for Rotation3D {
+    const TYPE_NAME: &'static str = "Rotation3d";
+    const SCHEMA: &'static str = "Quaternion q";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        self.quat.pack(buffer);
+    }
+
+    fn register(&self, logger: &mut Logger) {
+        logger.register_packed::<Self>();
+        logger.register_packed::<Quaternion>();
     }
 }
 

@@ -4,6 +4,7 @@ use std::{ffi::CStr, mem};
 use num_enum::TryFromPrimitive;
 
 use crate::ffi::*;
+use crate::units::*;
 
 /// Wrapper for errors reported by the HAL.
 #[derive(Debug, Clone)]
@@ -114,10 +115,29 @@ pub fn init() -> bool {
     unsafe { HAL_Initialize() != 0 }
 }
 
+/// Called at the end of the robot program.
+pub fn shutdown() {
+    unsafe {
+        HAL_Shutdown();
+    }
+}
+
 /// Ran at the beginning of the program.
 pub fn start() {
     unsafe {
         HAL_ObserveUserProgramStarting();
+    }
+}
+
+pub fn sim_before_periodic() {
+    unsafe {
+        HAL_SimPeriodicBefore();
+    }
+}
+
+pub fn sim_after_periodic() {
+    unsafe {
+        HAL_SimPeriodicAfter();
     }
 }
 
@@ -154,12 +174,6 @@ pub enum Alliance {
     Blue,
 }
 
-pub fn get_alliance() -> Result<AllianceStation, HALError> {
-    let mut status = 0;
-    let out = unsafe { HAL_GetAllianceStation(&mut status) };
-    HALError::new_with(status, AllianceStation::try_from_primitive(out).unwrap())
-}
-
 pub fn observe(word: ControlWord) {
     unsafe {
         HAL_ObserveUserProgram(word.0);
@@ -172,4 +186,45 @@ pub fn sim_pause_timing() {
 
 pub fn sim_step_20ms() {
     sim::HALSIM_StepTiming(20_000);
+}
+
+pub fn get_team_number() -> i32 {
+    unsafe { HAL_GetTeamNumber() }
+}
+
+macro_rules! hal_status_functions {
+    {
+        $(
+            pub fn $name:ident -> $ret:ty = $binding:ident($out:ident, $manipulation:expr);
+        )*
+    } => {
+        $(
+            pub fn $name() -> Result<$ret, HALError> {
+                let mut status = 0;
+                let $out = unsafe { $binding(&mut status) };
+                HALError::new_with(status, $manipulation)
+            }
+        )*
+    };
+}
+
+hal_status_functions! {
+    pub fn get_system_active -> bool = HAL_GetSystemActive(out, out != 0);
+    pub fn get_browned_out -> bool = HAL_GetBrownedOut(out, out != 0);
+    pub fn get_comms_disable_count -> i32 = HAL_GetCommsDisableCount(out, out);
+    pub fn get_brownout_count -> i32 = HAL_GetBrownoutCount(out, out);
+    pub fn get_cpu_utilization -> f64 = HAL_GetCPUUtilization(out, out);
+    pub fn get_ram_available -> i64 = HAL_GetRAMAvailable(out, out);
+    pub fn get_storage_available -> i64 = HAL_GetStorageAvailable(out, out);
+    pub fn get_system_time_valid -> bool = HAL_GetSystemTimeValid(out, out != 0);
+    pub fn get_alliance -> AllianceStation = HAL_GetAllianceStation(out, AllianceStation::try_from_primitive(out).unwrap());
+}
+
+/// Reads the nanosecond-resolution monotonic timer.
+pub fn get_monotonic_time() -> i64 {
+    unsafe { HAL_GetMonotonicTime() }
+}
+
+pub fn get_monotonic_time_units() -> Time {
+    (get_monotonic_time() as f64).nanoseconds()
 }

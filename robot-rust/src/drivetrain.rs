@@ -5,7 +5,7 @@ use crate::interface::{
 };
 use crate::math::estimator::PoseEstimator;
 use crate::math::kinematics::{
-    ChassisSpeeds, Kinematics, SwerveDriveKinematics, SwerveModulePosition, SwerveModuleState,
+    ChassisSpeeds, Kinematics, SwerveDriveKinematics, SwerveModulePosition, SwerveModuleVelocity,
 };
 use crate::math::{Pose2D, Rotation2D, Vec2};
 use crate::units::*;
@@ -55,7 +55,7 @@ where
 }
 
 impl<const N: usize, T, D, TE, DE>
-    DrivetrainController<[SwerveModuleState; N], [SwerveModulePosition; N]>
+    DrivetrainController<[SwerveModuleVelocity; N], [SwerveModulePosition; N]>
     for SwerveDrivetrainController<N, T, D, TE, DE>
 where
     T: MotorController + SetpointController<Rotation2D>,
@@ -87,9 +87,9 @@ where
         })
     }
 
-    fn get_speeds(&mut self) -> [SwerveModuleState; N] {
+    fn get_speeds(&mut self) -> [SwerveModuleVelocity; N] {
         std::array::from_fn(|i| {
-            SwerveModuleState::new(
+            SwerveModuleVelocity::new(
                 self.driving_encoders[i]
                     .get_velocity()
                     .to_linear(self.wheel_radius),
@@ -158,7 +158,7 @@ where
 
 pub type SwerveDrivetrain<const N: usize, T, D, TE, TD, G, V> = Drivetrain<
     SwerveDrivetrainController<N, T, D, TE, TD>,
-    [SwerveModuleState; 4],
+    [SwerveModuleVelocity; 4],
     [SwerveModulePosition; 4],
     SwerveDriveKinematics<N>,
     G,

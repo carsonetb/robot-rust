@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::ffi;
 use crate::logging::nt::*;
+use crate::logging::packed::PackedStruct;
 use crate::logging::{now, str_to_wpi};
 use crate::prelude::*;
 
@@ -13,6 +14,7 @@ pub struct Logger {
     // TODO: Looking up in hashmap is inefficient
     entries: HashMap<String, i32>,
     nt_publishers: HashMap<String, NetworkTablesPublisher>,
+    published_schemas: HashSet<&'static str>,
     networktables: bool,
 }
 
@@ -32,6 +34,7 @@ impl Logger {
             nt: NetworkTablesInstance::default(),
             entries: HashMap::new(),
             nt_publishers: HashMap::new(),
+            published_schemas: HashSet::new(),
             networktables,
         }
     }
@@ -66,6 +69,52 @@ impl Logger {
                     self.nt.get_topic(&path).publisher::<T>()
                 });
             T::set_nt(publisher.publisher, now(), &value);
+        }
+    }
+
+    pub fn append_packed<T: PackedStruct>(&mut self, path: &str, value: T) {
+        if !self.networktables {
+            // TODO: Packed structs in wpilog
+            return;
+        }
+
+        value.register(self);
+
+        let topic = self.nt.get_topic(path);
+        let mut data = Vec::new();
+        value.pack(&mut data);
+        unsafe {
+            let publisher = ffi::NT_Publish(
+                topic.topic,
+                ffi::NT_Type_NT_RAW,
+                &str_to_wpi(&format!("struct:{}", T::TYPE_NAME)),
+                &create_pub_sub_options(),
+            );
+            ffi::NT_SetRaw(publisher, now(), data.as_ptr(), data.len());
+        }
+    }
+
+    pub fn register_packed<T: PackedStruct>(&mut self) {
+        if !self.published_schemas.contains(T::TYPE_NAME) {
+            let topic = self
+                .nt
+                .get_topic(&format!("/.schema/struct:{}", T::TYPE_NAME));
+            unsafe {
+                let publisher = ffi::NT_Publish(
+                    topic.topic,
+                    ffi::NT_Type_NT_RAW,
+                    &str_to_wpi("structschema"),
+                    &create_pub_sub_options(),
+                );
+                ffi::NT_SetRaw(
+                    publisher,
+                    now(),
+                    T::SCHEMA.as_bytes().as_ptr(),
+                    T::SCHEMA.len(),
+                );
+                ffi::NT_SetTopicRetained(topic.topic, 1);
+            }
+            self.published_schemas.insert(T::TYPE_NAME);
         }
     }
 
