@@ -1,6 +1,6 @@
 # Robot-Rust
 
-This project is a new way to write code for FRC. At its completion, it will be a complete safe wrapper of (a subset of) WPILib, CTRE, and REV. When writing robot code in Rust, you are working in an ecosystem that is both faster and safer.
+This project is a new way to write code for FRC. At its completion, it will be a safe and stable wrapper of (a subset of) WPILib, CTRE, and REV. When writing robot code in Rust, you are working in an ecosystem that is both faster and safer.
 
 ## Why Use Rust?
 
@@ -14,11 +14,16 @@ This project is a new way to write code for FRC. At its completion, it will be a
 
 ## Using the Crate
 
-In `Cargo.toml`, add these lines:
+Install the CLI helper:
 
-```toml
-[dependencies]
-frc = { package = "robot-rust", version = "0" }
+```bash
+cargo install cargo-robot-rust
+```
+
+Then create a new project:
+
+```bash
+cargo robot new my-robot --team 3636
 ```
 
 ## Reading the book
@@ -37,6 +42,6 @@ mdbook serve --open
 
 ## State of this Project
 
-WPILib 2026 is supported. 2027 support is planned when CTRE, REV, and WPILib can stabilize their APIs.
+After building the project for WPILib 2026, I have finally been able to migrate it to 2027 with the release of the beta! I was also able to test the library running on a robot in a competition (albeit one without an FMS, though that shouldn't make much of a difference).
 
-Project is currently in alpha stages, and regular breaking changes should be expected. Testing for the library is currently minimal, but I have successfully programmed a robot with a swerve drivetrain. Hopefully, the library can stabilize around the beginning of the 2028 season.
+Because of this, I now consider the project to be in a beta phase (as opposed to alpha), and I hope to stabilize it around 2028. There will continue to be breaking changes, but they should be much less numerous, and the priority will be expanding the WPILib bindings.
