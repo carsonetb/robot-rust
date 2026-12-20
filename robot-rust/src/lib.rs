@@ -31,7 +31,6 @@
 extern crate uom;
 
 pub mod auto;
-pub mod chooser;
 pub mod compound;
 #[cfg(feature = "ctre")]
 pub mod ctre;
@@ -42,6 +41,7 @@ pub mod ffi;
 pub mod hal;
 pub mod hid;
 pub mod interface;
+#[cfg(feature = "limelight")]
 pub mod limelight;
 pub mod logging;
 pub mod math;

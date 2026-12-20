@@ -16,7 +16,7 @@ impl NetworkTablesInstance {
                 inst,
                 &str_to_wpi("networktables.json"),
                 &str_to_wpi(""),
-                1735,
+                &str_to_wpi(""),
                 5810,
             );
         }
@@ -43,7 +43,7 @@ impl Default for NetworkTablesInstance {
                 inst,
                 &str_to_wpi("networktables.json"),
                 &str_to_wpi(""),
-                1735,
+                &str_to_wpi(""),
                 5810,
             );
         }
@@ -91,7 +91,7 @@ impl NetworkTablesTopic {
                 &str_to_wpi(T::NT_TYPE.to_str()),
                 &NT_PubSubOptions {
                     structSize: std::mem::size_of::<NT_PubSubOptions>() as u32,
-                    periodic: 20.0,
+                    periodic: 0.02,
                     sendAll: 1,
                     pollStorage: 0,
                     excludePublisher: 0,
@@ -102,6 +102,7 @@ impl NetworkTablesTopic {
                     disableLocal: 0,
                     excludeSelf: 0,
                     hidden: 0,
+                    disableSignal: 0,
                 },
             )
         })

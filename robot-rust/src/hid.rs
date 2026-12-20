@@ -150,12 +150,12 @@ impl XboxController {
 
     /// WARNING: Not a trigger, the physical trigger on the controller.
     pub fn left_trigger(&self) -> f64 {
-        self.cont.GetLeftTriggerAxis()
+        self.cont.GetAxis(ffi::XboxController_Axis::LEFT_TRIGGER)
     }
 
     /// WARNING: Not a trigger, the physical trigger on the controller.
     pub fn right_trigger(&self) -> f64 {
-        self.cont.GetRightTriggerAxis()
+        self.cont.GetAxis(ffi::XboxController_Axis::RIGHT_TRIGGER)
     }
 
     pub fn a(&self) -> bool {
@@ -252,38 +252,6 @@ impl XboxController {
 
     pub fn right_bumper_trigger(controller: Resource<Self>) -> bool {
         controller.right_bumper()
-    }
-
-    pub fn back(&self) -> bool {
-        self.cont.GetBackButton()
-    }
-
-    pub fn back_pressed(&mut self) -> bool {
-        self.cont.pin_mut().GetBackButtonPressed()
-    }
-
-    pub fn back_released(&mut self) -> bool {
-        self.cont.pin_mut().GetBackButtonReleased()
-    }
-
-    pub fn back_trigger(controller: Resource<Self>) -> bool {
-        controller.back()
-    }
-
-    pub fn start(&self) -> bool {
-        self.cont.GetStartButton()
-    }
-
-    pub fn start_pressed(&mut self) -> bool {
-        self.cont.pin_mut().GetStartButtonPressed()
-    }
-
-    pub fn start_released(&mut self) -> bool {
-        self.cont.pin_mut().GetStartButtonReleased()
-    }
-
-    pub fn start_trigger(controller: Resource<Self>) -> bool {
-        controller.start()
     }
 
     pub fn left_stick(&self) -> bool {

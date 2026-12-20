@@ -1,5 +1,0 @@
-namespace kinematics_helpers {
-
-
-
-}

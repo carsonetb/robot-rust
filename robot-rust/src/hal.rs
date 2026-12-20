@@ -1,5 +1,5 @@
 //! Wrappers for Hardware Abstraction Layer (HAL) functionality.
-use std::{ffi::CStr, mem, ptr::null_mut};
+use std::{ffi::CStr, mem};
 
 use num_enum::TryFromPrimitive;
 
@@ -54,55 +54,50 @@ impl ControlWord {
     }
 
     pub fn enabled(&self) -> bool {
-        self.0.enabled() != 0
+        (self.0.value & HAL_CONTROLWORD_ENABLED_MASK as i64) != 0
     }
 
     pub fn disabled(&self) -> bool {
-        self.0.enabled() == 0
+        !self.enabled()
     }
 
-    pub fn autonomous(&self) -> bool {
-        self.0.autonomous() != 0
+    pub fn estopped(&self) -> bool {
+        (self.0.value & HAL_CONTROLWORD_ESTOP_MASK as i64) != 0
     }
 
-    pub fn teleop(&self) -> bool {
-        self.0.autonomous() == 0
+    pub fn fms_attached(&self) -> bool {
+        (self.0.value & HAL_CONTROLWORD_FMS_ATTACHED_MASK as i64) != 0
     }
 
-    pub fn test(&self) -> bool {
-        self.0.test() != 0
+    pub fn robot_mode(&self) -> RobotMode {
+        RobotMode(
+            ((self.0.value as u64 & HAL_OPMODE_ROBOT_MODE_MASK as u64)
+                >> HAL_CONTROLWORD_ROBOT_MODE_SHIFT as u64) as i32,
+        )
     }
 }
 
 impl PartialEq for ControlWord {
     fn eq(&self, other: &Self) -> bool {
-        self.0._bindgen_align == other.0._bindgen_align && self.0._bitfield_1 == other.0._bitfield_1
+        self.0.value == other.0.value
     }
 }
 
 impl Eq for ControlWord {}
 
-/// Basic PWM port wrapper.
-pub struct PWMPort(HAL_DigitalPWMHandle);
+pub struct RobotMode(HAL_RobotMode);
 
-impl PWMPort {
-    pub fn new(port: i32) -> Result<Self, HALError> {
-        let mut status: i32 = 0;
-
-        unsafe {
-            let handle = HAL_InitializePWMPort(port, null_mut(), &mut status);
-            HALError::new(status)?;
-
-            Ok(PWMPort(handle))
-        }
+impl RobotMode {
+    pub fn autonomous(&self) -> bool {
+        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_AUTONOMOUS
     }
-}
 
-impl Drop for PWMPort {
-    fn drop(&mut self) {
-        unsafe {
-            HAL_FreePWMPort(self.0);
-        }
+    pub fn teleoperated(&self) -> bool {
+        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_TELEOPERATED
+    }
+
+    pub fn utility(&self) -> bool {
+        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_UTILITY
     }
 }
 
@@ -116,7 +111,7 @@ impl Drop for PWMPort {
 ///  This function is safe to call from any thread, and as many times as you
 /// wish.  It internally guards from any reentrancy.
 pub fn init() -> bool {
-    unsafe { HAL_Initialize(500, 0) != 0 }
+    unsafe { HAL_Initialize() != 0 }
 }
 
 /// Ran at the beginning of the program.
@@ -165,27 +160,9 @@ pub fn get_alliance() -> Result<AllianceStation, HALError> {
     HALError::new_with(status, AllianceStation::try_from_primitive(out).unwrap())
 }
 
-pub fn observe_disabled() {
+pub fn observe(word: ControlWord) {
     unsafe {
-        HAL_ObserveUserProgramDisabled();
-    }
-}
-
-pub fn observe_autonomous() {
-    unsafe {
-        HAL_ObserveUserProgramAutonomous();
-    }
-}
-
-pub fn observe_teleop() {
-    unsafe {
-        HAL_ObserveUserProgramTeleop();
-    }
-}
-
-pub fn observe_test() {
-    unsafe {
-        HAL_ObserveUserProgramTest();
+        HAL_ObserveUserProgram(word.0);
     }
 }
 

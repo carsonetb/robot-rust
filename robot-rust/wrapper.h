@@ -1,10 +1,12 @@
-#include <hal/HAL.h>
+#include <wpi/hal/HAL.h>
+#include <wpi/hal/DriverStation.h>
+#include <wpi/hal/DriverStationTypes.h>
 
-#include <wpi/DataLog_c.h>
-#include <wpi/timestamp.h>
+#include <wpi/datalog/DataLog.h>
+#include <wpi/util/timestamp.h>
 
-#include <ntcore_c.h>
-#include <ntcore_c_types.h>
+#include <wpi/nt/ntcore_c.h>
+#include <wpi/nt/ntcore_c_types.h>
 
 // #include <hal/AnalogInput.h>
 // #include <hal/DIO.h>

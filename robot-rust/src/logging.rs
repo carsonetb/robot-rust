@@ -46,5 +46,9 @@ pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> &str {
 ///
 /// Code is bound to `WPI_Now` in `wpi/timestamp.h`.
 pub fn now() -> i64 {
+    now_nanoseconds() * 1000
+}
+
+pub fn now_nanoseconds() -> i64 {
     unsafe { ffi::WPI_Now() as i64 }
 }

@@ -3,7 +3,27 @@ use std::io::{Cursor, copy};
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-const SO_TARGET_DIR: &str = "libraries/linux/athena/shared";
+use miette::Context;
+
+const SO_TARGET_DIR: &str = "libraries/linux/systemcore/shared";
+const CORE_INCLUDES: &[&str] = &[
+    "include/datalog",
+    "include/drivers",
+    "include/firstparty",
+    "include/hal",
+    "include/mrclib",
+    "include/ntcore",
+    "include/telemetry",
+    "include/tunables",
+    "include/wpilibc",
+    "include/wpimath",
+    "include/wpinet",
+    "include/wpiutil",
+];
+#[cfg(feature = "ctre")]
+const CTRE_INCLUDES: &[&str] = &[];
+#[cfg(feature = "rev")]
+const REV_INCLUDES: &[&str] = &[];
 
 #[allow(unused)]
 fn download(url: &str, so: &str, extension: &str) {
@@ -64,36 +84,75 @@ fn local(path: &str, so: &str, extension: &str) {
     panic!("Could not find .{extension} file.");
 }
 
+fn build_autocxx(
+    rust: &str,
+    includes: &[&str],
+    lib: &str,
+    home: &str,
+    is_systemcore: bool,
+) -> miette::Result<()> {
+    let (arg1, arg2, arg3) = (
+        format!(
+            "--sysroot={home}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot",
+        ),
+        format!(
+            "-isystem{home}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/usr/include/c++/14",
+        ),
+        format!(
+            "-isystem{home}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/usr/include"
+        ),
+    );
+
+    let mut clang_args = vec!["-std=c++23", "-w"];
+    if is_systemcore {
+        clang_args.push("--target=aarch64-linux-gnu");
+        clang_args.push(&arg1);
+        clang_args.push(&arg2);
+        clang_args.push(&arg3);
+    }
+
+    let mut builder = autocxx_build::Builder::new(rust, includes)
+        .extra_clang_args(&clang_args)
+        .build()
+        .with_context(|| "While building c++")?;
+    #[cfg(feature = "rev")]
+    builder.file("include/firstparty/rev_helpers.cpp");
+    builder
+        .flag_if_supported("-std=c++23")
+        .flag_if_supported("-Wno-deprecated-declarations")
+        .flag_if_supported("-Wno-psabi")
+        .warnings(false)
+        .compile(lib);
+
+    println!("cargo:rerun-if-changed={rust}");
+
+    Ok(())
+}
+
 fn main() -> miette::Result<()> {
     let target = env::var("TARGET").unwrap();
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap();
-    let is_roborio = target == "arm-unknown-linux-gnueabi";
-    let classifier = if is_roborio {
-        "linuxathena"
+    let is_systemcore = target == "aarch64-unknown-linux-gnu";
+    let classifier = if is_systemcore {
+        "linuxsystemcore"
     } else {
         if target_os == "linux" {
             "linuxx86-64"
         } else if target_os == "macos" {
-            "osxuniversal"
+            panic!("MacOS unsupported by WPILib 2027.1-1.0-beta")
         } else {
             "linuxx86-64"
         }
     };
-    let extension = if target_os == "linux" {
-        "so"
-    } else if target_os == "macos" {
-        "dylib"
-    } else {
-        "so"
-    };
+    let extension = "so";
 
     println!("cargo::rustc-check-cfg=cfg(simulation)");
-    if !is_roborio {
+    if !is_systemcore {
         println!("cargo:rustc-cfg=simulation");
     }
 
     #[cfg(feature = "ctre")]
-    if is_roborio {
+    if is_systemcore {
         download(
             &format!(
                 "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/api-cpp/26.3.0/api-cpp-26.3.0-{classifier}.zip"
@@ -236,94 +295,81 @@ fn main() -> miette::Result<()> {
 
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/hal/hal-cpp/2026.2.1/hal-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/hal/hal-cpp/2027.1-1.0-beta/hal-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libwpiHal.{extension}"),
         extension,
     );
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/wpilibc/wpilibc-cpp/2026.2.1/wpilibc-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/wpilibc/wpilibc-cpp/2027.1-1.0-beta/wpilibc-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libwpilibc.{extension}"),
         extension,
     );
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/wpimath/wpimath-cpp/2026.2.1/wpimath-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/wpimath/wpimath-cpp/2027.1-1.0-beta/wpimath-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libwpimath.{extension}"),
         extension,
     );
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/wpinet/wpinet-cpp/2026.2.1/wpinet-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/wpinet/wpinet-cpp/2027.1-1.0-beta/wpinet-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libwpinet.{extension}"),
         extension,
     );
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/wpiutil/wpiutil-cpp/2026.2.1/wpiutil-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/wpiutil/wpiutil-cpp/2027.1-1.0-beta/wpiutil-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libwpiutil.{extension}"),
         extension,
     );
     local(
         &format!(
-            "wpilib/2026/maven/edu/wpi/first/ntcore/ntcore-cpp/2026.2.1/ntcore-cpp-2026.2.1-{classifier}.zip"
+            "wpilib/2027/maven/org/wpilib/ntcore/ntcore-cpp/2027.1-1.0-beta/ntcore-cpp-2027.1-1.0-beta-{classifier}.zip"
         ),
         &format!("libntcore.{extension}"),
         extension,
     );
-    if is_roborio {
-        local(
-            &format!(
-                "wpilib/2026/maven/edu/wpi/first/ni-libraries/visa/2026.1.2/visa-2026.1.2-{classifier}.zip"
-            ),
-            &format!("libvisa.{extension}"),
-            extension,
-        );
-        local(
-            &format!(
-                "wpilib/2026/maven/edu/wpi/first/ni-libraries/chipobject/2026.1.2/chipobject-2026.1.2-{classifier}.zip"
-            ),
-            &format!("libRoboRIO_FRC_ChipObject.{extension}"),
-            extension,
-        );
-        local(
-            &format!(
-                "wpilib/2026/maven/edu/wpi/first/ni-libraries/netcomm/2026.1.2/netcomm-2026.1.2-{classifier}.zip"
-            ),
-            &format!("libFRC_NetworkCommunication.{extension}"),
-            extension,
-        );
-
-        let dir = Path::new(&env::var("OUT_DIR").unwrap()).join(SO_TARGET_DIR);
-        let dest = dir.join("libNiFpgaLv.so");
-        if !dest.exists() {
-            let home = home::home_dir().unwrap();
-            let from = home.join(
-            format!("wpilib/2026/maven/edu/wpi/first/ni-libraries/runtime/2026.1.2/runtime-2026.1.2-{classifier}.zip"),
-        );
-            if !from.exists() {
-                panic!("Couldn't find file, is wpilib 2026 installed?");
-            }
-            let bytes = fs::read(from).unwrap();
-            let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
-            for i in 0..archive.len() {
-                let mut file = archive.by_index(i).unwrap();
-                if file.name().ends_with("libfpgalvshim.so") {
-                    let mut out = File::create(&dest).unwrap();
-                    copy(&mut file, &mut out).unwrap();
-                }
-                if file.name().ends_with("libembcanshim.so") {
-                    let mut out = File::create(dir.join("libnirio_emb_can.so")).unwrap();
-                    copy(&mut file, &mut out).unwrap();
-                }
-            }
-        }
-    }
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/datalog/datalog-cpp/2027.1-1.0-beta/datalog-cpp-2027.1-1.0-beta-{classifier}.zip"
+        ),
+        &format!("libdatalog.{extension}"),
+        extension,
+    );
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/telemetry/telemetry-cpp/2027.1-1.0-beta/telemetry-cpp-2027.1-1.0-beta-{classifier}.zip"
+        ),
+        &format!("libtelemetry.{extension}"),
+        extension,
+    );
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/drivers/drivers-cpp/2027.1-1.0-beta/drivers-cpp-2027.1-1.0-beta-{classifier}.zip"
+        ),
+        &format!("libdrivers.{extension}"),
+        extension,
+    );
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/tunables/tunables-cpp/2027.1-1.0-beta/tunables-cpp-2027.1-1.0-beta-{classifier}.zip"
+        ),
+        &format!("libtunables.{extension}"),
+        extension,
+    );
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/mrclib/mrclib-cpp/2027.1.3/mrclib-cpp-2027.1.3-{classifier}.zip" /* no idea why this is versioned differently. */
+        ),
+        &format!("libMrcLib.{extension}"),
+        extension,
+    );
 
     println!("cargo:rerun-if-changed=src/ffi.rs");
     println!("cargo:rerun-if-changed=include");
@@ -331,20 +377,22 @@ fn main() -> miette::Result<()> {
 
     println!("Build C bindings");
 
-    let target = if is_roborio {
-        "arm-linux-gnueabi"
+    let target = if is_systemcore {
+        "aarch64-linux-gnu"
     } else {
         "x86_64-linux-gnu"
     };
+
+    let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
+
     let bindings = bindgen::Builder::default()
         .header("wrapper.h")
-        .clang_arg("-Iinclude")
+        .clang_args(CORE_INCLUDES.iter().map(|p| format!("-I{p}")))
         .clang_arg(format!("--target={target}"))
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
         .generate()
         .expect("Unable to generate bindings");
 
-    let out_path = PathBuf::from(env::var("OUT_DIR").unwrap());
     bindings
         .write_to_file(out_path.join("bindings.rs"))
         .expect("Couldn't write bindings!");
@@ -355,74 +403,67 @@ fn main() -> miette::Result<()> {
 
     println!("Build C++ bindings");
 
-    let (arg1, arg2, arg3, arg4) = (
-        format!(
-            "--sysroot={}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot",
-            home
-        ),
-        format!(
-            "-isystem{}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/usr/include/c++/12",
-            home
-        ),
-        format!(
-            "-isystem{}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/usr/include/c++/12/arm-nilrt-linux-gnueabi",
-            home
-        ),
-        format!(
-            "-isystem{}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/usr/include",
-            home
-        ),
+    build_autocxx(
+        "src/ffi.rs",
+        CORE_INCLUDES,
+        "robot-rust-bindings-wpilib",
+        &home,
+        is_systemcore,
+    )?;
+
+    #[cfg(feature = "ctre")]
+    build_autocxx(
+        "src/ffi/ctre.rs",
+        CTRE_INCLUDES,
+        "robot-rust-bindings-ctre",
+        &home,
+        is_systemcore,
     );
 
-    let mut clang_args = vec!["-std=c++20"];
-    if is_roborio {
-        clang_args.push("--target=arm-linux-gnueabi");
-        clang_args.push(&arg1);
-        clang_args.push(&arg2);
-        clang_args.push(&arg3);
-        clang_args.push(&arg4);
-    }
+    #[cfg(feature = "rev")]
+    build_autocxx(
+        "src/ffi/rev.rs",
+        REV_INCLUDES,
+        "robot-rust-bindings-rev",
+        &home,
+        is_systemcore,
+    );
 
-    let include_path = PathBuf::from("include");
-    let mut builder = autocxx_build::Builder::new("src/ffi.rs", [&include_path])
-        .extra_clang_args(dbg!(&clang_args))
-        .build()?;
-
-    builder
-        .file("include/rev_helpers.cpp")
-        .file("include/chooser_helpers.cpp")
-        .flag_if_supported("-std=c++20")
-        .flag_if_supported("-Wno-deprecated-declarations")
-        .flag_if_supported("-Wno-psabi")
-        .warnings(false)
-        .compile("ctre_bindings");
+    #[cfg(feature = "limelight")]
+    build_autocxx(
+        "src/ffi/limelight.rs",
+        CORE_INCLUDES,
+        "robot-rust-bindings-limelight",
+        &home,
+        is_systemcore,
+    );
 
     let out_dir = env::var("OUT_DIR").unwrap();
     println!("cargo:rustc-link-search=native={out_dir}/{SO_TARGET_DIR}");
-    if is_roborio {
+    if is_systemcore {
         println!(
-            "cargo:rustc-link-search=native={home}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/usr/lib"
+            "cargo:rustc-link-search=native={home}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/usr/lib"
         );
         println!(
-            "cargo:rustc-link-search=native={home}/wpilib/2026/roborio/arm-nilrt-linux-gnueabi/sysroot/lib"
+            "cargo:rustc-link-search=native={home}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/lib"
         );
     }
     #[cfg(feature = "ctre")]
     {
-        if is_roborio {
+        if is_systemcore {
             println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPI");
             println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6");
         } else {
             println!("cargo:rustc-link-lib=dylib=CTRE_Phoenix6_WPISim");
         }
-        if is_roborio {
+        if is_systemcore {
             println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools");
         } else {
             println!("cargo:rustc-link-lib=dylib=CTRE_PhoenixTools_Sim");
         }
     }
 
-    #[cfg(feature = "ctre")]
+    #[cfg(feature = "rev")]
     {
         println!("cargo:rustc-link-lib=dylib=REVLib");
         println!("cargo:rustc-link-lib=dylib=REVLibWpi");
@@ -436,14 +477,11 @@ fn main() -> miette::Result<()> {
     println!("cargo:rustc-link-lib=dylib=wpinet");
     println!("cargo:rustc-link-lib=dylib=wpiHal");
     println!("cargo:rustc-link-lib=dylib=wpiutil");
-
-    if is_roborio {
-        println!("cargo:rustc-link-lib=dylib=RoboRIO_FRC_ChipObject");
-        println!("cargo:rustc-link-lib=dylib=FRC_NetworkCommunication");
-        println!("cargo:rustc-link-lib=dylib=visa");
-        println!("cargo:rustc-link-lib=dylib=NiFpgaLv");
-        println!("cargo:rustc-link-lib=dylib=nirio_emb_can");
-    }
+    println!("cargo:rustc-link-lib=dylib=datalog");
+    println!("cargo:rustc-link-lib=dylib=telemetry");
+    println!("cargo:rustc-link-lib=dylib=drivers");
+    println!("cargo:rustc-link-lib=dylib=tunables");
+    println!("cargo:rustc-link-lib=dylib=MrcLib");
 
     Ok(())
 }

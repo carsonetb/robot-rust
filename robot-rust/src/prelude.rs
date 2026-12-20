@@ -10,7 +10,7 @@
 //! ```
 
 pub use crate::auto::{TankAuto, tank_auto};
-pub use crate::chooser::SendableChooser;
+pub use crate::command;
 pub use crate::compound::{Command, CommandMut, CompoundBehavior, CompoundCommand};
 #[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
@@ -23,6 +23,7 @@ pub use crate::ecs::{
 };
 pub use crate::hal::{Alliance, AllianceStation};
 pub use crate::hid::XboxController;
+#[cfg(feature = "limelight")]
 pub use crate::limelight::Limelight;
 pub use crate::logging::{AutoLog, Loggable, Logger, now};
 pub use crate::math::control::*;
@@ -38,7 +39,6 @@ pub use crate::units::revolution_per_second_cubed::revolution_per_second_cubed;
 pub use crate::units::revolution_per_second_squared::revolution_per_second_squared;
 pub use crate::units::rpm::rpm;
 pub use crate::units::*;
-pub use crate::{chooser_enum, command};
 pub use bevy_ecs::prelude::{Component, Query};
 pub use derive_more::{Deref, DerefMut};
 pub use frc_autolog_macro::AutoLog;

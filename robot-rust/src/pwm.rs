@@ -15,21 +15,9 @@ impl PWMMotorController {
         }
     }
 
-    pub fn talon(channel: i32) -> Self {
-        Self {
-            motor: ffi::pwm::create_talon(autocxx::c_int(channel)),
-        }
-    }
-
     pub fn koors40(channel: i32) -> Self {
         Self {
             motor: ffi::pwm::create_koors40(autocxx::c_int(channel)),
-        }
-    }
-
-    pub fn victor_sp(channel: i32) -> Self {
-        Self {
-            motor: ffi::pwm::create_victorsp(autocxx::c_int(channel)),
         }
     }
 
@@ -88,7 +76,7 @@ impl PWMMotorController {
 
 impl MotorController for PWMMotorController {
     fn set(&mut self, value: f64) {
-        self.motor.pin_mut().Set(value);
+        self.motor.pin_mut().SetThrottle(value);
     }
 
     fn set_voltage(&mut self, voltage: Voltage) {
@@ -96,7 +84,7 @@ impl MotorController for PWMMotorController {
     }
 
     fn get(&mut self) -> f64 {
-        self.motor.Get()
+        self.motor.GetThrottle()
     }
 
     fn set_inverted(&mut self, inverted: bool) {
@@ -105,13 +93,5 @@ impl MotorController for PWMMotorController {
 
     fn get_inverted(&self) -> bool {
         self.motor.GetInverted()
-    }
-
-    fn disable(&mut self) {
-        self.motor.pin_mut().Disable();
-    }
-
-    fn stop_motor(&mut self) {
-        self.motor.pin_mut().StopMotor();
     }
 }

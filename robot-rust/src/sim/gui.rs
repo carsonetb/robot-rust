@@ -59,7 +59,7 @@ pub(crate) fn spawn_simgui(comms: Arc<Mutex<GUICommunicator>>) {
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut comms.selected, Mode::Autonomous, "Autonomous");
                     ui.selectable_value(&mut comms.selected, Mode::Teleop, "Teleop");
-                    ui.selectable_value(&mut comms.selected, Mode::Test, "Test");
+                    ui.selectable_value(&mut comms.selected, Mode::Utility, "Test");
                 });
 
                 let enabled = comms.mode != Mode::Disabled && comms.mode != Mode::None;

@@ -172,29 +172,37 @@ impl Limelight {
         SetFiducialIDFiltersOverride(&name, &vector)
     }
 
-    pub fn get_bot_pose_estimate_wpiblue(&self) -> PoseEstimate {
+    pub fn get_bot_pose_estimate_wpiblue(&self) -> LimelightPoseEstimate {
         cxx::let_cxx_string!(name = self.name.clone());
-        PoseEstimate::from_cxx(getBotPoseEstimate_wpiBlue(&name).within_unique_ptr())
+        LimelightPoseEstimate::from_cxx(
+            getBotLimelightPoseEstimate_wpiBlue(&name).within_unique_ptr(),
+        )
     }
 
-    pub fn get_bot_pose_estimate_wpired(&self) -> PoseEstimate {
+    pub fn get_bot_pose_estimate_wpired(&self) -> LimelightPoseEstimate {
         cxx::let_cxx_string!(name = self.name.clone());
-        PoseEstimate::from_cxx(getBotPoseEstimate_wpiRed(&name).within_unique_ptr())
+        LimelightPoseEstimate::from_cxx(
+            getBotLimelightPoseEstimate_wpiRed(&name).within_unique_ptr(),
+        )
     }
 
-    pub fn get_bot_pose_estimate_wpiblue_megatag2(&self) -> PoseEstimate {
+    pub fn get_bot_pose_estimate_wpiblue_megatag2(&self) -> LimelightPoseEstimate {
         cxx::let_cxx_string!(name = self.name.clone());
-        PoseEstimate::from_cxx(getBotPoseEstimate_wpiBlue_MegaTag2(&name).within_unique_ptr())
+        LimelightPoseEstimate::from_cxx(
+            getBotLimelightPoseEstimate_wpiBlue_MegaTag2(&name).within_unique_ptr(),
+        )
     }
 
-    pub fn get_bot_pose_estimate_wpired_megatag2(&self) -> PoseEstimate {
+    pub fn get_bot_pose_estimate_wpired_megatag2(&self) -> LimelightPoseEstimate {
         cxx::let_cxx_string!(name = self.name.clone());
-        PoseEstimate::from_cxx(getBotPoseEstimate_wpiRed_MegaTag2(&name).within_unique_ptr())
+        LimelightPoseEstimate::from_cxx(
+            getBotLimelightPoseEstimate_wpiRed_MegaTag2(&name).within_unique_ptr(),
+        )
     }
 }
 
 impl Vision for Limelight {
-    fn pose_absolute(&mut self) -> Option<PoseEstimate> {
+    fn pose_absolute(&mut self) -> Option<LimelightPoseEstimate> {
         let estimate = self.get_bot_pose_estimate_wpiblue();
         if estimate.timestamp != self.latest_timestamp {
             self.latest_timestamp = estimate.timestamp;
@@ -204,7 +212,7 @@ impl Vision for Limelight {
         }
     }
 
-    fn pose_gyro_compensated(&mut self) -> Option<PoseEstimate> {
+    fn pose_gyro_compensated(&mut self) -> Option<LimelightPoseEstimate> {
         let estimate = self.get_bot_pose_estimate_wpiblue_megatag2();
         if estimate.timestamp != self.latest_timestamp_mt2 {
             self.latest_timestamp_mt2 = estimate.timestamp;
@@ -233,7 +241,7 @@ impl<'de> Deserialize<'de> for Limelight {
 }
 
 #[derive(Default)]
-pub struct PoseEstimate {
+pub struct LimelightPoseEstimate {
     pub pose: Pose2D,
     pub timestamp: Time,
     pub latency: Time,
@@ -245,7 +253,7 @@ pub struct PoseEstimate {
     pub is_megatag2: bool,
 }
 
-impl Display for PoseEstimate {
+impl Display for LimelightPoseEstimate {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, "Pose Estimate Information:")?;
         writeln!(f, "Timestamp (seconds): {}", self.timestamp.value)?;
@@ -283,12 +291,12 @@ impl Display for PoseEstimate {
     }
 }
 
-impl PoseEstimate {
+impl LimelightPoseEstimate {
     pub fn is_valid(&self) -> bool {
         !self.raw_fiducials.is_empty()
     }
 
-    fn from_cxx(cxx: cxx::UniquePtr<crate::ffi::limelight::PoseEstimate>) -> Self {
+    fn from_cxx(cxx: cxx::UniquePtr<crate::ffi::limelight::LimelightPoseEstimate>) -> Self {
         let ffi_pos = pose_estimate_pose2d(&cxx);
         Self {
             pose: Pose2D::new(

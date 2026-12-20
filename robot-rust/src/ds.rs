@@ -1,7 +1,7 @@
 //! Driver station utility functions.
-use std::ffi::CString;
+use std::backtrace::Backtrace;
 
-use crate::ffi;
+use crate::{ffi, logging::str_to_wpi};
 
 /// Type of alert to be sent to the driver station in the `alert` function.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -12,14 +12,15 @@ pub enum AlertType {
 
 /// Refresh the DS control word.
 pub fn refresh() -> bool {
-    unsafe { ffi::HAL_RefreshDSData() != 0 }
+    ffi::HAL_RefreshDSData() != 0
 }
 
 /// Send an error or warning to the driver station. If you want to print a
 /// non-error message, you can just use `println`.
 pub fn alert(typ: AlertType, message: &str) {
-    let details = CString::new(message).unwrap();
-    let empty = CString::new("").unwrap();
+    let details = str_to_wpi(message);
+    let empty = str_to_wpi("");
+    let stack = str_to_wpi(&Backtrace::force_capture().to_string());
 
     let is_error = match typ {
         AlertType::Warning => 0,
@@ -27,14 +28,6 @@ pub fn alert(typ: AlertType, message: &str) {
     };
 
     unsafe {
-        ffi::HAL_SendError(
-            is_error,
-            1,
-            0,
-            details.as_ptr(),
-            empty.as_ptr(),
-            empty.as_ptr(),
-            1,
-        );
+        ffi::HAL_SendError(is_error, 1, &details, &empty, &stack, 1);
     }
 }

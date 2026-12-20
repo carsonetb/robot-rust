@@ -25,6 +25,7 @@ pub use uom::si::length::{centimeter, foot, inch, meter, millimeter};
 pub use uom::si::mass::{gram, kilogram, ounce, pound};
 pub use uom::si::moment_of_inertia::kilogram_square_meter;
 pub use uom::si::thermodynamic_temperature::{degree_celsius, degree_fahrenheit, kelvin};
+use uom::si::time::nanosecond;
 pub use uom::si::time::{microsecond, millisecond, minute, second};
 pub use uom::si::torque::newton_meter;
 pub use uom::si::velocity::{foot_per_second, inch_per_second, meter_per_second};
@@ -136,6 +137,7 @@ define_unit_helpers! {
         fn seconds -> Time<second>;
         fn milliseconds -> Time<millisecond>;
         fn microseconds -> Time<microsecond>;
+        fn nanoseconds -> Time<nanosecond>;
         fn minutes -> Time<minute>;
 
         fn radians -> Angle<radian>;

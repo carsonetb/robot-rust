@@ -6,6 +6,12 @@ use super::interpolation::TimeInterpolatableBuffer;
 use super::prelude::*;
 
 #[derive(Debug, Default, Clone)]
+pub struct PoseEstimate {
+    pub pose: Pose2D,
+    pub timestamp: Time,
+}
+
+#[derive(Debug, Default, Clone)]
 pub struct VisionUpdate {
     vision: Pose2D,
     odometry: Pose2D,

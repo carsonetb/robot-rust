@@ -330,14 +330,6 @@ impl MotorController for TalonFX {
     fn get_inverted(&self) -> bool {
         false
     }
-
-    fn disable(&mut self) {
-        self.coast();
-    }
-
-    fn stop_motor(&mut self) {
-        self.neutral();
-    }
 }
 
 impl SetpointController<Angle> for TalonFX {

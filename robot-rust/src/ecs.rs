@@ -2,21 +2,22 @@ use std::marker::PhantomData;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use autocxx::c_int;
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{ScheduleLabel, SingleThreadedExecutor};
 use bevy_ecs::system::{ScheduleSystem, SystemParam};
 use derive_more::Display;
 
 use crate::compound::CommandInternal;
+#[cfg(feature = "ctre")]
+use crate::ffi;
 use crate::hal::Alliance;
+use crate::prelude::*;
 use crate::sim::gui::GUICommunicator;
 #[cfg(simulation)]
 use crate::sim::gui::spawn_simgui;
 use crate::sim::prelude::*;
 use crate::sim::runtime::{BasicRuntime, SimRuntime};
 use crate::{ds, hal};
-use crate::{ffi, prelude::*};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Display)]
 pub enum Model {
@@ -32,7 +33,7 @@ pub enum Mode {
     Disabled,
     Autonomous,
     Teleop,
-    Test,
+    Utility,
 }
 
 /// Ran at the start of the robot program.
@@ -205,15 +206,16 @@ impl<R: SimRuntime> State<R> {
 
         let mode = if model == Model::Competition {
             let word = hal::ControlWord::new().unwrap();
+            hal::observe(word);
 
             if word.disabled() {
                 Mode::Disabled
-            } else if word.autonomous() {
+            } else if word.robot_mode().autonomous() {
                 Mode::Autonomous
-            } else if word.teleop() {
+            } else if word.robot_mode().teleoperated() {
                 Mode::Teleop
-            } else if word.test() {
-                Mode::Test
+            } else if word.robot_mode().utility() {
+                Mode::Utility
             } else {
                 Mode::None
             }
@@ -238,8 +240,9 @@ impl<R: SimRuntime> State<R> {
             }
 
             ds.process();
+            #[cfg(feature = "ctre")]
             if ds.mode != Mode::Disabled {
-                ffi::sim::ctre_feed_enable(c_int(100));
+                ffi::ctre::sim::ctre_feed_enable(autocxx::c_int(100));
             }
             comms.mode = ds.mode;
             ds.mode
@@ -261,7 +264,7 @@ impl<R: SimRuntime> State<R> {
                 Mode::Disabled => self.world.run_schedule(DisabledExit),
                 Mode::Autonomous => self.world.run_schedule(AutonomousExit),
                 Mode::Teleop => self.world.run_schedule(TeleopExit),
-                Mode::Test => self.world.run_schedule(TestExit),
+                Mode::Utility => self.world.run_schedule(TestExit),
                 _ => {}
             }
 
@@ -269,28 +272,16 @@ impl<R: SimRuntime> State<R> {
                 Mode::Disabled => self.world.run_schedule(DisabledInit),
                 Mode::Autonomous => self.world.run_schedule(AutonomousInit),
                 Mode::Teleop => self.world.run_schedule(TeleopInit),
-                Mode::Test => self.world.run_schedule(TestInit),
+                Mode::Utility => self.world.run_schedule(TestInit),
                 _ => {}
             }
         }
 
         match mode {
-            Mode::Disabled => {
-                hal::observe_disabled();
-                self.world.run_schedule(DisabledPeriodic)
-            }
-            Mode::Autonomous => {
-                hal::observe_autonomous();
-                self.world.run_schedule(AutonomousPeriodic)
-            }
-            Mode::Teleop => {
-                hal::observe_teleop();
-                self.world.run_schedule(TeleopPeriodic)
-            }
-            Mode::Test => {
-                hal::observe_test();
-                self.world.run_schedule(TestPeriodic)
-            }
+            Mode::Disabled => self.world.run_schedule(DisabledPeriodic),
+            Mode::Autonomous => self.world.run_schedule(AutonomousPeriodic),
+            Mode::Teleop => self.world.run_schedule(TeleopPeriodic),
+            Mode::Utility => self.world.run_schedule(TestPeriodic),
             _ => {}
         }
 

@@ -1,4 +1,4 @@
-use crate::limelight::PoseEstimate;
+use crate::math::estimator::PoseEstimate;
 use crate::math::kinematics::ChassisSpeeds;
 use crate::units::*;
 
@@ -8,8 +8,6 @@ pub trait MotorController {
     fn get(&mut self) -> f64;
     fn set_inverted(&mut self, inverted: bool);
     fn get_inverted(&self) -> bool;
-    fn disable(&mut self);
-    fn stop_motor(&mut self);
 }
 
 pub trait MotorEncoder {
