@@ -99,7 +99,7 @@ impl PackedStruct for Rotation2D {
         buffer.extend_from_slice(&self.value.get::<radian>().to_le_bytes());
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
     }
 }
@@ -214,7 +214,7 @@ impl PackedStruct for Vec2 {
         buffer.extend_from_slice(&self.y.value.to_le_bytes());
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
     }
 }
@@ -337,7 +337,7 @@ impl PackedStruct for Pose2D {
         self.rotation.pack(buffer);
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
         logger.register_packed::<Vec2>();
         logger.register_packed::<Rotation2D>();
@@ -394,7 +394,7 @@ impl PackedStruct for Twist2D {
         buffer.extend_from_slice(&self.dtheta.value.to_le_bytes());
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
     }
 }
@@ -412,7 +412,7 @@ impl PackedStruct for Quaternion {
         buffer.extend_from_slice(&self.z.to_le_bytes());
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
     }
 }
@@ -503,7 +503,7 @@ impl PackedStruct for Rotation3D {
         self.quat.pack(buffer);
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
         logger.register_packed::<Quaternion>();
     }
@@ -570,6 +570,21 @@ impl Vec3 {
 
     pub fn to_vec2(&self) -> Vec2 {
         Vec2::new(self.x, self.y)
+    }
+}
+
+impl PackedStruct for Vec3 {
+    const TYPE_NAME: &'static str = "Translation3d";
+    const SCHEMA: &'static str = "double x;double y;double z";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.x.value.to_le_bytes());
+        buffer.extend_from_slice(&self.y.value.to_le_bytes());
+        buffer.extend_from_slice(&self.z.value.to_le_bytes());
+    }
+
+    fn register(logger: &mut Logger) {
+        logger.register_packed::<Self>();
     }
 }
 
@@ -715,6 +730,23 @@ impl Add for Pose3D {
     }
 }
 
+impl PackedStruct for Pose3D {
+    const TYPE_NAME: &'static str = "Pose3d";
+    const SCHEMA: &'static str = "Translation3d pos;Rotation3d rotation";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        self.pos.pack(buffer);
+        self.rot.pack(buffer);
+    }
+
+    fn register(logger: &mut Logger) {
+        logger.register_packed::<Self>();
+        logger.register_packed::<Vec3>();
+        logger.register_packed::<Rotation3D>();
+        logger.register_packed::<Quaternion>();
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Twist3D {
     pub dx: Length,
@@ -750,5 +782,23 @@ impl Mul<f64> for Twist3D {
             self.ry * rhs,
             self.rz * rhs,
         )
+    }
+}
+
+impl PackedStruct for Twist3D {
+    const TYPE_NAME: &'static str = "Twist3d";
+    const SCHEMA: &'static str = "double dx;double dy;double dz;double rx;double ry;double rz";
+
+    fn pack(&self, buffer: &mut Vec<u8>) {
+        buffer.extend_from_slice(&self.dx.value.to_le_bytes());
+        buffer.extend_from_slice(&self.dy.value.to_le_bytes());
+        buffer.extend_from_slice(&self.dz.value.to_le_bytes());
+        buffer.extend_from_slice(&self.rx.value.to_le_bytes());
+        buffer.extend_from_slice(&self.ry.value.to_le_bytes());
+        buffer.extend_from_slice(&self.rz.value.to_le_bytes());
+    }
+
+    fn register(logger: &mut Logger) {
+        logger.register_packed::<Self>();
     }
 }

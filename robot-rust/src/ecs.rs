@@ -1,5 +1,4 @@
 use std::marker::PhantomData;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bevy_ecs::prelude::*;
@@ -12,10 +11,6 @@ use crate::compound::CommandInternal;
 use crate::ffi;
 use crate::hal::Alliance;
 use crate::prelude::*;
-use crate::sim::gui::GUICommunicator;
-#[cfg(simulation)]
-use crate::sim::gui::spawn_simgui;
-use crate::sim::prelude::*;
 use crate::sim::runtime::{BasicRuntime, SimRuntime};
 use crate::{ds, hal};
 
@@ -225,10 +220,6 @@ impl<R: SimRuntime> State<R> {
             }
         };
 
-        if model == Model::Simulation {
-            world.insert_non_send(DriverStationSim::new());
-        }
-
         Some(Self {
             world,
             runtime: None,
@@ -242,58 +233,28 @@ impl<R: SimRuntime> State<R> {
     }
 
     /// Step the program once. This is useful for testing.
-    pub fn step(
-        &mut self,
-        model: Model,
-        comms: &Arc<Mutex<GUICommunicator>>,
-    ) -> Result<(), hal::HALError> {
-        if model == Model::Competition && !ds::refresh() {
+    pub fn step(&mut self) -> Result<(), hal::HALError> {
+        let &model = self.world.non_send::<Model>();
+
+        if !ds::refresh() {
             warn!("DS failed to refresh data.");
+            std::thread::sleep(Duration::from_millis(20));
             return Ok(()); // TODO: better error reporting
         }
 
-        let mode = if model == Model::Competition {
-            let word = hal::ControlWord::new().unwrap();
-            hal::observe(word);
+        let word = hal::ControlWord::new().unwrap();
+        hal::observe(word);
 
-            if word.disabled() {
-                Mode::Disabled
-            } else if word.robot_mode().autonomous() {
-                Mode::Autonomous
-            } else if word.robot_mode().teleoperated() {
-                Mode::Teleop
-            } else if word.robot_mode().utility() {
-                Mode::Utility
-            } else {
-                Mode::None
-            }
+        let mode = if word.disabled() {
+            Mode::Disabled
+        } else if word.robot_mode().autonomous() {
+            Mode::Autonomous
+        } else if word.robot_mode().teleoperated() {
+            Mode::Teleop
+        } else if word.robot_mode().utility() {
+            Mode::Utility
         } else {
-            let mut ds = self.world.non_send_mut::<DriverStationSim>();
-
-            let mut comms = comms.lock().unwrap();
-            let request = comms.selected;
-            if comms.enable {
-                comms.enable = false;
-                info!("Enabling!");
-                match request {
-                    Mode::Autonomous => ds.autonomous(),
-                    Mode::Teleop => ds.teleop(),
-                    _ => warn!("Selected mode {request} is not supported yet."),
-                }
-            }
-            if comms.disable {
-                comms.disable = false;
-                info!("Disable");
-                ds.disable();
-            }
-
-            ds.process();
-            #[cfg(feature = "ctre")]
-            if ds.mode != Mode::Disabled {
-                ffi::ctre::sim::ctre_feed_enable(autocxx::c_int(100));
-            }
-            comms.mode = ds.mode;
-            ds.mode
+            Mode::None
         };
 
         *self.world.non_send_mut::<SystemInfo>() = SystemInfo {
@@ -370,13 +331,7 @@ impl<R: SimRuntime> State<R> {
     /// - Run *Periodic schedules.
     /// - Run Periodic schedule.
     pub fn run(&mut self) {
-        let comms = Arc::new(Mutex::new(GUICommunicator::default()));
-        #[cfg(simulation)]
-        {
-            spawn_simgui(comms.clone());
-        }
-
-        let model = *self.world.non_send::<Model>();
+        let &model = self.world.non_send::<Model>();
         info!("Running in {model} mode.");
 
         if model == Model::Simulation && self.runtime.is_none() {
@@ -388,7 +343,7 @@ impl<R: SimRuntime> State<R> {
         self.world.run_schedule(Init);
 
         loop {
-            match self.step(model, &comms) {
+            match self.step() {
                 Ok(_) => (),
                 Err(err) => {
                     error!("Program step failed: {}", err.message)

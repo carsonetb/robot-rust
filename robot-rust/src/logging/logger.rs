@@ -78,19 +78,51 @@ impl Logger {
             return;
         }
 
-        value.register(self);
+        T::register(self);
 
-        let topic = self.nt.get_topic(path);
         let mut data = Vec::new();
         value.pack(&mut data);
+        self.append_raw(path, &format!("struct:{}", T::TYPE_NAME), &data);
+    }
+
+    pub fn append_packed_slice<T: PackedStruct>(&mut self, path: &str, values: &[T]) {
+        if !self.networktables {
+            return;
+        }
+
+        T::register(self);
+
+        let mut data = Vec::new();
+        for value in values {
+            value.pack(&mut data);
+        }
+        self.append_raw(path, &format!("struct:{}[]", T::TYPE_NAME), &data);
+    }
+
+    pub fn append_raw(&mut self, path: &str, type_name: &str, data: &[u8]) {
+        let publisher = self
+            .nt_publishers
+            .entry(path.to_string())
+            .or_insert_with(|| {
+                let path = if path.starts_with("/") {
+                    path.to_string()
+                } else {
+                    format!("/{path}")
+                };
+
+                let topic = self.nt.get_topic(&path);
+                unsafe {
+                    let publisher = ffi::NT_Publish(
+                        topic.topic,
+                        ffi::NT_Type_NT_RAW,
+                        &str_to_wpi(type_name),
+                        &create_pub_sub_options(),
+                    );
+                    NetworkTablesPublisher { publisher }
+                }
+            });
         unsafe {
-            let publisher = ffi::NT_Publish(
-                topic.topic,
-                ffi::NT_Type_NT_RAW,
-                &str_to_wpi(&format!("struct:{}", T::TYPE_NAME)),
-                &create_pub_sub_options(),
-            );
-            ffi::NT_SetRaw(publisher, now(), data.as_ptr(), data.len());
+            ffi::NT_SetRaw(publisher.publisher, now(), data.as_ptr(), data.len());
         }
     }
 

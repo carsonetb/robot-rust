@@ -371,6 +371,17 @@ fn main() -> miette::Result<()> {
         extension,
     );
 
+    if !is_systemcore {
+        local(
+            &format!(
+                "wpilib/2027/maven/org/wpilib/halsim/halsim_ds_socket/2027.1-1.0-beta/halsim_ds_socket-2027.1-1.0-beta-{classifier}.zip"
+            ),
+            &format!("libhalsim_ds_socket.{extension}"),
+            extension,
+        );
+    }
+
+    println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/ffi.rs");
     println!("cargo:rerun-if-changed=include");
     println!("cargo:rerun-if-changed=wrapper.h");
@@ -481,7 +492,10 @@ fn main() -> miette::Result<()> {
     println!("cargo:rustc-link-lib=dylib=telemetry");
     println!("cargo:rustc-link-lib=dylib=drivers");
     println!("cargo:rustc-link-lib=dylib=tunables");
-    println!("cargo:rustc-link-lib=dylib=MrcLib");
+
+    if !is_systemcore {
+        println!("cargo:rustc-link-lib=dylib=halsim_ds_socket");
+    }
 
     Ok(())
 }

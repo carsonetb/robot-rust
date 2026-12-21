@@ -499,7 +499,7 @@ impl PackedStruct for SwerveModuleVelocity {
         self.angle.pack(buffer);
     }
 
-    fn register(&self, logger: &mut Logger) {
+    fn register(logger: &mut Logger) {
         logger.register_packed::<Self>();
         logger.register_packed::<Rotation2D>();
     }

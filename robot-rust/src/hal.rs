@@ -72,7 +72,7 @@ impl ControlWord {
 
     pub fn robot_mode(&self) -> RobotMode {
         RobotMode(
-            ((self.0.value as u64 & HAL_OPMODE_ROBOT_MODE_MASK as u64)
+            ((self.0.value as u64 & HAL_CONTROLWORD_ROBOT_MODE_MASK as u64)
                 >> HAL_CONTROLWORD_ROBOT_MODE_SHIFT as u64) as i32,
         )
     }

@@ -34,9 +34,6 @@ paste = "1.0.15"
 serde = { version = "1.0.230", features = ["derive"], optional = true }
 
 [target.'cfg(not(all(target_os = "linux", any(target_arch = "arm", target_arch = "aarch64"))))'.dependencies]
-eframe = "0.37"
-winit = "0.30"
-gilrs = "0.11"
 rand = "0.10.5"
 rand_distr = "0.6.0"
 
@@ -78,9 +75,9 @@ required-features = ["ctre"]
 name = "drivetrain"
 required-features = ["ctre"]
 
-[[example]]
-name = "logging"
-required-features = ["ctre"]
+# [[example]]
+# name = "logging"
+# required-features = ["ctre"]
 
 [[example]]
 name = "motor_ctre"

@@ -25,10 +25,11 @@ pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {
 }
 
 #[allow(unused)]
-pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> &str {
+pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> String {
     unsafe {
         let bytes = std::slice::from_raw_parts(s.str_, s.len);
-        str::from_utf8_unchecked(bytes)
+        let bytes = bytes.iter().map(|&b| b as u8).collect::<Vec<_>>();
+        str::from_utf8_unchecked(&bytes).to_owned()
     }
 }
 
@@ -47,7 +48,7 @@ pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> &str {
 ///
 /// Code is bound to `WPI_Now` in `wpi/timestamp.h`.
 pub fn now() -> i64 {
-    now_nanoseconds() * 1000
+    now_nanoseconds() / 1000
 }
 
 pub fn now_nanoseconds() -> i64 {

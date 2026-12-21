@@ -1,10 +1,11 @@
 use std::collections::HashMap;
 
-use super::prelude::*;
 use crate::ecs::SimulatorPeriodic;
 use crate::math::plant::DCMotor;
 use crate::math::system::LinearSystem;
 use crate::prelude::*;
+use crate::sim::io::{SimulatorInputs, SimulatorOutputs};
+use crate::sim::motor::DCMotorSim;
 
 /// A simulation runtime creates systems that run on [`SimulatorPeriodic`], and
 /// convert [`SimulatorInputs`] into [`SimulatorOutputs`]. Both of these are

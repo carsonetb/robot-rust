@@ -1,15 +1,17 @@
 use std::{
     collections::{HashMap, HashSet},
+    io::BufReader,
     path::{Path, PathBuf},
     process::{Command, ExitCode, Stdio},
 };
 
 use anyhow::{Context, Result, bail};
-use cargo_metadata::MetadataCommand;
+use cargo_metadata::{Message, MetadataCommand};
 use clap::Parser;
 use serde::Deserialize;
 
 const DEPLOY_TARGET: &'static str = "arm-unknown-linux-gnueabi";
+
 const TEMPLATE_CARGO_TOML: &'static str = include_str!("../resources/templates/Cargo.toml.tpl");
 const TEMPLATE_MAIN_RS: &'static str = include_str!("../resources/templates/main.rs.tpl");
 const TEMPLATE_GITIGNORE: &'static str = include_str!("../resources/templates/.gitignore.tpl");
@@ -56,6 +58,16 @@ enum Subcommand {
         /// logged into a file on the RIO.
         #[arg(long)]
         attach: bool,
+    },
+    /// Run robot simulation, which the driver station can connect to.
+    Sim {
+        /// Whether to deploy a release or debug build. Debug builds have much
+        /// better error handling, but release builds can be much faster.
+        #[arg(long)]
+        release: bool,
+
+        #[arg(short, long)]
+        example: Option<String>,
     },
     /// Build using the correct environment. To build normally the
     /// correct .cargo/config.toml configuration from
@@ -108,6 +120,7 @@ fn cli() -> Result<()> {
             rsync,
             attach,
         } => deploy(team, release, norun, rsync, attach),
+        Subcommand::Sim { release, example } => simulate(example, release),
         Subcommand::Build { release } => build(release),
         Subcommand::New { name, team } => new(name, team),
     }
@@ -320,6 +333,71 @@ fn deploy(
     }
 
     println!("Deployed!");
+
+    Ok(())
+}
+
+fn simulate(example: Option<String>, release: bool) -> Result<()> {
+    let mut build = Command::new("cargo");
+    build
+        .args([
+            "build",
+            "--target",
+            env!("TARGET"),
+            "--message-format=json-render-diagnostics",
+        ])
+        .stdout(Stdio::piped());
+
+    if release {
+        build.arg("--release");
+    }
+    if let Some(ex) = example {
+        build.args(["--example", &ex]);
+    }
+
+    let mut child = build.spawn().context("failed to build program.")?;
+    let reader = BufReader::new(child.stdout.take().unwrap());
+
+    let mut rr_out_dir = None;
+    let mut executable = None;
+
+    for message in Message::parse_stream(reader) {
+        match message? {
+            Message::BuildScriptExecuted(build_script) => {
+                if build_script.package_id.repr.contains("robot-rust") {
+                    rr_out_dir = Some(build_script.out_dir.into_std_path_buf());
+                }
+            }
+            Message::CompilerArtifact(artifact) => {
+                if let Some(exe) = artifact.executable {
+                    executable = Some(exe.into_std_path_buf());
+                }
+            }
+            _ => (),
+        }
+    }
+
+    let status = child.wait()?;
+    if !status.success() {
+        bail!("cargo build failed.");
+    }
+
+    let out_dir = rr_out_dir.context("couldn't find out dir")?;
+    let exe = executable.context("couldn't find executable")?;
+
+    let lib_dir = out_dir.join("libraries/linux/systemcore/shared");
+    let extension_dir = lib_dir.join("libhalsim_ds_socket.so");
+
+    let mut ld_paths = vec![lib_dir];
+    if let Some(existing) = std::env::var_os("LD_LIBRARY_PATH") {
+        ld_paths.extend(std::env::split_paths(&existing));
+    }
+
+    Command::new(&exe)
+        .env("LD_LIBRARY_PATH", std::env::join_paths(ld_paths)?)
+        .env("HALSIM_EXTENSIONS", extension_dir)
+        .status()
+        .with_context(|| format!("Failed to execute {}", exe.display()))?;
 
     Ok(())
 }
