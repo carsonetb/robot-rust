@@ -1,6 +1,9 @@
 */target
-*.zip
 /wpilib
 /ctre_sim
-compile_flags.txt
+
+*.zip
 *.wpilog
+
+compile_flags.txt
+networktables.json
