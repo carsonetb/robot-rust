@@ -1,3 +1,6 @@
+//! The commands system, a state machine built to work within the ECS. Not a
+//! binding to WPILib's Commands system and works differently.
+
 use std::marker::PhantomData;
 
 use bevy_ecs::world::World;
@@ -15,39 +18,6 @@ pub type Command<'a, T> = Resource<'a, CommandInternal<T>>;
 /// registered with [`State::register_command`]. Commands also have some extra
 /// functions.
 pub type CommandMut<'a, T> = ResourceMut<'a, CommandInternal<T>>;
-
-// pub(crate) struct CommandRegistry {
-//     getters: HashMap<TypeId, fn(&mut World) -> Option<&mut dyn AnyCommand>>,
-// }
-//
-// impl CommandRegistry {
-//     pub(crate) fn new() -> Self {
-//         Self {
-//             getters: HashMap::new(),
-//         }
-//     }
-//
-//     pub(crate) fn register<C: 'static, O: AnyCommand + 'static>(&mut self) {
-//         self.getters
-//             .insert(TypeId::of::<C>(), Self::getter_function::<O>());
-//     }
-//
-//     pub(crate) fn get<'a>(
-//         &self,
-//         id: TypeId,
-//     ) -> Option<fn(&mut World) -> Option<&mut dyn AnyCommand>> {
-//         self.getters.get(&id).cloned()
-//     }
-//
-//     pub(crate) fn getter_function<C: AnyCommand + 'static>()
-//     -> fn(&mut World) -> Option<&mut dyn AnyCommand> {
-//         |world| {
-//             world
-//                 .get_non_send_mut::<C>()
-//                 .map(|res| res.into_inner() as &mut dyn AnyCommand)
-//         }
-//     }
-// }
 
 pub(crate) trait AnyCommand {
     fn enable(&mut self);
@@ -140,16 +110,24 @@ impl<T> AnyCommand for CommandInternal<T> {
     }
 }
 
+/// Behavior for a [CompoundCommand].
 #[derive(Debug, Clone, Copy)]
 pub enum CompoundBehavior {
+    /// Wrap just one command.
     Just,
+    /// Run each command until completion, in order.
     Sequence,
+    /// Run every command, ending when the last command ends.
     Parallel,
+    /// Run every command, ending when the first command ends.
     Race,
 }
 
 type CommandGroupGetter = fn(&mut World) -> Option<&mut dyn AnyCommand>;
 
+/// Manages multiple commands in a state-machine-like way, similar to WPILib's
+/// commands. You should prefer using simpler methods such as pure systems if
+/// possible.
 pub struct CompoundCommand<T> {
     sequence_index: usize,
     group: Vec<CommandGroupGetter>,
@@ -178,12 +156,15 @@ impl<T: 'static> CompoundCommand<T> {
         }
     }
 
+    /// Add a command to this command group.
     pub fn add<C: 'static>(mut self) -> Self {
         self.group
             .push(Self::getter_function::<CommandInternal<C>>());
         self
     }
 
+    /// Registers this command group to the state, returning command
+    /// settings for the entire group.
     pub fn add_to(self, state: &'_ mut State) -> CommandSettings<'_, Self> {
         state
             .register_command(self)
@@ -288,6 +269,7 @@ impl<T: 'static> CompoundCommand<T> {
     }
 }
 
+/// Creates a command group. See the `command_group` example for usage.
 #[macro_export]
 macro_rules! command {
     ($state:expr, $vis:vis $Name:ident: $Type:ident($($Member:ty),*) $(.$trigger:ident($condition:expr))?) => {

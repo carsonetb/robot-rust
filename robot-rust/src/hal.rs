@@ -1,10 +1,7 @@
 //! Wrappers for Hardware Abstraction Layer (HAL) functionality.
 use std::{ffi::CStr, mem};
 
-use num_enum::TryFromPrimitive;
-
 use crate::ffi::*;
-use crate::units::*;
 
 /// Wrapper for errors reported by the HAL.
 #[derive(Debug, Clone)]
@@ -38,6 +35,8 @@ impl HALError {
 
 /// State of the robot program reported by the driver station. This is handled
 /// sufficiently by the `robot::run` function.
+///
+/// Prefer using the ECS resources over getting this directly.
 #[derive(Debug, Clone, Copy)]
 pub struct ControlWord(HAL_ControlWord);
 
@@ -54,22 +53,27 @@ impl ControlWord {
         Ok(Self(control))
     }
 
+    /// If the robot is currently enabled (in autonomous or teleop or other).
     pub fn enabled(&self) -> bool {
         (self.0.value & HAL_CONTROLWORD_ENABLED_MASK as i64) != 0
     }
 
+    /// If the robot is currently disabled.
     pub fn disabled(&self) -> bool {
         !self.enabled()
     }
 
+    /// If the robot has been estopped.
     pub fn estopped(&self) -> bool {
         (self.0.value & HAL_CONTROLWORD_ESTOP_MASK as i64) != 0
     }
 
+    /// If we are in a real competition with a Field Management System.
     pub fn fms_attached(&self) -> bool {
         (self.0.value & HAL_CONTROLWORD_FMS_ATTACHED_MASK as i64) != 0
     }
 
+    /// Used to check if the robot is runnning autonomous, teleop, or utility.
     pub fn robot_mode(&self) -> RobotMode {
         RobotMode(
             ((self.0.value as u64 & HAL_CONTROLWORD_ROBOT_MODE_MASK as u64)
@@ -86,6 +90,10 @@ impl PartialEq for ControlWord {
 
 impl Eq for ControlWord {}
 
+/// Used to check if the robot is runnning autonomous, teleop, or utility. Get
+/// this from [`ControlWord`].
+///
+/// Prefer using the ECS resources over getting this directly.
 pub struct RobotMode(HAL_RobotMode);
 
 impl RobotMode {
@@ -102,15 +110,15 @@ impl RobotMode {
     }
 }
 
-///  Call this to start up HAL. This is required for robot programs.
+/// Call this to start up HAL. This is required for robot programs.
 ///
-///  This must be called before any other HAL functions. Failure to do so will
-///  result in undefined behavior, and likely segmentation faults. This means
-/// that  any statically initialized variables in a program MUST call this
-/// function in  their constructors if they want to use other HAL calls.
+/// This must be called before any other HAL functions. Failure to do so will
+/// result in undefined behavior, and likely segmentation faults. This means
+/// that any statically initialized variables in a program MUST call this
+/// function in their constructors if they want to use other HAL calls.
 ///
-///  This function is safe to call from any thread, and as many times as you
-/// wish.  It internally guards from any reentrancy.
+/// This function is safe to call from any thread, and as many times as you
+/// wish. It internally guards from any reentrancy.
 pub fn init() -> bool {
     unsafe { HAL_Initialize() != 0 }
 }
@@ -129,65 +137,27 @@ pub fn start() {
     }
 }
 
-pub fn sim_before_periodic() {
+pub(crate) fn sim_before_periodic() {
     unsafe {
         HAL_SimPeriodicBefore();
     }
 }
 
-pub fn sim_after_periodic() {
+pub(crate) fn sim_after_periodic() {
     unsafe {
         HAL_SimPeriodicAfter();
     }
 }
 
-#[derive(TryFromPrimitive, Debug, Clone, Copy)]
-#[repr(i32)]
-pub enum AllianceStation {
-    Unknown = 0,
-    Red1 = 1,
-    Red2 = 2,
-    Red3 = 3,
-    Blue1 = 4,
-    Blue2 = 5,
-    Blue3 = 6,
-}
-
-impl AllianceStation {
-    pub fn to_alliance(&self) -> Alliance {
-        match *self {
-            AllianceStation::Unknown => Alliance::Unknown,
-            AllianceStation::Red1 => Alliance::Red,
-            AllianceStation::Red2 => Alliance::Red,
-            AllianceStation::Red3 => Alliance::Red,
-            AllianceStation::Blue1 => Alliance::Blue,
-            AllianceStation::Blue2 => Alliance::Blue,
-            AllianceStation::Blue3 => Alliance::Blue,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy)]
-pub enum Alliance {
-    Unknown,
-    Red,
-    Blue,
-}
-
-pub fn observe(word: ControlWord) {
+pub(crate) fn observe(word: ControlWord) {
     unsafe {
         HAL_ObserveUserProgram(word.0);
     }
 }
 
-pub fn sim_pause_timing() {
-    sim::HALSIM_PauseTiming();
-}
-
-pub fn sim_step_20ms() {
-    sim::HALSIM_StepTiming(20_000);
-}
-
+/// Get the team number.
+///
+/// Prefer using the [`crate::ecs::SystemInfo`] resource.
 pub fn get_team_number() -> i32 {
     unsafe { HAL_GetTeamNumber() }
 }
@@ -199,6 +169,7 @@ macro_rules! hal_status_functions {
         )*
     } => {
         $(
+            /// Prefer using the high level resources in [crate::ecs] instead.
             pub fn $name() -> Result<$ret, HALError> {
                 let mut status = 0;
                 let $out = unsafe { $binding(&mut status) };
@@ -217,14 +188,11 @@ hal_status_functions! {
     pub fn get_ram_available -> i64 = HAL_GetRAMAvailable(out, out);
     pub fn get_storage_available -> i64 = HAL_GetStorageAvailable(out, out);
     pub fn get_system_time_valid -> bool = HAL_GetSystemTimeValid(out, out != 0);
-    pub fn get_alliance -> AllianceStation = HAL_GetAllianceStation(out, AllianceStation::try_from_primitive(out).unwrap());
 }
 
-/// Reads the nanosecond-resolution monotonic timer.
-pub fn get_monotonic_time() -> i64 {
-    unsafe { HAL_GetMonotonicTime() }
-}
-
-pub fn get_monotonic_time_units() -> Time {
-    (get_monotonic_time() as f64).nanoseconds()
+/// Prefer using the high level resources in [crate::ecs] instead.
+pub fn get_alliance() -> Result<i32, HALError> {
+    let mut status = 0;
+    let out = unsafe { HAL_GetAllianceStation(&mut status) };
+    HALError::new_with(status, out)
 }

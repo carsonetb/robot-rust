@@ -9,19 +9,17 @@
 //! use robot_rust::prelude::*;
 //! ```
 
-pub use crate::auto::{TankAuto, tank_auto};
 pub use crate::command;
-pub use crate::compound::{Command, CommandMut, CompoundBehavior, CompoundCommand};
+pub use crate::commands::{Command, CommandMut, CompoundBehavior, CompoundCommand};
 #[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
 pub use crate::drivetrain::{SwerveDrivetrain, SwerveDrivetrainController};
 pub use crate::ds::{AlertType, alert};
 pub use crate::ecs::{
-    AutonomousExit, AutonomousInit, AutonomousPeriodic, DisabledExit, DisabledInit,
-    DisabledPeriodic, Init, Mode, Periodic, Resource, ResourceMut, State, StateRes, TeleopExit,
-    TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic, Timer,
+    Alliance, AllianceStation, AutonomousExit, AutonomousInit, AutonomousPeriodic, DisabledExit,
+    DisabledInit, DisabledPeriodic, Init, Mode, Periodic, Resource, ResourceMut, State, StateRes,
+    TeleopExit, TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic, Timer,
 };
-pub use crate::hal::{Alliance, AllianceStation};
 pub use crate::hid::XboxController;
 #[cfg(feature = "limelight")]
 pub use crate::limelight::Limelight;

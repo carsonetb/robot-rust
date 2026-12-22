@@ -1,3 +1,5 @@
+//! High-level interfaces to the robot.
+
 use std::marker::PhantomData;
 use std::time::{Duration, Instant};
 
@@ -5,23 +7,28 @@ use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{ScheduleLabel, SingleThreadedExecutor};
 use bevy_ecs::system::{ScheduleSystem, SystemParam};
 use derive_more::Display;
+use num_enum::TryFromPrimitive;
 
-use crate::compound::CommandInternal;
+use crate::commands::CommandInternal;
 #[cfg(feature = "ctre")]
 use crate::ffi;
-use crate::hal::Alliance;
 use crate::prelude::*;
 use crate::sim::runtime::{BasicRuntime, SimRuntime};
 use crate::{ds, hal};
 
+/// Where this code is running.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Display)]
+#[non_exhaustive]
 pub enum Model {
+    /// This code is running on SystemCore.
     Competition,
+    /// This code is running on some other device.
     Simulation,
 }
 
 /// The current mode of the robot program.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Display, Default)]
+#[non_exhaustive]
 pub enum Mode {
     #[default]
     None,
@@ -31,8 +38,46 @@ pub enum Mode {
     Utility,
 }
 
+/// Exactly which part of the field the robot (or at least the driver station)
+/// is on.
+#[derive(TryFromPrimitive, Debug, Clone, Copy)]
+#[repr(i32)]
+pub enum AllianceStation {
+    Unknown = 0,
+    Red1 = 1,
+    Red2 = 2,
+    Red3 = 3,
+    Blue1 = 4,
+    Blue2 = 5,
+    Blue3 = 6,
+}
+
+impl AllianceStation {
+    pub fn to_alliance(&self) -> Alliance {
+        match *self {
+            AllianceStation::Unknown => Alliance::Unknown,
+            AllianceStation::Red1 => Alliance::Red,
+            AllianceStation::Red2 => Alliance::Red,
+            AllianceStation::Red3 => Alliance::Red,
+            AllianceStation::Blue1 => Alliance::Blue,
+            AllianceStation::Blue2 => Alliance::Blue,
+            AllianceStation::Blue3 => Alliance::Blue,
+        }
+    }
+}
+
+/// The current alliance the robot is on. See [`AllianceStation`] for the
+/// specific side of the alliance.
+#[derive(Debug, Clone, Copy)]
+pub enum Alliance {
+    Unknown,
+    Red,
+    Blue,
+}
+
 /// System information provided by the HAL.
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct SystemInfo {
     /// If this system information is valid.
     pub valid: bool,
@@ -53,6 +98,8 @@ pub struct SystemInfo {
     pub ram_available: i64,
     /// The amount of storage currently available, in bytes.
     pub storage_available: i64,
+    /// The team number, for example 3636.
+    pub team_number: i32,
 }
 
 impl AutoLog for SystemInfo {
@@ -205,10 +252,21 @@ impl<R: SimRuntime> State<R> {
         world.insert_non_send(SystemInfo::default());
 
         match hal::get_alliance() {
-            Ok(alliance) => {
-                world.insert_non_send(alliance);
-                world.insert_non_send(alliance.to_alliance());
-            }
+            Ok(alliance) => match AllianceStation::try_from_primitive(alliance) {
+                Ok(alliance) => {
+                    world.insert_non_send(alliance);
+                    world.insert_non_send(alliance.to_alliance());
+                }
+                Err(err) => {
+                    error!("Failed to convert alliance side: {err}");
+                    ds::alert(
+                        AlertType::Error,
+                        &format!("Failed to convert alliance side: {err:?}"),
+                    );
+                    world.insert_non_send(Alliance::Unknown);
+                    world.insert_non_send(AllianceStation::Unknown);
+                }
+            },
             Err(err) => {
                 error!("Failed to get alliance side: {err:?}");
                 ds::alert(
@@ -266,6 +324,7 @@ impl<R: SimRuntime> State<R> {
             cpu_utilization: hal::get_cpu_utilization()?,
             ram_available: hal::get_ram_available()?,
             storage_available: hal::get_storage_available()?,
+            team_number: hal::get_team_number(),
         };
 
         #[cfg(simulation)]

@@ -1,3 +1,5 @@
+//! A simulated linear system.
+
 use crate::math::prelude::*;
 use crate::prelude::*;
 

@@ -1,3 +1,6 @@
+//! Inputs and outputs to the simulator. This is a standard interface that all
+//! simulators share.
+
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard};
 

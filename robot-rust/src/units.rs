@@ -1,3 +1,5 @@
+//! Unit helpers.
+
 use revolution_per_second_cubed::revolution_per_second_cubed as revolution_per_second_cubed_;
 use revolution_per_second_squared::revolution_per_second_squared as revolution_per_second_squared_;
 use rpm::rpm as rpm_;

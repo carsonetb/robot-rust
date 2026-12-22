@@ -1,3 +1,6 @@
+//! Pure-rust math ports from WPILib, containing basic math types, controllers,
+//! kinematics, odometry, pose estimation, and more.
+
 use std::ops::{Add, Div, Mul};
 
 use std::sync::LazyLock;

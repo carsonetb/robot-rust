@@ -1,3 +1,5 @@
+//! Experimental generic interface for devices.
+
 use crate::math::estimator::PoseEstimate;
 use crate::math::kinematics::ChassisSpeeds;
 use crate::units::*;

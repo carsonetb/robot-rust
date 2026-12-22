@@ -1,3 +1,5 @@
+//! The builtin simulated runtime.
+
 use std::collections::HashMap;
 
 use crate::ecs::SimulatorPeriodic;

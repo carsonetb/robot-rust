@@ -2286,7 +2286,7 @@ dependencies = [
 
 [[package]]
 name = "robot-rust"
-version = "0.9.0-alpha+wpilib-2027.1-1.0-beta"
+version = "0.9.1-alpha+wpilib-2027.1-1.0-beta"
 dependencies = [
  "autocxx",
  "autocxx-build",
@@ -2307,7 +2307,6 @@ dependencies = [
  "rand",
  "rand_distr",
  "reqwest",
- "serde",
  "tracing",
  "tracing-subscriber",
  "uom",

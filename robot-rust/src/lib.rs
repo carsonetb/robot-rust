@@ -22,22 +22,22 @@
 //! - Math: Feedback and feedforward controllers, simple math types, kinematics,
 //!   odometry, ported manually from WPILib. If a math type exists, it should
 //!   work the same as it does in WPILib.
-//! - Autonomous System: Support for tank drive autonomous point-to-point path
-//!   following, and (planned) support for swerve drive path following.
-//! - Simulation: Many of the WPILib simulation types are manually ported, and
-//!   future support for integrating [MuJoCo](https://mujoco.org/) is planned.
+//! - Simulation & Autos: A standard interface for autos and simulation, but
+//!   different engines need to be provided.
 
 #[macro_use]
 extern crate uom;
 
-pub mod auto;
-pub mod compound;
+pub mod commands;
 #[cfg(feature = "ctre")]
 pub mod ctre;
 pub mod drivetrain;
 pub mod ds;
 pub mod ecs;
+#[cfg(feature = "public_ffi")]
 pub mod ffi;
+#[cfg(not(feature = "public_ffi"))]
+pub(crate) mod ffi;
 pub mod hal;
 pub mod hid;
 pub mod interface;
@@ -49,7 +49,5 @@ pub mod prelude;
 pub mod pwm;
 #[cfg(feature = "rev")]
 pub mod rev;
-#[cfg(feature = "serde")]
-pub mod serde;
 pub mod sim;
 pub mod units;

@@ -1,3 +1,5 @@
+//! Experimental generic drivetrain types.
+
 use std::marker::PhantomData;
 
 use crate::interface::{
