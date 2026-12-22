@@ -1,21 +1,21 @@
-use robot_rust::prelude::*;
+use robot_rust::{hid::GamepadAxis, prelude::*};
 
 struct Robot {
     motor: TalonFX,
-    controller: XboxController,
+    controller: Gamepad,
 }
 
 impl Robot {
     fn new() -> Self {
         Self {
             motor: TalonFX::new(1, "*"),
-            controller: XboxController::new(0),
+            controller: Gamepad::new(0),
         }
     }
 }
 
 fn spin(mut robot: ResourceMut<Robot>) {
-    let voltage = (robot.controller.right_trigger() * 5.0).volts();
+    let voltage = (robot.controller.axis(GamepadAxis::LeftTrigger) * 5.0).volts();
     robot.motor.set_voltage(voltage);
 }
 

@@ -1,11 +1,11 @@
-use robot_rust::prelude::*;
+use robot_rust::{hid::GamepadButton, prelude::*};
 
 #[derive(Deref, DerefMut)]
 struct Spinner(TalonFX);
 
 struct SpinMotorCommand;
 
-fn periodic(mut controller: ResourceMut<XboxController>) {
+fn periodic(mut controller: ResourceMut<Gamepad>) {
     controller.simulate();
 }
 
@@ -26,14 +26,14 @@ fn main() {
     state.set_runtime(BasicRuntime);
 
     state.insert_resource(Spinner(TalonFX::new(1, "*")));
-    state.insert_resource(XboxController::new(0));
+    state.insert_resource(Gamepad::new(0));
 
     state.add_systems(Periodic, periodic);
 
     state
         .register_command(SpinMotorCommand)
         .with_handler(TeleopPeriodic, spin)
-        .while_trigger(XboxController::a_trigger);
+        .while_trigger(Gamepad::button_trigger(GamepadButton::FaceDown));
 
     state.run();
 }

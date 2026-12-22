@@ -137,12 +137,14 @@ pub fn start() {
     }
 }
 
+#[cfg(simulation)]
 pub(crate) fn sim_before_periodic() {
     unsafe {
         HAL_SimPeriodicBefore();
     }
 }
 
+#[cfg(simulation)]
 pub(crate) fn sim_after_periodic() {
     unsafe {
         HAL_SimPeriodicAfter();

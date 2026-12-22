@@ -4,7 +4,7 @@ use robot_rust::prelude::*;
 type ThisDrivetrain =
     SwerveDrivetrain<4, KrakenX44, KrakenX60, CANCoder, CANCoder, Pigeon2, Limelight>;
 
-fn drive(mut drivetrain: ResourceMut<ThisDrivetrain>, controller: Resource<XboxController>) {
+fn drive(mut drivetrain: ResourceMut<ThisDrivetrain>, controller: Resource<Gamepad>) {
     drivetrain.drive(
         controller.left_x().meters_per_second(),
         controller.left_y().meters_per_second(),
@@ -15,7 +15,7 @@ fn drive(mut drivetrain: ResourceMut<ThisDrivetrain>, controller: Resource<XboxC
 fn main() {
     let mut state: State = State::new().unwrap();
 
-    state.insert_resource(XboxController::new(0));
+    state.insert_resource(Gamepad::new(0));
 
     let modules = [Vec2::new(0.0.meters(), 0.0.meters()); 4];
     state.insert_resource(ThisDrivetrain::new(

@@ -30,15 +30,26 @@ autocxx::include_cpp! {
     #include "wpi/hal/simulation/DriverStationData.h"
     #include "wpi/hal/DriverStation.h"
 
+    #include "wpi/driverstation/Joystick.hpp"
+    #include "wpi/driverstation/Gamepad.hpp"
     #include "wpi/driverstation/XboxController.hpp"
-    #include "wpi/event/BooleanEvent.hpp"
+
     #include "wpi/math/kinematics/ChassisVelocities.hpp"
 
     #include "pwm_helpers.hpp"
     #include "wpi/hardware/motor/PWMMotorController.hpp"
 
+    #include "helpers.hpp"
+
     safety!(unsafe)
 
+    generate!("wpi::Joystick")
+    generate!("wpi::Joystick_AxisType")
+    generate!("wpi::Joystick_ButtonType")
+    generate!("helpers::joystick_get_direction_radians")
+    generate!("wpi::Gamepad")
+    generate!("wpi::Gamepad_Axis")
+    generate!("wpi::Gamepad_Button")
     generate!("wpi::XboxController")
     generate!("wpi::XboxController_Axis")
     generate!("wpi::XboxController_Button")
@@ -87,7 +98,12 @@ pub use ffi::{
 };
 
 pub use ffi::wpi::PWMMotorController;
-pub use ffi::wpi::{XboxController, XboxController_Axis, XboxController_Button};
+pub use ffi::wpi::{
+    Gamepad, Gamepad_Axis, Gamepad_Button, Joystick, Joystick_AxisType, Joystick_ButtonType,
+    XboxController, XboxController_Axis, XboxController_Button,
+};
+
+pub use ffi::helpers::joystick_get_direction_radians;
 
 pub mod pwm {
     use super::ffi;

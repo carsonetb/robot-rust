@@ -20,7 +20,7 @@ pub use crate::ecs::{
     DisabledInit, DisabledPeriodic, Init, Mode, Periodic, Resource, ResourceMut, State, StateRes,
     TeleopExit, TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic, Timer,
 };
-pub use crate::hid::XboxController;
+pub use crate::hid::Gamepad;
 #[cfg(feature = "limelight")]
 pub use crate::limelight::Limelight;
 pub use crate::logging::{AutoLog, Loggable, Logger, now};

@@ -1,4 +1,4 @@
-use robot_rust::{ctre::TalonFXMotorType, prelude::*};
+use robot_rust::{ctre::TalonFXMotorType, hid::GamepadButton, prelude::*};
 
 struct Shooter {
     flywheel: TalonFX,
@@ -25,7 +25,7 @@ impl Shooter {
 struct ShootCommand;
 struct FeedCommand;
 
-fn periodic(mut controller: ResourceMut<XboxController>) {
+fn periodic(mut controller: ResourceMut<Gamepad>) {
     controller.simulate();
 }
 
@@ -70,7 +70,7 @@ fn main() {
     state.set_runtime(BasicRuntime);
 
     state.insert_resource(Shooter::new());
-    state.insert_resource(XboxController::new(0));
+    state.insert_resource(Gamepad::new(0));
 
     state.add_systems(Periodic, periodic);
 
@@ -83,7 +83,7 @@ fn main() {
 
     command!(state, ShootUntilSpunUp: Just(ShootCommand).until_trigger(at_desired_velocity));
     command!(state, ShootAndFeed: Parallel(ShootCommand, FeedCommand));
-    command!(state, ShootSequence: Sequence(ShootUntilSpunUp, ShootAndFeed).with_trigger(XboxController::a_trigger));
+    command!(state, ShootSequence: Sequence(ShootUntilSpunUp, ShootAndFeed).with_trigger(Gamepad::button_trigger(GamepadButton::FaceDown)));
 
     state.run();
 }
