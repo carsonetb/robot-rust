@@ -14,11 +14,12 @@ pub use crate::commands::{Command, CommandMut, CompoundBehavior, CompoundCommand
 #[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
 pub use crate::drivetrain::{SwerveDrivetrain, SwerveDrivetrainController};
-pub use crate::ds::{AlertType, alert};
+pub use crate::ds::{AlertType, MatchState, MatchType, alert};
 pub use crate::ecs::{
     Alliance, AllianceStation, AutonomousExit, AutonomousInit, AutonomousPeriodic, DisabledExit,
-    DisabledInit, DisabledPeriodic, Init, Mode, Periodic, Resource, ResourceMut, State, StateRes,
-    TeleopExit, TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic, Timer,
+    DisabledInit, DisabledPeriodic, Init, Mode, Model, Periodic, Resource, ResourceMut, State,
+    StateRes, SystemInfo, TeleopExit, TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic,
+    Timer,
 };
 pub use crate::hid::Gamepad;
 #[cfg(feature = "limelight")]

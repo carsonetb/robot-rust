@@ -198,7 +198,15 @@ pub type Resource<'a, T> = NonSend<'a, T>;
 /// registered with [`State::insert_resource`].
 pub type ResourceMut<'a, T> = NonSendMut<'a, T>;
 
-/// The owned state, used to setup a robot program.
+/// Used to setup a robot program. See the book to learn how this is used.
+///
+/// There are some resources that are automatically set up for you:
+///
+/// - [`Model`]
+/// - [`Mode`]
+/// - [`Alliance`]
+/// - [`AllianceStation`]
+/// - [`SystemInfo`]
 pub struct State<R: SimRuntime = BasicRuntime> {
     world: World,
     runtime: Option<R>,
@@ -250,33 +258,9 @@ impl<R: SimRuntime> State<R> {
         world.insert_non_send(model);
         world.insert_non_send(Mode::None);
         world.insert_non_send(SystemInfo::default());
+        world.insert_non_send(ds::MatchState::get());
 
-        match hal::get_alliance() {
-            Ok(alliance) => match AllianceStation::try_from_primitive(alliance) {
-                Ok(alliance) => {
-                    world.insert_non_send(alliance);
-                    world.insert_non_send(alliance.to_alliance());
-                }
-                Err(err) => {
-                    error!("Failed to convert alliance side: {err}");
-                    ds::alert(
-                        AlertType::Error,
-                        &format!("Failed to convert alliance side: {err:?}"),
-                    );
-                    world.insert_non_send(Alliance::Unknown);
-                    world.insert_non_send(AllianceStation::Unknown);
-                }
-            },
-            Err(err) => {
-                error!("Failed to get alliance side: {err:?}");
-                ds::alert(
-                    AlertType::Error,
-                    &format!("Failed to get alliance side: {err:?}"),
-                );
-                world.insert_non_send(Alliance::Unknown);
-                world.insert_non_send(AllianceStation::Unknown);
-            }
-        };
+        Self::insert_alliance(&mut world);
 
         Some(Self {
             world,
@@ -292,6 +276,9 @@ impl<R: SimRuntime> State<R> {
 
     /// Step the program once. This is useful for testing.
     pub fn step(&mut self) -> Result<(), hal::HALError> {
+        #[cfg(simulation)]
+        hal::sim_before_periodic();
+
         let &model = self.world.non_send::<Model>();
 
         if !ds::refresh() {
@@ -327,10 +314,9 @@ impl<R: SimRuntime> State<R> {
             team_number: hal::get_team_number(),
         };
 
-        #[cfg(simulation)]
-        hal::sim_before_periodic();
-
+        Self::insert_alliance(&mut self.world);
         *self.world.non_send_mut::<Mode>() = mode;
+        *self.world.non_send_mut::<ds::MatchState>() = ds::MatchState::get();
 
         // to ensure commands are updated for the compound commands, and
         // that they get updated after compound commands
@@ -369,13 +355,13 @@ impl<R: SimRuntime> State<R> {
 
         self.world.run_schedule(Periodic);
 
-        #[cfg(simulation)]
-        hal::sim_after_periodic();
-
         if model == Model::Simulation {
             self.world.run_schedule(SimulatorPeriodic);
             std::thread::sleep(Duration::from_millis(20));
         }
+
+        #[cfg(simulation)]
+        hal::sim_after_periodic();
 
         Ok(())
     }
@@ -456,6 +442,35 @@ impl<R: SimRuntime> State<R> {
         CommandSettings::<C>::new(StateRes {
             world: &mut self.world,
         })
+    }
+
+    fn insert_alliance(world: &mut World) {
+        match hal::get_alliance() {
+            Ok(alliance) => match AllianceStation::try_from_primitive(alliance) {
+                Ok(alliance) => {
+                    world.insert_non_send(alliance);
+                    world.insert_non_send(alliance.to_alliance());
+                }
+                Err(err) => {
+                    error!("Failed to convert alliance side: {err}");
+                    ds::alert(
+                        AlertType::Error,
+                        &format!("Failed to convert alliance side: {err:?}"),
+                    );
+                    world.insert_non_send(Alliance::Unknown);
+                    world.insert_non_send(AllianceStation::Unknown);
+                }
+            },
+            Err(err) => {
+                error!("Failed to get alliance side: {err:?}");
+                ds::alert(
+                    AlertType::Error,
+                    &format!("Failed to get alliance side: {err:?}"),
+                );
+                world.insert_non_send(Alliance::Unknown);
+                world.insert_non_send(AllianceStation::Unknown);
+            }
+        };
     }
 }
 

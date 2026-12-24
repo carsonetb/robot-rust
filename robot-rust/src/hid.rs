@@ -95,7 +95,7 @@ impl GamepadAxis {
 
 /// Handle input from Gamepad controllers.
 pub struct Gamepad {
-    cont: cxx::UniquePtr<ffi::Gamepad>,
+    pub(crate) cont: cxx::UniquePtr<ffi::Gamepad>,
 }
 
 impl Gamepad {
@@ -221,6 +221,124 @@ impl XboxController {
 
     pub fn axis(&self, axis: XboxControllerAxis) -> f64 {
         self.cont.GetAxis(axis.to_ffi())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DualSenseControllerButton {
+    Cross,
+    Circle,
+    Square,
+    Triangle,
+    Create,
+    PS,
+    Options,
+    L3,
+    R3,
+    L1,
+    R1,
+    DpadUp,
+    DpadDown,
+    DpadLeft,
+    DpadRight,
+    Microphone,
+    Touchpad,
+}
+
+impl DualSenseControllerButton {
+    pub(crate) fn to_ffi(self) -> ffi::DualSenseController_Button {
+        match self {
+            DualSenseControllerButton::Cross => ffi::DualSenseController_Button::CROSS,
+            DualSenseControllerButton::Circle => ffi::DualSenseController_Button::CIRCLE,
+            DualSenseControllerButton::Square => ffi::DualSenseController_Button::SQUARE,
+            DualSenseControllerButton::Triangle => ffi::DualSenseController_Button::TRIANGLE,
+            DualSenseControllerButton::Create => ffi::DualSenseController_Button::CREATE,
+            DualSenseControllerButton::PS => ffi::DualSenseController_Button::PS,
+            DualSenseControllerButton::Options => ffi::DualSenseController_Button::OPTIONS,
+            DualSenseControllerButton::L3 => ffi::DualSenseController_Button::L3,
+            DualSenseControllerButton::R3 => ffi::DualSenseController_Button::R3,
+            DualSenseControllerButton::L1 => ffi::DualSenseController_Button::L1,
+            DualSenseControllerButton::R1 => ffi::DualSenseController_Button::R1,
+            DualSenseControllerButton::DpadUp => ffi::DualSenseController_Button::DPAD_UP,
+            DualSenseControllerButton::DpadDown => ffi::DualSenseController_Button::DPAD_DOWN,
+            DualSenseControllerButton::DpadLeft => ffi::DualSenseController_Button::DPAD_LEFT,
+            DualSenseControllerButton::DpadRight => ffi::DualSenseController_Button::DPAD_RIGHT,
+            DualSenseControllerButton::Microphone => ffi::DualSenseController_Button::MICROPHONE,
+            DualSenseControllerButton::Touchpad => ffi::DualSenseController_Button::TOUCHPAD,
+        }
+    }
+}
+
+pub enum DualSenseControllerAxis {
+    LeftX,
+    LeftY,
+    RightX,
+    RightY,
+    L2,
+    R2,
+}
+
+impl DualSenseControllerAxis {
+    pub(crate) fn to_ffi(self) -> ffi::DualSenseController_Axis {
+        match self {
+            DualSenseControllerAxis::LeftX => ffi::DualSenseController_Axis::LEFT_X,
+            DualSenseControllerAxis::LeftY => ffi::DualSenseController_Axis::LEFT_Y,
+            DualSenseControllerAxis::RightX => ffi::DualSenseController_Axis::RIGHT_X,
+            DualSenseControllerAxis::RightY => ffi::DualSenseController_Axis::RIGHT_Y,
+            DualSenseControllerAxis::L2 => ffi::DualSenseController_Axis::L2,
+            DualSenseControllerAxis::R2 => ffi::DualSenseController_Axis::R2,
+        }
+    }
+}
+
+pub struct DualSenseController {
+    cont: cxx::UniquePtr<ffi::DualSenseController>,
+}
+
+impl DualSenseController {
+    pub fn new(port: i32) -> Self {
+        Self {
+            cont: ffi::DualSenseController::new(autocxx::c_int(port)).within_unique_ptr(),
+        }
+    }
+
+    pub fn port(&self) -> i32 {
+        self.cont.GetPort().0
+    }
+
+    pub fn connected(&self) -> bool {
+        self.cont.IsConnected()
+    }
+
+    pub fn set_axis_deadband(&mut self, axis: DualSenseControllerAxis, deadband: f64) {
+        match axis {
+            DualSenseControllerAxis::LeftX => self.cont.pin_mut().SetLeftXDeadband(deadband),
+            DualSenseControllerAxis::LeftY => self.cont.pin_mut().SetLeftYDeadband(deadband),
+            DualSenseControllerAxis::RightX => self.cont.pin_mut().SetRightXDeadband(deadband),
+            DualSenseControllerAxis::RightY => self.cont.pin_mut().SetRightYDeadband(deadband),
+            DualSenseControllerAxis::L2 => self.cont.pin_mut().SetL2Deadband(deadband),
+            DualSenseControllerAxis::R2 => self.cont.pin_mut().SetR2Deadband(deadband),
+        }
+    }
+
+    pub fn axis(&self, axis: DualSenseControllerAxis) -> f64 {
+        self.cont.GetAxis(axis.to_ffi())
+    }
+
+    pub fn button(&self, button: DualSenseControllerButton) -> bool {
+        self.cont.GetButton(button.to_ffi())
+    }
+
+    pub fn button_pressed(&mut self, button: DualSenseControllerButton) -> bool {
+        self.cont.pin_mut().GetButtonPressed(button.to_ffi())
+    }
+
+    pub fn button_released(&mut self, button: DualSenseControllerButton) -> bool {
+        self.cont.pin_mut().GetButtonReleased(button.to_ffi())
+    }
+
+    pub fn button_trigger(button: DualSenseControllerButton) -> impl SystemCondition<()> {
+        IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
     }
 }
 

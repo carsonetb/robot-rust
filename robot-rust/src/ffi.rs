@@ -30,14 +30,23 @@ autocxx::include_cpp! {
     #include "wpi/hal/simulation/DriverStationData.h"
     #include "wpi/hal/DriverStation.h"
 
+    #include "wpi/driverstation/MatchState.hpp"
+    #include "wpi/driverstation/MatchType.hpp"
     #include "wpi/driverstation/Joystick.hpp"
     #include "wpi/driverstation/Gamepad.hpp"
     #include "wpi/driverstation/XboxController.hpp"
+    #include "wpi/driverstation/DualSenseController.hpp"
+    #include "wpi/driverstation/DriverStationDisplay.hpp"
+    #include "wpi/driverstation/DSGamepadChooser.hpp"
 
     #include "wpi/math/kinematics/ChassisVelocities.hpp"
 
     #include "pwm_helpers.hpp"
     #include "wpi/hardware/motor/PWMMotorController.hpp"
+
+    #include "wpi/hardware/bus/CANPort.hpp"
+    #include "wpi/hardware/bus/CAN.hpp"
+    #include "wpi/hal/CANAPITypes.h"
 
     #include "helpers.hpp"
 
@@ -53,7 +62,29 @@ autocxx::include_cpp! {
     generate!("wpi::XboxController")
     generate!("wpi::XboxController_Axis")
     generate!("wpi::XboxController_Button")
+    generate!("wpi::DualSenseController")
+    generate!("wpi::DualSenseController_Button")
+    generate!("wpi::DualSenseController_Axis")
     block!("wpi::EventLoop")
+
+    generate!("wpi::MatchState")
+    generate!("wpi::MatchType")
+    generate!("helpers::match_state_get_match_time")
+    generate!("helpers::match_state_get_game_data")
+    generate!("wpi::DriverStationDisplay")
+    generate!("wpi::DriverStationDisplay_Mode")
+    // generate!("wpi::DSGamepadChooser")
+    // block_constructors!("wpi::DSGamepadChooser")
+    // block!("wpi::DSGamepadChooser::AddOptions")
+    // block!("wpi::DSGamepadChooser::AddIntegerOptions")
+    // block!("wpi::DSGamepadChooser::AddDoubleOptions")
+    // generate!("helpers::gamepad_chooser_get_selected")
+    // generate!("helpers::gamepad_chooser_add_options")
+    // generate!("helpers::gamepad_chooser_add_integer_options")
+    // generate!("helpers::gamepad_chooser_add_double_options")
+    // generate!("wpi::DSGamepadChooser_GamepadSelectable")
+    // generate!("helpers::gamepad_selectable_get_name")
+    // generate!("helpers::gamepad_selectable_get_selected")
 
     generate!("wpi::math::ChassisVelocities")
 
@@ -68,6 +99,10 @@ autocxx::include_cpp! {
     generate!("pwm::create_sparkmax")
     generate!("pwm::create_sparkflex")
     generate!("wpi::PWMMotorController")
+    generate!("wpi::CANPort")
+    generate!("wpi::CAN")
+    generate!("HAL_CANMessage")
+    generate!("HAL_CANReceiveMessage")
 
     generate_pod!("HAL_JoystickAxes")
     generate_pod!("HAL_JoystickButtons")
@@ -81,7 +116,8 @@ autocxx::include_cpp! {
     generate!("HALSIM_SetDriverStationDsAttached")
     generate!("HAL_RefreshDSData")
     generate!("HAL_GetJoystickAxes")
-    // block!("wpi::SendableRegistry")
+
+    generate!("helpers::push_string")
 }
 
 pub mod sim {
@@ -94,16 +130,21 @@ pub mod sim {
     };
 }
 pub use ffi::{
-    HAL_GetJoystickAxes, HAL_JoystickAxes, HAL_JoystickButtons, HAL_JoystickPOVs, HAL_RefreshDSData,
+    HAL_CANMessage, HAL_CANReceiveMessage, HAL_GetJoystickAxes, HAL_JoystickAxes,
+    HAL_JoystickButtons, HAL_JoystickPOVs, HAL_RefreshDSData,
 };
 
-pub use ffi::wpi::PWMMotorController;
 pub use ffi::wpi::{
-    Gamepad, Gamepad_Axis, Gamepad_Button, Joystick, Joystick_AxisType, Joystick_ButtonType,
+    CAN, CANPort, DriverStationDisplay, DriverStationDisplay_Mode, DualSenseController,
+    DualSenseController_Axis, DualSenseController_Button, Gamepad, Gamepad_Axis, Gamepad_Button,
+    Joystick, Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, PWMMotorController,
     XboxController, XboxController_Axis, XboxController_Button,
 };
 
-pub use ffi::helpers::joystick_get_direction_radians;
+pub use ffi::helpers::{
+    joystick_get_direction_radians, match_state_get_game_data, match_state_get_match_time,
+    push_string,
+};
 
 pub mod pwm {
     use super::ffi;

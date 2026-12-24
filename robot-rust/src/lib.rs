@@ -28,6 +28,7 @@
 #[macro_use]
 extern crate uom;
 
+pub mod can;
 pub mod commands;
 #[cfg(feature = "ctre")]
 pub mod ctre;
