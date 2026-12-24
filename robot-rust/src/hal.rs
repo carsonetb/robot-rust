@@ -1,6 +1,7 @@
 //! Wrappers for Hardware Abstraction Layer (HAL) functionality.
 use std::{ffi::CStr, mem};
 
+#[cfg(not(docsrs))]
 use crate::ffi::*;
 
 /// Wrapper for errors reported by the HAL.
@@ -13,6 +14,7 @@ pub struct HALError {
 }
 
 impl HALError {
+    #[cfg(not(docsrs))]
     pub(crate) fn new(code: i32) -> Result<(), Self> {
         if code == 0 {
             return Result::Ok(());
@@ -28,6 +30,7 @@ impl HALError {
         Result::Err(Self { code, message })
     }
 
+    #[cfg(not(docsrs))]
     pub(crate) fn new_with<T>(code: i32, with: T) -> Result<T, Self> {
         Self::new(code).map(|_| with)
     }
@@ -38,24 +41,38 @@ impl HALError {
 ///
 /// Prefer using the ECS resources over getting this directly.
 #[derive(Debug, Clone, Copy)]
-pub struct ControlWord(HAL_ControlWord);
+pub struct ControlWord(#[cfg(not(docsrs))] HAL_ControlWord);
 
 impl ControlWord {
     /// Gets the current control word of the driver station.
     /// The control word contains the robot state.
     pub fn new() -> Result<Self, HALError> {
-        let mut control = unsafe { mem::zeroed() };
-        unsafe {
-            let status = HAL_GetControlWord(&mut control);
-            HALError::new(status)?;
-        }
+        #[cfg(not(docsrs))]
+        {
+            let mut control = unsafe { mem::zeroed() };
+            unsafe {
+                let status = HAL_GetControlWord(&mut control);
+                HALError::new(status)?;
+            }
 
-        Ok(Self(control))
+            Ok(Self(control))
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     /// If the robot is currently enabled (in autonomous or teleop or other).
     pub fn enabled(&self) -> bool {
-        (self.0.value & HAL_CONTROLWORD_ENABLED_MASK as i64) != 0
+        #[cfg(not(docsrs))]
+        {
+            (self.0.value & HAL_CONTROLWORD_ENABLED_MASK as i64) != 0
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     /// If the robot is currently disabled.
@@ -65,26 +82,54 @@ impl ControlWord {
 
     /// If the robot has been estopped.
     pub fn estopped(&self) -> bool {
-        (self.0.value & HAL_CONTROLWORD_ESTOP_MASK as i64) != 0
+        #[cfg(not(docsrs))]
+        {
+            (self.0.value & HAL_CONTROLWORD_ESTOP_MASK as i64) != 0
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     /// If we are in a real competition with a Field Management System.
     pub fn fms_attached(&self) -> bool {
-        (self.0.value & HAL_CONTROLWORD_FMS_ATTACHED_MASK as i64) != 0
+        #[cfg(not(docsrs))]
+        {
+            (self.0.value & HAL_CONTROLWORD_FMS_ATTACHED_MASK as i64) != 0
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     /// Used to check if the robot is runnning autonomous, teleop, or utility.
     pub fn robot_mode(&self) -> RobotMode {
-        RobotMode(
-            ((self.0.value as u64 & HAL_CONTROLWORD_ROBOT_MODE_MASK as u64)
-                >> HAL_CONTROLWORD_ROBOT_MODE_SHIFT as u64) as i32,
-        )
+        #[cfg(not(docsrs))]
+        {
+            RobotMode(
+                ((self.0.value as u64 & HAL_CONTROLWORD_ROBOT_MODE_MASK as u64)
+                    >> HAL_CONTROLWORD_ROBOT_MODE_SHIFT as u64) as i32,
+            )
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
 impl PartialEq for ControlWord {
     fn eq(&self, other: &Self) -> bool {
-        self.0.value == other.0.value
+        #[cfg(not(docsrs))]
+        {
+            self.0.value == other.0.value
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
@@ -94,19 +139,40 @@ impl Eq for ControlWord {}
 /// this from [`ControlWord`].
 ///
 /// Prefer using the ECS resources over getting this directly.
-pub struct RobotMode(HAL_RobotMode);
+pub struct RobotMode(#[cfg(not(docsrs))] HAL_RobotMode);
 
 impl RobotMode {
     pub fn autonomous(&self) -> bool {
-        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_AUTONOMOUS
+        #[cfg(not(docsrs))]
+        {
+            self.0 == HAL_RobotMode_HAL_ROBOT_MODE_AUTONOMOUS
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn teleoperated(&self) -> bool {
-        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_TELEOPERATED
+        #[cfg(not(docsrs))]
+        {
+            self.0 == HAL_RobotMode_HAL_ROBOT_MODE_TELEOPERATED
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn utility(&self) -> bool {
-        self.0 == HAL_RobotMode_HAL_ROBOT_MODE_UTILITY
+        #[cfg(not(docsrs))]
+        {
+            self.0 == HAL_RobotMode_HAL_ROBOT_MODE_UTILITY
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
@@ -120,40 +186,72 @@ impl RobotMode {
 /// This function is safe to call from any thread, and as many times as you
 /// wish. It internally guards from any reentrancy.
 pub fn init() -> bool {
-    unsafe { HAL_Initialize() != 0 }
+    #[cfg(not(docsrs))]
+    unsafe {
+        HAL_Initialize() != 0
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
+    }
 }
 
 /// Called at the end of the robot program.
 pub fn shutdown() {
+    #[cfg(not(docsrs))]
     unsafe {
         HAL_Shutdown();
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
 /// Ran at the beginning of the program.
 pub fn start() {
+    #[cfg(not(docsrs))]
     unsafe {
         HAL_ObserveUserProgramStarting();
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
 #[cfg(simulation)]
 pub(crate) fn sim_before_periodic() {
+    #[cfg(not(docsrs))]
     unsafe {
         HAL_SimPeriodicBefore();
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
 #[cfg(simulation)]
 pub(crate) fn sim_after_periodic() {
+    #[cfg(not(docsrs))]
     unsafe {
         HAL_SimPeriodicAfter();
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
 pub(crate) fn observe(word: ControlWord) {
+    #[cfg(not(docsrs))]
     unsafe {
         HAL_ObserveUserProgram(word.0);
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
@@ -161,7 +259,14 @@ pub(crate) fn observe(word: ControlWord) {
 ///
 /// Prefer using the [`crate::ecs::SystemInfo`] resource.
 pub fn get_team_number() -> i32 {
-    unsafe { HAL_GetTeamNumber() }
+    #[cfg(not(docsrs))]
+    unsafe {
+        HAL_GetTeamNumber()
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
+    }
 }
 
 macro_rules! hal_status_functions {
@@ -173,9 +278,16 @@ macro_rules! hal_status_functions {
         $(
             /// Prefer using the high level resources in [crate::ecs] instead.
             pub fn $name() -> Result<$ret, HALError> {
-                let mut status = 0;
-                let $out = unsafe { $binding(&mut status) };
-                HALError::new_with(status, $manipulation)
+                #[cfg(not(docsrs))]
+                {
+                    let mut status = 0;
+                    let $out = unsafe { $binding(&mut status) };
+                    HALError::new_with(status, $manipulation)
+                }
+                #[cfg(docsrs)]
+                {
+                    unimplemented!("stub")
+                }
             }
         )*
     };
@@ -194,7 +306,14 @@ hal_status_functions! {
 
 /// Prefer using the high level resources in [crate::ecs] instead.
 pub fn get_alliance() -> Result<i32, HALError> {
-    let mut status = 0;
-    let out = unsafe { HAL_GetAllianceStation(&mut status) };
-    HALError::new_with(status, out)
+    #[cfg(not(docsrs))]
+    {
+        let mut status = 0;
+        let out = unsafe { HAL_GetAllianceStation(&mut status) };
+        HALError::new_with(status, out)
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
+    }
 }

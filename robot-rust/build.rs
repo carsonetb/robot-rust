@@ -130,6 +130,10 @@ fn build_autocxx(
 }
 
 fn main() -> miette::Result<()> {
+    if std::env::var("DOCS_RS").is_ok() {
+        return Ok(());
+    }
+
     let target = env::var("TARGET").unwrap();
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap();
     let is_systemcore = target == "aarch64-unknown-linux-gnu";

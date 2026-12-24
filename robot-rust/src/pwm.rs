@@ -1,97 +1,99 @@
 //! Classes for motor controllers connected to the PWM ports on the RIO.
 
+#[cfg(not(docsrs))]
 use crate::ffi;
 use crate::interface::MotorController;
-use crate::units::*;
+use crate::{docsrs_optional, units::*};
 
 pub struct PWMMotorController {
+    #[cfg(not(docsrs))]
     motor: cxx::UniquePtr<ffi::PWMMotorController>,
 }
 
 impl PWMMotorController {
     pub fn spark(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_spark(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn koors40(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_koors40(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn victor_spx(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_victorspx(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn venom(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_venom(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn talon_srx(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_talonsrx(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn talon_fx(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_talonfx(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn spark_max(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_sparkmax(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn spark_flex(channel: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             motor: ffi::pwm::create_sparkflex(autocxx::c_int(channel)),
-        }
+        }}}
     }
 
     pub fn get_voltage(&self) -> Voltage {
-        ffi::pwm::get_voltage(&self.motor).volts()
+        docsrs_optional! {{ffi::pwm::get_voltage(&self.motor).volts()}}
     }
 
     pub fn get_channel(&self) -> i32 {
-        self.motor.GetChannel().0
+        docsrs_optional! {{self.motor.GetChannel().0}}
     }
 
     pub fn enable_deadband_elimination(&mut self, enabled: bool) {
-        self.motor.pin_mut().EnableDeadbandElimination(enabled);
+        docsrs_optional! {{self.motor.pin_mut().EnableDeadbandElimination(enabled);}}
     }
 
     pub fn add_follower(&mut self, follower: &mut PWMMotorController) {
-        self.motor.pin_mut().AddFollower(follower.motor.pin_mut());
+        docsrs_optional! {{self.motor.pin_mut().AddFollower(follower.motor.pin_mut());}}
     }
 }
 
 impl MotorController for PWMMotorController {
     fn set(&mut self, value: f64) {
-        self.motor.pin_mut().SetThrottle(value);
+        docsrs_optional! {{self.motor.pin_mut().SetThrottle(value);}}
     }
 
     fn set_voltage(&mut self, voltage: Voltage) {
-        ffi::pwm::set_voltage(self.motor.pin_mut(), voltage.value);
+        docsrs_optional! {{ffi::pwm::set_voltage(self.motor.pin_mut(), voltage.value);}}
     }
 
     fn get(&mut self) -> f64 {
-        self.motor.GetThrottle()
+        docsrs_optional! {{self.motor.GetThrottle()}}
     }
 
     fn set_inverted(&mut self, inverted: bool) {
-        self.motor.pin_mut().SetInverted(inverted);
+        docsrs_optional! {{self.motor.pin_mut().SetInverted(inverted);}}
     }
 
     fn get_inverted(&self) -> bool {
-        self.motor.GetInverted()
+        docsrs_optional! {{self.motor.GetInverted()}}
     }
 }

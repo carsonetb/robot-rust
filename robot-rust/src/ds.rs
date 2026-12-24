@@ -1,8 +1,11 @@
 //! Driver station utility functions.
 use std::backtrace::Backtrace;
 
+#[cfg(not(docsrs))]
+use crate::ffi;
+#[cfg(not(docsrs))]
+use crate::logging::str_to_wpi;
 use crate::units::*;
-use crate::{ffi, logging::str_to_wpi};
 
 /// Type of alert to be sent to the driver station in the `alert` function.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -13,29 +16,39 @@ pub enum AlertType {
 
 /// Refresh the DS control word.
 pub fn refresh() -> bool {
-    ffi::HAL_RefreshDSData() != 0
+    #[cfg(not(docsrs))]
+    {
+        ffi::HAL_RefreshDSData() != 0
+    }
 }
 
 /// Send an error or warning to the driver station. If you want to print a
 /// non-error message, you can just use `println`.
 pub fn alert(typ: AlertType, message: &str) {
-    let details = str_to_wpi(message);
-    let empty = str_to_wpi("");
-    let stack = str_to_wpi(&Backtrace::force_capture().to_string());
+    #[cfg(not(docsrs))]
+    {
+        let details = str_to_wpi(message);
+        let empty = str_to_wpi("");
+        let stack = str_to_wpi(&Backtrace::force_capture().to_string());
+        let is_error = match typ {
+            AlertType::Warning => 0,
+            AlertType::Error => 1,
+        };
 
-    let is_error = match typ {
-        AlertType::Warning => 0,
-        AlertType::Error => 1,
-    };
-
-    unsafe {
-        ffi::HAL_SendError(is_error, 1, &details, &empty, &stack, 1);
+        unsafe {
+            ffi::HAL_SendError(is_error, 1, &details, &empty, &stack, 1);
+        }
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
     }
 }
 
 /// The type of match that the robot is part of.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub enum MatchType {
+    #[default]
     None,
     Practice,
     Qualification,
@@ -43,6 +56,7 @@ pub enum MatchType {
 }
 
 impl MatchType {
+    #[cfg(not(docsrs))]
     pub(crate) fn from_ffi(ffi: ffi::MatchType) -> Self {
         match ffi {
             ffi::MatchType::NONE => MatchType::None,
@@ -56,7 +70,7 @@ impl MatchType {
 /// Provides access to match state information from the Driver Station.
 ///
 /// Don't mutate any values in here!
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 pub struct MatchState {
     /// The approximate match time. The FMS does not send an official match
@@ -95,20 +109,25 @@ pub struct MatchState {
 
 impl MatchState {
     pub fn get() -> Self {
-        let game_data = ffi::match_state_get_game_data();
-        let game_data = if game_data.is_null() {
-            None
-        } else {
-            Some(game_data.to_string())
-        };
-        Self {
-            match_time: ffi::match_state_get_match_time().seconds(),
-            replay_number: ffi::MatchState::GetReplayNumber().0,
-            match_number: ffi::MatchState::GetMatchNumber().0,
-            match_type: MatchType::from_ffi(ffi::MatchState::GetMatchType()),
-            event_name: ffi::MatchState::GetEventName().to_string(),
-            game_data,
+        #[cfg(not(docsrs))]
+        {
+            let game_data = ffi::match_state_get_game_data();
+            let game_data = if game_data.is_null() {
+                None
+            } else {
+                Some(game_data.to_string())
+            };
+            Self {
+                match_time: ffi::match_state_get_match_time().seconds(),
+                replay_number: ffi::MatchState::GetReplayNumber().0,
+                match_number: ffi::MatchState::GetMatchNumber().0,
+                match_type: MatchType::from_ffi(ffi::MatchState::GetMatchType()),
+                event_name: ffi::MatchState::GetEventName().to_string(),
+                game_data,
+            }
         }
+        #[cfg(docsrs)]
+        Self::default()
     }
 }
 
@@ -116,6 +135,7 @@ impl MatchState {
 ///
 /// Lines mode is the default display mode.
 pub mod display {
+    #[cfg(not(docsrs))]
     use super::ffi;
 
     #[non_exhaustive]
@@ -126,6 +146,7 @@ pub mod display {
     }
 
     impl Mode {
+        #[cfg(not(docsrs))]
         pub(crate) fn to_ffi(self) -> ffi::DriverStationDisplay_Mode {
             match self {
                 Mode::Line => ffi::DriverStationDisplay_Mode::Line,
@@ -135,30 +156,37 @@ pub mod display {
     }
 
     pub fn set_mode(mode: Mode) {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::SetMode(mode.to_ffi());
     }
 
     pub fn add_keyed_line(key: &str, line: &str) {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddKeyedLine(key, line);
     }
 
     pub fn add_data(caption: &str, line: &str) {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddData(caption, line);
     }
 
     pub fn add_line(line: &str) {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddLine(line);
     }
 
     pub fn update_lines() {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::UpdateLines();
     }
 
     pub fn write_raw_ansi(data: &str) {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::WriteRawAnsi(data);
     }
 
     pub fn clear_raw() {
+        #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::ClearRaw();
     }
 }

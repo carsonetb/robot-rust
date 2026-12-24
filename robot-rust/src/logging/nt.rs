@@ -1,33 +1,51 @@
 use num_enum::TryFromPrimitive;
 
+#[cfg(not(docsrs))]
 use super::str_to_wpi;
-use crate::{ffi::*, logging::Loggable};
+#[cfg(not(docsrs))]
+use crate::ffi;
+use crate::logging::Loggable;
 
 pub struct NetworkTablesInstance {
-    pub(crate) inst: NT_Inst,
+    #[cfg(not(docsrs))]
+    pub(crate) inst: ffi::NT_Inst,
 }
 
 impl NetworkTablesInstance {
     /// Create an instance. Use `default` for the default instance.
     pub fn new() -> Self {
-        let inst = unsafe { NT_CreateInstance() };
-        unsafe {
-            NT_StartServer(
-                inst,
-                &str_to_wpi("networktables.json"),
-                &str_to_wpi(""),
-                &str_to_wpi(""),
-                5810,
-            );
+        #[cfg(not(docsrs))]
+        {
+            let inst = unsafe { ffi::NT_CreateInstance() };
+            unsafe {
+                ffi::NT_StartServer(
+                    inst,
+                    &str_to_wpi("networktables.json"),
+                    &str_to_wpi(""),
+                    &str_to_wpi(""),
+                    5810,
+                );
+            }
+            Self { inst }
         }
-        Self { inst }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn get_topic(&self, name: &str) -> NetworkTablesTopic {
-        NetworkTablesTopic::new(
-            unsafe { NT_GetTopic(self.inst, &str_to_wpi(name)) },
-            name.to_string(),
-        )
+        #[cfg(not(docsrs))]
+        {
+            NetworkTablesTopic::new(
+                unsafe { ffi::NT_GetTopic(self.inst, &str_to_wpi(name)) },
+                name.to_string(),
+            )
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     // pub fn get_entry(&'_ self, name: &str) -> NetworkTablesEntry<'_> {
@@ -37,78 +55,117 @@ impl NetworkTablesInstance {
 
 impl Default for NetworkTablesInstance {
     fn default() -> Self {
-        let inst = unsafe { NT_GetDefaultInstance() };
-        unsafe {
-            NT_StartServer(
-                inst,
-                &str_to_wpi("networktables.json"),
-                &str_to_wpi(""),
-                &str_to_wpi(""),
-                5810,
-            );
+        #[cfg(not(docsrs))]
+        {
+            let inst = unsafe { ffi::NT_GetDefaultInstance() };
+            unsafe {
+                ffi::NT_StartServer(
+                    inst,
+                    &str_to_wpi("networktables.json"),
+                    &str_to_wpi(""),
+                    &str_to_wpi(""),
+                    5810,
+                );
+            }
+            Self { inst }
         }
-        Self { inst }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
 impl Drop for NetworkTablesInstance {
     fn drop(&mut self) {
-        unsafe {
-            NT_DestroyInstance(self.inst);
+        #[cfg(not(docsrs))]
+        {
+            unsafe {
+                ffi::NT_DestroyInstance(self.inst);
+            }
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
         }
     }
 }
 
 pub struct NetworkTablesTopic {
-    pub(crate) topic: NT_Topic,
+    #[cfg(not(docsrs))]
+    pub(crate) topic: ffi::NT_Topic,
     pub name: String,
 }
 
 impl NetworkTablesTopic {
-    pub(crate) fn new(topic: NT_Topic, name: String) -> Self {
+    #[cfg(not(docsrs))]
+    pub(crate) fn new(topic: ffi::NT_Topic, name: String) -> Self {
         Self { topic, name }
     }
 
     pub fn get_type(&self) -> NetworkTablesType {
-        let typ = unsafe { NT_GetTopicType(self.topic) };
-        NetworkTablesType::try_from_primitive(typ).unwrap_or({
-            crate::ds::alert(
-                crate::ds::AlertType::Error,
-                &format!(
-                    "Failed to derive NetworkTables type for topic {}, type was {typ}",
-                    self.name
-                ),
-            );
-            NetworkTablesType::Unassigned
-        })
+        #[cfg(not(docsrs))]
+        {
+            let typ = unsafe { ffi::NT_GetTopicType(self.topic) };
+            NetworkTablesType::try_from_primitive(typ).unwrap_or({
+                crate::ds::alert(
+                    crate::ds::AlertType::Error,
+                    &format!(
+                        "Failed to derive NetworkTables type for topic {}, type was {typ}",
+                        self.name
+                    ),
+                );
+                NetworkTablesType::Unassigned
+            })
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn publisher<T: Loggable>(&'_ self) -> NetworkTablesPublisher {
-        NetworkTablesPublisher::new(unsafe {
-            NT_Publish(
-                self.topic,
-                T::NT_TYPE as u32,
-                &str_to_wpi(T::NT_TYPE.to_str()),
-                &create_pub_sub_options(),
-            )
-        })
+        #[cfg(not(docsrs))]
+        {
+            NetworkTablesPublisher::new(unsafe {
+                ffi::NT_Publish(
+                    self.topic,
+                    T::NT_TYPE as u32,
+                    &str_to_wpi(T::NT_TYPE.to_str()),
+                    &create_pub_sub_options(),
+                )
+            })
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
 pub struct NetworkTablesPublisher {
-    pub(crate) publisher: NT_Publisher,
+    #[cfg(not(docsrs))]
+    pub(crate) publisher: ffi::NT_Publisher,
 }
 
 impl NetworkTablesPublisher {
-    pub(crate) fn new(publisher: NT_Publisher) -> Self {
+    #[cfg(not(docsrs))]
+    pub(crate) fn new(publisher: ffi::NT_Publisher) -> Self {
         Self { publisher }
     }
 }
 
 impl Drop for NetworkTablesPublisher {
     fn drop(&mut self) {
-        unsafe {
-            NT_Unpublish(self.publisher);
+        #[cfg(not(docsrs))]
+        {
+            unsafe {
+                ffi::NT_Unpublish(self.publisher);
+            }
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
         }
     }
 }
@@ -182,9 +239,10 @@ impl NetworkTablesType {
     }
 }
 
-pub fn create_pub_sub_options() -> NT_PubSubOptions {
-    NT_PubSubOptions {
-        structSize: std::mem::size_of::<NT_PubSubOptions>() as u32,
+#[cfg(not(docsrs))]
+pub(crate) fn create_pub_sub_options() -> ffi::NT_PubSubOptions {
+    ffi::NT_PubSubOptions {
+        structSize: std::mem::size_of::<ffi::NT_PubSubOptions>() as u32,
         periodic: 0.02,
         sendAll: 1,
         pollStorage: 0,

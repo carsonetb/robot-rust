@@ -24,6 +24,7 @@
 //!   work the same as it does in WPILib.
 //! - Simulation & Autos: A standard interface for autos and simulation, but
 //!   different engines need to be provided.
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 #[macro_use]
 extern crate uom;
@@ -35,8 +36,10 @@ pub mod ctre;
 pub mod drivetrain;
 pub mod ds;
 pub mod ecs;
+#[cfg(not(docsrs))]
 #[cfg(feature = "public_ffi")]
 pub mod ffi;
+#[cfg(not(docsrs))]
 #[cfg(not(feature = "public_ffi"))]
 pub(crate) mod ffi;
 pub mod hal;
@@ -52,3 +55,19 @@ pub mod pwm;
 pub mod rev;
 pub mod sim;
 pub mod units;
+
+macro_rules! docsrs_optional {
+    {$item:block} => {
+        #[cfg(not(docsrs))]
+        {
+            $item
+        }
+
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
+    };
+}
+
+pub(crate) use docsrs_optional;

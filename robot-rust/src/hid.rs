@@ -4,6 +4,8 @@ use autocxx::WithinUniquePtr;
 use bevy_ecs::schedule::SystemCondition;
 use bevy_ecs::system::IntoSystem;
 
+use crate::docsrs_optional;
+#[cfg(not(docsrs))]
 use crate::ffi;
 use crate::prelude::*;
 
@@ -38,6 +40,7 @@ pub enum GamepadButton {
 }
 
 impl GamepadButton {
+    #[cfg(not(docsrs))]
     fn to_ffi(self) -> ffi::Gamepad_Button {
         match self {
             GamepadButton::FaceDown => ffi::Gamepad_Button::FACE_DOWN,
@@ -81,6 +84,7 @@ pub enum GamepadAxis {
 }
 
 impl GamepadAxis {
+    #[cfg(not(docsrs))]
     fn to_ffi(self) -> ffi::Gamepad_Axis {
         match self {
             GamepadAxis::LeftX => ffi::Gamepad_Axis::LEFT_X,
@@ -95,34 +99,64 @@ impl GamepadAxis {
 
 /// Handle input from Gamepad controllers.
 pub struct Gamepad {
+    #[cfg(not(docsrs))]
     pub(crate) cont: cxx::UniquePtr<ffi::Gamepad>,
 }
 
 impl Gamepad {
     pub fn new(port: i32) -> Self {
-        Self {
-            cont: ffi::Gamepad::new(autocxx::c_int(port)).within_unique_ptr(),
+        #[cfg(not(docsrs))]
+        {
+            Self {
+                cont: ffi::Gamepad::new(autocxx::c_int(port)).within_unique_ptr(),
+            }
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
         }
     }
 
     pub fn button(&self, button: GamepadButton) -> bool {
-        self.cont.GetButton(button.to_ffi())
+        #[cfg(not(docsrs))]
+        {
+            self.cont.GetButton(button.to_ffi())
+        }
+
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn button_pressed(&mut self, button: GamepadButton) -> bool {
-        self.cont.pin_mut().GetButtonPressed(button.to_ffi())
+        #[cfg(not(docsrs))]
+        {
+            self.cont.pin_mut().GetButtonPressed(button.to_ffi())
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn button_released(&mut self, button: GamepadButton) -> bool {
-        self.cont.pin_mut().GetButtonReleased(button.to_ffi())
+        #[cfg(not(docsrs))]
+        {
+            self.cont.pin_mut().GetButtonReleased(button.to_ffi())
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
     pub fn button_trigger(button: GamepadButton) -> impl SystemCondition<()> {
-        IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+        docsrs_optional! {{ IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button)) }}
     }
 
     pub fn axis(&self, axis: GamepadAxis) -> f64 {
-        self.cont.GetAxis(axis.to_ffi())
+        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
     }
 }
 
@@ -146,6 +180,7 @@ pub enum XboxControllerButton {
 }
 
 impl XboxControllerButton {
+    #[cfg(not(docsrs))]
     fn to_ffi(self) -> ffi::XboxController_Button {
         match self {
             XboxControllerButton::A => ffi::XboxController_Button::A,
@@ -178,6 +213,7 @@ pub enum XboxControllerAxis {
 }
 
 impl XboxControllerAxis {
+    #[cfg(not(docsrs))]
     fn to_ffi(self) -> ffi::XboxController_Axis {
         match self {
             XboxControllerAxis::LeftX => ffi::XboxController_Axis::LEFT_X,
@@ -193,34 +229,35 @@ impl XboxControllerAxis {
 /// An XBox controller connected to the driver station. `*_trigger` functions
 /// can be used with systems if this is present as a resource.
 pub struct XboxController {
+    #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::XboxController>,
 }
 
 impl XboxController {
     pub fn new(port: i32) -> Self {
-        Self {
+        docsrs_optional! {{Self {
             cont: ffi::XboxController::new(autocxx::c_int(port)).within_unique_ptr(),
-        }
+        }}}
     }
 
     pub fn button(&self, button: XboxControllerButton) -> bool {
-        self.cont.GetButton(button.to_ffi())
+        docsrs_optional! {{self.cont.GetButton(button.to_ffi())}}
     }
 
     pub fn button_pressed(&mut self, button: XboxControllerButton) -> bool {
-        self.cont.pin_mut().GetButtonPressed(button.to_ffi())
+        docsrs_optional! {{self.cont.pin_mut().GetButtonPressed(button.to_ffi())}}
     }
 
     pub fn button_released(&mut self, button: XboxControllerButton) -> bool {
-        self.cont.pin_mut().GetButtonReleased(button.to_ffi())
+        docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
     pub fn button_trigger(button: XboxControllerButton) -> impl SystemCondition<()> {
-        IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
     }
 
     pub fn axis(&self, axis: XboxControllerAxis) -> f64 {
-        self.cont.GetAxis(axis.to_ffi())
+        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
     }
 }
 
@@ -246,6 +283,7 @@ pub enum DualSenseControllerButton {
 }
 
 impl DualSenseControllerButton {
+    #[cfg(not(docsrs))]
     pub(crate) fn to_ffi(self) -> ffi::DualSenseController_Button {
         match self {
             DualSenseControllerButton::Cross => ffi::DualSenseController_Button::CROSS,
@@ -279,6 +317,7 @@ pub enum DualSenseControllerAxis {
 }
 
 impl DualSenseControllerAxis {
+    #[cfg(not(docsrs))]
     pub(crate) fn to_ffi(self) -> ffi::DualSenseController_Axis {
         match self {
             DualSenseControllerAxis::LeftX => ffi::DualSenseController_Axis::LEFT_X,
@@ -292,156 +331,159 @@ impl DualSenseControllerAxis {
 }
 
 pub struct DualSenseController {
+    #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::DualSenseController>,
 }
 
 impl DualSenseController {
     pub fn new(port: i32) -> Self {
         Self {
+            #[cfg(not(docsrs))]
             cont: ffi::DualSenseController::new(autocxx::c_int(port)).within_unique_ptr(),
         }
     }
 
     pub fn port(&self) -> i32 {
-        self.cont.GetPort().0
+        docsrs_optional! {{self.cont.GetPort().0}}
     }
 
     pub fn connected(&self) -> bool {
-        self.cont.IsConnected()
+        docsrs_optional! {{self.cont.IsConnected()}}
     }
 
     pub fn set_axis_deadband(&mut self, axis: DualSenseControllerAxis, deadband: f64) {
-        match axis {
+        docsrs_optional! {{match axis {
             DualSenseControllerAxis::LeftX => self.cont.pin_mut().SetLeftXDeadband(deadband),
             DualSenseControllerAxis::LeftY => self.cont.pin_mut().SetLeftYDeadband(deadband),
             DualSenseControllerAxis::RightX => self.cont.pin_mut().SetRightXDeadband(deadband),
             DualSenseControllerAxis::RightY => self.cont.pin_mut().SetRightYDeadband(deadband),
             DualSenseControllerAxis::L2 => self.cont.pin_mut().SetL2Deadband(deadband),
             DualSenseControllerAxis::R2 => self.cont.pin_mut().SetR2Deadband(deadband),
-        }
+        }}}
     }
 
     pub fn axis(&self, axis: DualSenseControllerAxis) -> f64 {
-        self.cont.GetAxis(axis.to_ffi())
+        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
     }
 
     pub fn button(&self, button: DualSenseControllerButton) -> bool {
-        self.cont.GetButton(button.to_ffi())
+        docsrs_optional! {{self.cont.GetButton(button.to_ffi())}}
     }
 
     pub fn button_pressed(&mut self, button: DualSenseControllerButton) -> bool {
-        self.cont.pin_mut().GetButtonPressed(button.to_ffi())
+        docsrs_optional! {{self.cont.pin_mut().GetButtonPressed(button.to_ffi())}}
     }
 
     pub fn button_released(&mut self, button: DualSenseControllerButton) -> bool {
-        self.cont.pin_mut().GetButtonReleased(button.to_ffi())
+        docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
     pub fn button_trigger(button: DualSenseControllerButton) -> impl SystemCondition<()> {
-        IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
     }
 }
 
 pub struct Joystick {
+    #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::Joystick>,
 }
 
 impl Joystick {
     pub fn set_x_channel(&mut self, channel: i32) {
-        self.cont.pin_mut().SetXChannel(autocxx::c_int(channel));
+        docsrs_optional! {{self.cont.pin_mut().SetXChannel(autocxx::c_int(channel));}}
     }
 
     pub fn set_y_channel(&mut self, channel: i32) {
-        self.cont.pin_mut().SetYChannel(autocxx::c_int(channel));
+        docsrs_optional! {{self.cont.pin_mut().SetYChannel(autocxx::c_int(channel));}}
     }
 
     pub fn set_z_channel(&mut self, channel: i32) {
-        self.cont.pin_mut().SetZChannel(autocxx::c_int(channel));
+        docsrs_optional! {{self.cont.pin_mut().SetZChannel(autocxx::c_int(channel));}}
     }
 
     pub fn set_twist_channel(&mut self, channel: i32) {
-        self.cont.pin_mut().SetTwistChannel(autocxx::c_int(channel));
+        docsrs_optional! {{self.cont.pin_mut().SetTwistChannel(autocxx::c_int(channel));}}
     }
 
     pub fn set_throttle_channel(&mut self, channel: i32) {
-        self.cont
-            .pin_mut()
-            .SetThrottleChannel(autocxx::c_int(channel));
+        docsrs_optional! {{self.cont
+        .pin_mut()
+        .SetThrottleChannel(autocxx::c_int(channel));}}
     }
 
     pub fn button(&self, button: i32) -> bool {
-        self.cont.GetRawButton(autocxx::c_int(button))
+        docsrs_optional! {{self.cont.GetRawButton(autocxx::c_int(button))}}
     }
 
     pub fn button_pressed(&mut self, button: i32) -> bool {
-        self.cont
-            .pin_mut()
-            .GetRawButtonPressed(autocxx::c_int(button))
+        docsrs_optional! {{self.cont
+        .pin_mut()
+        .GetRawButtonPressed(autocxx::c_int(button))}}
     }
 
     pub fn button_released(&mut self, button: i32) -> bool {
-        self.cont
-            .pin_mut()
-            .GetRawButtonReleased(autocxx::c_int(button))
+        docsrs_optional! {{self.cont
+        .pin_mut()
+        .GetRawButtonReleased(autocxx::c_int(button))}}
     }
 
     pub fn button_trigger(button: i32) -> impl SystemCondition<()> {
-        IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
     }
 
     pub fn axis(&self, axis: i32) -> f64 {
-        self.cont.GetRawAxis(autocxx::c_int(axis))
+        docsrs_optional! {{self.cont.GetRawAxis(autocxx::c_int(axis))}}
     }
 
     pub fn x(&self) -> f64 {
-        self.cont.GetX()
+        docsrs_optional! {{self.cont.GetX()}}
     }
 
     pub fn y(&self) -> f64 {
-        self.cont.GetY()
+        docsrs_optional! {{self.cont.GetY()}}
     }
 
     pub fn z(&self) -> f64 {
-        self.cont.GetZ()
+        docsrs_optional! {{self.cont.GetZ()}}
     }
 
     pub fn twist(&self) -> f64 {
-        self.cont.GetTwist()
+        docsrs_optional! {{self.cont.GetTwist()}}
     }
 
     pub fn trigger(&self) -> bool {
-        self.cont.GetTrigger()
+        docsrs_optional! {{self.cont.GetTrigger()}}
     }
 
     pub fn trigger_pressed(&mut self) -> bool {
-        self.cont.pin_mut().GetTriggerPressed()
+        docsrs_optional! {{self.cont.pin_mut().GetTriggerPressed()}}
     }
 
     pub fn trigger_released(&mut self) -> bool {
-        self.cont.pin_mut().GetTriggerReleased()
+        docsrs_optional! {{self.cont.pin_mut().GetTriggerReleased()}}
     }
 
     pub fn trigger_trigger(cont: Resource<Self>) -> bool {
-        cont.trigger()
+        docsrs_optional! {{cont.trigger()}}
     }
 
     pub fn top(&self) -> bool {
-        self.cont.GetTop()
+        docsrs_optional! {{self.cont.GetTop()}}
     }
 
     pub fn top_pressed(&mut self) -> bool {
-        self.cont.pin_mut().GetTopPressed()
+        docsrs_optional! {{self.cont.pin_mut().GetTopPressed()}}
     }
 
     pub fn top_released(&mut self) -> bool {
-        self.cont.pin_mut().GetTopReleased()
+        docsrs_optional! {{self.cont.pin_mut().GetTopReleased()}}
     }
 
     pub fn magnitude(&self) -> f64 {
-        self.cont.GetMagnitude()
+        docsrs_optional! {{self.cont.GetMagnitude()}}
     }
 
     pub fn direction(&self) -> Angle {
-        ffi::joystick_get_direction_radians(&self.cont).radians()
+        docsrs_optional! {{ffi::joystick_get_direction_radians(&self.cont).radians()}}
     }
 }

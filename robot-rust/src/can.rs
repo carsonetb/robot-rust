@@ -1,3 +1,4 @@
+#[cfg(not(docsrs))]
 use crate::ffi;
 
 // /// High level type for interfacing with CAN devices conforming to
@@ -72,7 +73,9 @@ pub enum CANPort {
 
 impl CANPort {
     #[allow(unused)]
+    #[cfg(not(docsrs))]
     pub(crate) fn to_ffi(self) -> ffi::CANPort {
+        #[cfg(not(docsrs))]
         match self {
             CANPort::S0 => ffi::CANPort::CAN_S0,
             CANPort::S1 => ffi::CANPort::CAN_S1,

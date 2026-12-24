@@ -9,6 +9,7 @@ pub use autolog::AutoLog;
 pub use loggable::Loggable;
 pub use logger::Logger;
 
+#[cfg(not(docsrs))]
 use crate::ffi;
 
 pub mod autolog;
@@ -17,6 +18,7 @@ pub mod logger;
 pub mod nt;
 pub mod packed;
 
+#[cfg(not(docsrs))]
 pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {
     ffi::WPI_String {
         str_: s.as_ptr() as *const std::ffi::c_char,
@@ -25,6 +27,7 @@ pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {
 }
 
 #[allow(unused)]
+#[cfg(not(docsrs))]
 pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> String {
     unsafe {
         let bytes = std::slice::from_raw_parts(s.str_, s.len);
@@ -52,5 +55,12 @@ pub fn now() -> i64 {
 }
 
 pub fn now_nanoseconds() -> i64 {
-    unsafe { ffi::WPI_Now() as i64 }
+    #[cfg(not(docsrs))]
+    {
+        unsafe { ffi::WPI_Now() as i64 }
+    }
+    #[cfg(docsrs)]
+    {
+        unimplemented!("stub")
+    }
 }

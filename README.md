@@ -2,6 +2,30 @@
 
 This project is a new way to write code for FRC. At its completion, it will be a safe and stable wrapper of (a subset of) WPILib, CTRE, and REV. When writing robot code in Rust, you are working in an ecosystem that is both faster and safer.
 
+## Example
+
+This code spins a motor:
+
+```rust
+use robot_rust::prelude::*;
+
+#[derive(Deref, DerefMut)]
+struct MyMotor(TalonFX);
+
+fn spin(mut motor: ResourceMut<MyMotor>) {
+    motor.set_voltage(12.0.volts());
+}
+
+fn main() {
+    let mut state: State = State::new().unwrap();
+
+    state.insert_resource(MyMotor(TalonFX::new(1, "*")));
+    state.add_systems(TeleopPeriodic, spin);
+
+    state.run();
+}
+```
+
 ## Why Use Rust?
 
 - **Performance**: Rust, like C++ which FRC libraries are natively written in, is a _compiled programming language_. Compared to Java, complex math or logic can be sped up by around 1.5-2.5X. Rust also has a much lower memory profile than Java. Build/deploy times are also much faster (on a CPU with a good amount of threads).
@@ -39,6 +63,10 @@ git clone https://github.com/carsonetb/robot-rust
 cd robot-rust/docs
 mdbook serve --open
 ```
+
+## Documentation
+
+Documentation is available [here](https://docs.rs/crate/robot-rust/latest).
 
 ## State of this Project
 
