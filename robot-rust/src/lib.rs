@@ -24,6 +24,10 @@
 //!   work the same as it does in WPILib.
 //! - Simulation & Autos: A standard interface for autos and simulation, but
 //!   different engines need to be provided.
+//!
+//! ## Getting started
+//!
+//! You can read the book [here](https://carsonetb.github.io/robot-rust)
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 #[macro_use]

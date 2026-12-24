@@ -102,10 +102,4 @@ The script uses this to construct the IP of the RIO. For example, `3636` becomes
 
 ## Viewing documentation
 
-This documentation should be enough to get you understanding everything, but sometimes you need a more specific reference. For various reasons, the docs on [docs.rs](https://docs.rs) can't build, so you need to generate them locally like so:
-
-```Bash
-$ cargo doc --package robot-rust --open
-```
-
-This will open the documentation in your browser.
+The documentation can be viewed online [here](https://docs.rs/crate/robot-rust/latest)
