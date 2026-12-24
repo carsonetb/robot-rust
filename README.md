@@ -2,6 +2,10 @@
 
 This project is a new way to write code for FRC. At its completion, it will be a complete safe wrapper of (a subset of) WPILib, CTRE, and REV. When writing robot code in Rust, you are working in an ecosystem that is both faster and safer.
 
+## Notice:
+
+All new development is happening on the `2027` branch.
+
 ## Why Use Rust?
 
 - **Performance**: Rust, like C++ which FRC libraries are natively written in, is a _compiled programming language_. Compared to Java, complex math or logic can be sped up by around 1.5-2.5X. Rust also has a much lower memory profile than Java. Build/deploy times are also much faster (on a CPU with a good amount of threads).
