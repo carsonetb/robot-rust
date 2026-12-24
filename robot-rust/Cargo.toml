@@ -40,6 +40,7 @@ rand_distr = "0.6.0"
 ctre = []
 rev = []
 limelight = []
+experimental = []
 public_ffi = []
 
 # [profile.dev]

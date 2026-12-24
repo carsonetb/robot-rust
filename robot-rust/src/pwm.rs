@@ -2,6 +2,7 @@
 
 #[cfg(not(docsrs))]
 use crate::ffi;
+#[cfg(feature = "experimental")]
 use crate::interface::MotorController;
 use crate::{docsrs_optional, units::*};
 
@@ -76,6 +77,7 @@ impl PWMMotorController {
     }
 }
 
+#[cfg(feature = "experimental")]
 impl MotorController for PWMMotorController {
     fn set(&mut self, value: f64) {
         docsrs_optional! {{self.motor.pin_mut().SetThrottle(value);}}

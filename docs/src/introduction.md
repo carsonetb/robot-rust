@@ -18,6 +18,7 @@ This book won't teach you how to build or wire your robot, nor does it contain f
 
 Here are some resources that will assist you in addition to this book:
 
+- [The Robot-Rust Crate Documention](https://docs.rs/robot-rust/latest)
 - [The Rust Book](https://doc.rust-lang.org/book/): For learning Rust, and a good reference even if you're experienced.
 - [The WPILib documentation](https://docs.wpilib.org/en/stable/docs/software/what-is-wpilib.html)
 - [The Phoenix documentation](https://v6.docs.ctr-electronics.com/en/stable/): For CTRE libraries

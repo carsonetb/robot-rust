@@ -37,6 +37,7 @@ pub mod can;
 pub mod commands;
 #[cfg(feature = "ctre")]
 pub mod ctre;
+#[cfg(feature = "experimental")]
 pub mod drivetrain;
 pub mod ds;
 pub mod ecs;
@@ -48,6 +49,7 @@ pub mod ffi;
 pub(crate) mod ffi;
 pub mod hal;
 pub mod hid;
+#[cfg(feature = "experimental")]
 pub mod interface;
 #[cfg(feature = "limelight")]
 pub mod limelight;

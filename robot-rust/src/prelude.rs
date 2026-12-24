@@ -13,6 +13,7 @@ pub use crate::command;
 pub use crate::commands::{Command, CommandMut, CompoundBehavior, CompoundCommand};
 #[cfg(feature = "ctre")]
 pub use crate::ctre::{CANCoder, KrakenX44, KrakenX60, Pigeon2, TalonFX};
+#[cfg(feature = "experimental")]
 pub use crate::drivetrain::{SwerveDrivetrain, SwerveDrivetrainController};
 pub use crate::ds::{AlertType, MatchState, MatchType, alert};
 pub use crate::ecs::{
