@@ -60,6 +60,7 @@ pub mod pwm;
 #[cfg(feature = "rev")]
 pub mod rev;
 pub mod sim;
+pub mod sysid;
 pub mod units;
 
 macro_rules! docsrs_optional {

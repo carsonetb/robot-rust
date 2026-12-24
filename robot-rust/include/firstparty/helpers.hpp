@@ -3,8 +3,10 @@
 #include "wpi/driverstation/DSGamepadChooser.hpp"
 #include "wpi/driverstation/Joystick.hpp"
 #include "wpi/driverstation/MatchState.hpp"
+#include "wpi/sysid/SysIdRoutineLog.hpp"
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -48,6 +50,10 @@ namespace helpers {
             return std::make_unique<std::string>(std::move(*res));
         }
         return nullptr;
+    }
+
+    inline void motorlog_value(wpi::sysid::SysIdRoutineLog::MotorLog& log, std::string_view name, double value, std::string_view unit) {
+        log.value(name, value, unit);
     }
 
     inline void push_string(std::vector<std::string>& vec, const std::string& string) {

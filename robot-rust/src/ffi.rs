@@ -39,14 +39,16 @@ autocxx::include_cpp! {
     #include "wpi/driverstation/DriverStationDisplay.hpp"
     #include "wpi/driverstation/DSGamepadChooser.hpp"
 
-    #include "wpi/math/kinematics/ChassisVelocities.hpp"
-
     #include "pwm_helpers.hpp"
     #include "wpi/hardware/motor/PWMMotorController.hpp"
 
     #include "wpi/hardware/bus/CANPort.hpp"
     #include "wpi/hardware/bus/CAN.hpp"
     #include "wpi/hal/CANAPITypes.h"
+
+    #include "wpi/math/kinematics/ChassisVelocities.hpp"
+
+    #include "wpi/sysid/SysIdRoutineLog.hpp"
 
     #include "helpers.hpp"
 
@@ -117,6 +119,12 @@ autocxx::include_cpp! {
     generate!("HAL_RefreshDSData")
     generate!("HAL_GetJoystickAxes")
 
+    generate!("wpi::sysid::State")
+    generate!("wpi::sysid::SysIdRoutineLog")
+    generate!("wpi::sysid::SysIdRoutineLog_MotorLog")
+    block_functions!("wpi::sysid::SysIdRoutineLog_MotorLog::value")
+    generate!("helpers::motorlog_value")
+
     generate!("helpers::push_string")
 }
 
@@ -143,11 +151,17 @@ pub use ffi::wpi::{
 
 pub use ffi::helpers::{
     joystick_get_direction_radians, match_state_get_game_data, match_state_get_match_time,
-    push_string,
+    motorlog_value, push_string,
 };
 
 pub mod pwm {
     use super::ffi;
 
     pub use ffi::pwm::*;
+}
+
+pub mod sysid {
+    use super::ffi;
+
+    pub use ffi::wpi::sysid::*;
 }

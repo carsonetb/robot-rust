@@ -1,7 +1,7 @@
 //! Unit helpers.
 
-use revolution_per_second_cubed::revolution_per_second_cubed as revolution_per_second_cubed_;
-use revolution_per_second_squared::revolution_per_second_squared as revolution_per_second_squared_;
+pub use revolution_per_second_cubed_mod::revolution_per_second_cubed;
+pub use revolution_per_second_squared_mod::revolution_per_second_squared;
 use rpm::rpm as rpm_;
 use std::marker::PhantomData;
 pub use uom::si::acceleration::{
@@ -36,7 +36,7 @@ use uom::typenum::*;
 
 use crate::prelude::*;
 
-pub mod revolution_per_second_squared {
+pub mod revolution_per_second_squared_mod {
     unit! {
         system: uom::si;
         quantity: uom::si::angular_acceleration;
@@ -45,7 +45,7 @@ pub mod revolution_per_second_squared {
     }
 }
 
-pub mod revolution_per_second_cubed {
+pub mod revolution_per_second_cubed_mod {
     unit! {
         system: uom::si;
         quantity: uom::si::angular_jerk;
@@ -160,11 +160,11 @@ define_unit_helpers! {
         fn gravities -> Acceleration<standard_gravity>;
 
         fn degrees_per_second_squared -> AngularAcceleration<degree_per_second_squared>;
-        fn rotations_per_second_squared -> AngularAcceleration<revolution_per_second_squared_>;
+        fn rotations_per_second_squared -> AngularAcceleration<revolution_per_second_squared>;
         fn radians_per_second_squared -> AngularAcceleration<radian_per_second_squared>;
 
         fn degrees_per_second_cubed -> AngularJerk<degree_per_second_cubed>;
-        fn rotations_per_second_cubed -> AngularJerk<revolution_per_second_cubed_>;
+        fn rotations_per_second_cubed -> AngularJerk<revolution_per_second_cubed>;
         fn radians_per_second_cubed -> AngularJerk<radian_per_second_cubed>;
 
         fn hertz -> Frequency<hertz>;
