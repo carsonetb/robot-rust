@@ -46,7 +46,7 @@ autocxx::include_cpp! {
     #include "wpi/hardware/bus/CAN.hpp"
     #include "wpi/hal/CANAPITypes.h"
 
-    #include "wpi/math/kinematics/ChassisVelocities.hpp"
+    #include "wpi/preferences/Preferences.hpp"
 
     #include "wpi/sysid/SysIdRoutineLog.hpp"
 
@@ -88,8 +88,6 @@ autocxx::include_cpp! {
     // generate!("helpers::gamepad_selectable_get_name")
     // generate!("helpers::gamepad_selectable_get_selected")
 
-    generate!("wpi::math::ChassisVelocities")
-
     generate!("pwm::set_voltage")
     generate!("pwm::get_voltage")
     generate!("pwm::create_spark")
@@ -119,6 +117,8 @@ autocxx::include_cpp! {
     generate!("HAL_RefreshDSData")
     generate!("HAL_GetJoystickAxes")
 
+    generate!("wpi::Preferences")
+
     generate!("wpi::sysid::State")
     generate!("wpi::sysid::SysIdRoutineLog")
     generate!("wpi::sysid::SysIdRoutineLog_MotorLog")
@@ -146,7 +146,7 @@ pub use ffi::wpi::{
     CAN, CANPort, DriverStationDisplay, DriverStationDisplay_Mode, DualSenseController,
     DualSenseController_Axis, DualSenseController_Button, Gamepad, Gamepad_Axis, Gamepad_Button,
     Joystick, Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, PWMMotorController,
-    XboxController, XboxController_Axis, XboxController_Button,
+    Preferences, XboxController, XboxController_Axis, XboxController_Button,
 };
 
 pub use ffi::helpers::{

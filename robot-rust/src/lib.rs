@@ -55,6 +55,7 @@ pub mod interface;
 pub mod limelight;
 pub mod logging;
 pub mod math;
+pub mod preferences;
 pub mod prelude;
 pub mod pwm;
 #[cfg(feature = "rev")]
