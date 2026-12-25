@@ -1,3 +1,6 @@
+//! Provides types that help determine the robot's position on the field using
+//! the change in wheel positions.
+
 use std::marker::PhantomData;
 
 use super::prelude::*;
@@ -69,6 +72,7 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
         self.previous_wheel_positions = wheel_positions;
     }
 
+    /// Resets the robot's pose on the field.
     pub fn reset_pose(&mut self, pose: Pose2D) {
         self.gyro_offset = self
             .gyro_offset
@@ -143,6 +147,7 @@ pub struct DifferentialDriveOdometry(
 );
 
 impl DifferentialDriveOdometry {
+    #[allow(missing_docs)]
     pub fn new(gyro_angle: Rotation2D, left: Length, right: Length, start_pose: Pose2D) -> Self {
         Self(Odometry::new(
             DifferentialDriveKinematics::new(1.0.meters()),
@@ -240,12 +245,14 @@ impl<const N: usize> SwerveDriveOdometry<N> {
     }
 }
 
+/// Odometry for a mecanum drivetrain. See the documentation for [`Odometry`].
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct MecanumDriveOdometry(
     pub Odometry<MecanumDriveWheelSpeeds, MecanumDriveWheelPositions, MecanumDriveKinematics>,
 );
 
 impl MecanumDriveOdometry {
+    #[allow(missing_docs)]
     pub fn new(
         kinematics: MecanumDriveKinematics,
         gyro_angle: Rotation2D,
@@ -273,6 +280,7 @@ pub struct Odometry3D<S, P, K: Kinematics<S, P>> {
     _speeds: PhantomData<S>,
 }
 
+#[allow(missing_docs)]
 impl<S, P, K: Kinematics<S, P>> Odometry3D<S, P, K> {
     pub fn new(
         kinematics: K,
@@ -340,6 +348,8 @@ impl<S, P, K: Kinematics<S, P>> Odometry3D<S, P, K> {
     }
 }
 
+/// Odometry for a differential drivetrain. See the documentation for
+/// [`Odometry3D`].
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct DifferentialDriveOdometry3D(
     pub  Odometry3D<
@@ -349,6 +359,7 @@ pub struct DifferentialDriveOdometry3D(
     >,
 );
 
+#[allow(missing_docs)]
 impl DifferentialDriveOdometry3D {
     pub fn new(gyro_angle: Rotation3D, left: Length, right: Length, start_pose: Pose3D) -> Self {
         Self(Odometry3D::new(
@@ -381,12 +392,14 @@ impl DifferentialDriveOdometry3D {
     }
 }
 
+/// Odometry for a swerve drivetrain. See the documentation for [`Odometry3D`].
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct SwerveDriveOdometry3D<const N: usize>(
     pub Odometry3D<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
 );
 
 impl<const N: usize> SwerveDriveOdometry3D<N> {
+    #[allow(missing_docs)]
     pub fn new(
         kinematics: SwerveDriveKinematics<N>,
         gyro_angle: Rotation3D,
@@ -402,12 +415,14 @@ impl<const N: usize> SwerveDriveOdometry3D<N> {
     }
 }
 
+/// Odometry for a mecanum drivetrain. See the documentation for [`Odometry3D`].
 #[derive(Debug, Clone, Deref, DerefMut)]
 pub struct MecanumDriveOdometry3D(
     pub Odometry3D<MecanumDriveWheelSpeeds, MecanumDriveWheelPositions, MecanumDriveKinematics>,
 );
 
 impl MecanumDriveOdometry3D {
+    #[allow(missing_docs)]
     pub fn new(
         kinematics: MecanumDriveKinematics,
         gyro_angle: Rotation3D,

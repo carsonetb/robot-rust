@@ -1,3 +1,6 @@
+//! Contains the logger which is a high-level wrapper for logging
+//! to NetworkTables and the log file.
+
 use std::collections::{HashMap, HashSet};
 
 #[cfg(not(docsrs))]
@@ -84,6 +87,8 @@ impl Logger {
         }
     }
 
+    /// Append data that implements the [`PackedStruct`] trait. In general you
+    /// should prefer using [`Logger::append`] function instead.
     pub fn append_packed<T: PackedStruct>(&mut self, path: &str, value: T) {
         if !self.networktables {
             // TODO: Packed structs in wpilog
@@ -97,6 +102,8 @@ impl Logger {
         self.append_raw(path, &format!("struct:{}", T::TYPE_NAME), &data);
     }
 
+    /// Append a slice of data that implements the [`PackedStruct`] trait. In
+    /// general you should prefer using [`Logger::append`] function instead.
     pub fn append_packed_slice<T: PackedStruct>(&mut self, path: &str, values: &[T]) {
         if !self.networktables {
             return;
@@ -111,7 +118,7 @@ impl Logger {
         self.append_raw(path, &format!("struct:{}[]", T::TYPE_NAME), &data);
     }
 
-    pub fn append_raw(&mut self, path: &str, type_name: &str, data: &[u8]) {
+    pub(crate) fn append_raw(&mut self, path: &str, type_name: &str, data: &[u8]) {
         #[cfg(not(docsrs))]
         {
             let publisher = self
@@ -144,6 +151,12 @@ impl Logger {
         }
     }
 
+    /// Registers a packed type with network tables. Make sure to call this
+    /// function with EVERY type that is a part of the parent one,
+    /// recursively.
+    ///
+    /// Use this only if you are implementing [`PackedStruct`] for a custom
+    /// item.
     pub fn register_packed<T: PackedStruct>(&mut self) {
         #[cfg(not(docsrs))]
         {

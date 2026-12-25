@@ -1,3 +1,5 @@
+//! Code to convert chassis speeds to motor speeds, and vis versa.
+
 use std::f64::consts::PI;
 use std::ops::{Div, Mul};
 
@@ -18,9 +20,13 @@ use super::prelude::*;
 /// * S: Wheel speeds
 /// * P: Wheel positions.
 pub trait Kinematics<S, P> {
+    /// Convert wheel speeds into chassis speeds.
     fn to_chassis_speeds(&mut self, wheel_speeds: &S) -> ChassisSpeeds;
+    /// Convert chassis speeds into wheel speeds.
     fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> S;
+    /// Convert a starting and ending position to a [`Twist2D`].
     fn to_twist2d(&mut self, start: &P, end: &P) -> Twist2D;
+    /// Interpolate between two positions.
     fn interpolate(&mut self, start: &P, end: &P, t: f64) -> P;
 }
 
@@ -94,6 +100,8 @@ impl ChassisSpeeds {
         Self::discretize(self.vx, self.vy, self.omega, dt)
     }
 
+    /// Build a robot-relative chassis speeds from field-relative velocities,
+    /// using the robot's rotation.
     pub fn from_field_relative(
         vx: Velocity,
         vy: Velocity,
@@ -108,10 +116,14 @@ impl ChassisSpeeds {
         )
     }
 
+    /// Build a robot-relative chassis speeds from a field-relative chassis
+    /// speeds, using the robot's rotation.
     pub fn from_field_relative_speeds(speeds: Self, robot_angle: Rotation2D) -> Self {
         Self::from_field_relative(speeds.vx, speeds.vy, speeds.omega, robot_angle)
     }
 
+    /// Build a field-relative chassis speeds from robot-relative velocities,
+    /// using the robot's rotation.
     pub fn from_robot_relative(
         vx: Velocity,
         vy: Velocity,
@@ -126,6 +138,8 @@ impl ChassisSpeeds {
         )
     }
 
+    /// Build a field-relative chassis speeds from a field-relative chassis
+    /// speeds, using the robot's rotation.
     pub fn from_robot_relative_speeds(speeds: Self, robot_angle: Rotation2D) -> Self {
         Self::from_robot_relative(speeds.vx, speeds.vy, speeds.omega, robot_angle)
     }
@@ -152,11 +166,14 @@ impl Div<f64> for ChassisSpeeds {
 /// positions.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DifferentialDriveWheelPositions {
+    /// Left wheel distance.
     pub left: Length,
+    /// Right wheel distance.
     pub right: Length,
 }
 
 impl DifferentialDriveWheelPositions {
+    #[allow(missing_docs)]
     pub fn new(left: Length, right: Length) -> Self {
         Self { left, right }
     }
@@ -171,13 +188,17 @@ impl DifferentialDriveWheelPositions {
     }
 }
 
+/// Represents the speeds of a differential (tank) drivetrain.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Add, AddAssign, Sub, SubAssign, Neg)]
 pub struct DifferentialDriveWheelSpeeds {
+    /// Left wheel velocity.
     pub left: Velocity,
+    /// Right wheel velocity.
     pub right: Velocity,
 }
 
 impl DifferentialDriveWheelSpeeds {
+    #[allow(missing_docs)]
     pub fn new(left: Velocity, right: Velocity) -> Self {
         Self { left, right }
     }
@@ -205,14 +226,17 @@ impl DifferentialDriveWheelSpeeds {
 /// documentation for [`Kinematics`] for more information.
 #[derive(Debug, Clone, Copy)]
 pub struct DifferentialDriveKinematics {
+    /// Track width, from the left to right wheels.
     pub width: Length,
 }
 
 impl DifferentialDriveKinematics {
+    #[allow(missing_docs)]
     pub fn new(track_width: Length) -> Self {
         Self { width: track_width }
     }
 
+    /// Convert distances traveled by the left and right wheel to a [`Twist2D`].
     pub fn distances_to_twist2d(&self, left: Length, right: Length) -> Twist2D {
         Twist2D::new(
             (left + right) / 2.0,
@@ -260,6 +284,8 @@ impl Kinematics<DifferentialDriveWheelSpeeds, DifferentialDriveWheelPositions>
     }
 }
 
+/// Positions of the four wheels on a mecanum drivetrain.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MecanumDriveWheelPositions {
     pub front_left: Length,
@@ -269,6 +295,7 @@ pub struct MecanumDriveWheelPositions {
 }
 
 impl MecanumDriveWheelPositions {
+    #[allow(missing_docs)]
     pub fn new(
         front_left: Length,
         front_right: Length,
@@ -283,6 +310,8 @@ impl MecanumDriveWheelPositions {
         }
     }
 
+    /// Interpolate between self (start) and end, by parameter t, whose bounds
+    /// should be 0.0-1.0.
     pub fn interpolate(self, end: Self, t: f64) -> Self {
         Self::new(
             self.front_left + t * (end.front_left - self.front_left),
@@ -293,7 +322,9 @@ impl MecanumDriveWheelPositions {
     }
 }
 
+/// Speeds of the four wheels on a mecanum drivetrain.
 #[derive(Debug, Clone, Copy, PartialEq, Add, AddAssign, Sub, SubAssign)]
+#[allow(missing_docs)]
 pub struct MecanumDriveWheelSpeeds {
     pub front_left: Velocity,
     pub front_right: Velocity,
@@ -302,6 +333,7 @@ pub struct MecanumDriveWheelSpeeds {
 }
 
 impl MecanumDriveWheelSpeeds {
+    #[allow(missing_docs)]
     pub fn new(
         front_left: Velocity,
         front_right: Velocity,
@@ -316,6 +348,15 @@ impl MecanumDriveWheelSpeeds {
         }
     }
 
+    /// Renormalizes the wheel speeds if any individual velocity is above the
+    /// specified maximum.
+    ///
+    /// Sometimes, after inverse kinematics, the requested speed from one or
+    /// more wheels may be above the max attainable speed for the driving
+    /// motor on that wheel. To fix this issue, one can reduce all the wheel
+    /// speeds to make sure that all requested module speeds are at-or-below
+    /// the absolute threshold, while maintaining the ratio of speeds
+    /// between wheels.
     pub fn desaturate(&mut self, max_speed: Velocity) {
         let mut wheel_speeds = [
             self.front_left,
@@ -341,6 +382,8 @@ impl MecanumDriveWheelSpeeds {
     }
 }
 
+/// Kinematics implementation for mecanum drivetrains. See documentation for
+/// [`Kinematics`] for more information.
 #[derive(Debug, Clone, Copy)]
 pub struct MecanumDriveKinematics {
     ik: nalgebra::SMatrix<f64, 4, 3>,
@@ -348,6 +391,7 @@ pub struct MecanumDriveKinematics {
 }
 
 impl MecanumDriveKinematics {
+    #[allow(missing_docs)]
     pub fn new(front_left: Vec2, front_right: Vec2, rear_left: Vec2, rear_right: Vec2) -> Self {
         let mut out = Self {
             ik: nalgebra::SMatrix::default(),
@@ -358,6 +402,7 @@ impl MecanumDriveKinematics {
         out
     }
 
+    /// Convert a change in wheel positions to a [`Twist2D`].
     pub fn to_twist2d_deltas(&self, deltas: MecanumDriveWheelPositions) -> Twist2D {
         let wheel_deltas = nalgebra::vector![
             deltas.front_left.value,
@@ -438,11 +483,14 @@ impl Kinematics<MecanumDriveWheelSpeeds, MecanumDriveWheelPositions> for Mecanum
 /// represent change in position instead of position itself.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct SwerveModulePosition {
+    /// Distance this module has traveled.
     pub distance: Length,
+    /// Angle of the module.
     pub angle: Rotation2D,
 }
 
 impl SwerveModulePosition {
+    #[allow(missing_docs)]
     pub fn new(distance: Length, angle: Rotation2D) -> Self {
         Self { distance, angle }
     }
@@ -462,11 +510,14 @@ impl SwerveModulePosition {
 /// rotation would be pretty useless.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct SwerveModuleVelocity {
+    /// Velocity of this wheel.
     pub speed: Velocity,
+    /// Angle of the module. What is the point of having this? I'm not sure.
     pub angle: Rotation2D,
 }
 
 impl SwerveModuleVelocity {
+    #[allow(missing_docs)]
     pub fn new(speed: Velocity, angle: Rotation2D) -> Self {
         Self { speed, angle }
     }
@@ -485,6 +536,9 @@ impl SwerveModuleVelocity {
         }
     }
 
+    /// Scales velocity by cosine of angle error. This scales down movement
+    /// perpendicular to the desired direction of travel that can occur when
+    /// modules change directions. This results in smoother driving.
     pub fn cosine_scale(&mut self, current_angle: Rotation2D) {
         self.speed *= (self.angle - current_angle).cos()
     }
@@ -515,6 +569,8 @@ impl PackedStruct for SwerveModuleVelocity {
 /// implementation.
 #[derive(Debug, Clone)]
 pub struct SwerveDriveKinematics<const N: usize> {
+    /// Position of each module relative to the center of the robot (usually the
+    /// center is the average of all the modules' positions).
     pub modules: [Vec2; N],
 }
 
@@ -525,7 +581,8 @@ impl<const N: usize> SwerveDriveKinematics<N> {
         Self { modules }
     }
 
-    pub fn to_swerve_module_states(
+    /// Convert chassis speeds to swerve module velocities.
+    pub fn to_swerve_module_velocities(
         &mut self,
         speeds: ChassisSpeeds,
         rotation_center: Vec2,
@@ -565,6 +622,10 @@ impl<const N: usize> SwerveDriveKinematics<N> {
         states
     }
 
+    /// Performs forward kinematics to return the resulting [`Twist2D`] from the
+    /// given module position deltas. This method is often used for odometry
+    /// (determining the robot's position on the field using data from the
+    /// real-world position delta and angle of each module on the robot).
     pub fn deltas_to_twist2d(&self, deltas: [SwerveModulePosition; N]) -> Twist2D {
         let n = N as f64;
         let mut sum_rx = 0.0;
@@ -604,7 +665,12 @@ impl<const N: usize> SwerveDriveKinematics<N> {
         Twist2D { dx, dy, dtheta }
     }
 
-    pub fn desaturate_wheel_speeds(states: &mut [SwerveModuleVelocity; N], max_speed: Velocity) {
+    /// Renormalizes the wheel velocities if any individual velocity is above
+    /// the specified maximum.
+    pub fn desaturate_wheel_velocities(
+        states: &mut [SwerveModuleVelocity; N],
+        max_speed: Velocity,
+    ) {
         let real_max = states
             .iter()
             .map(|s| s.speed.abs().value)
@@ -662,7 +728,7 @@ impl<const N: usize> Kinematics<[SwerveModuleVelocity; N], [SwerveModulePosition
     }
 
     fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> [SwerveModuleVelocity; N] {
-        self.to_swerve_module_states(*chassis_speeds, Vec2::default())
+        self.to_swerve_module_velocities(*chassis_speeds, Vec2::default())
     }
 
     fn to_twist2d(

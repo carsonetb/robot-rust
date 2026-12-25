@@ -1,14 +1,27 @@
+//! Holds the [`TimeInterpolatableBuffer`].
+
 use crate::prelude::*;
 
-type InterpolatingFunction<T> = Box<dyn Fn(&T, &T, f64) -> T>;
+/// Function to interpolate between two values in a
+/// [`TimeInterpolatableBuffer`].
+pub type InterpolatingFunction<T> = Box<dyn Fn(&T, &T, f64) -> T>;
 
+/// The TimeInterpolatableBuffer provides an easy way to estimate past
+/// measurements. One application might be in conjunction with the
+/// DifferentialDrivePoseEstimator, where knowledge of the robot pose at the
+/// time when vision or other global measurements were recorded is necessary, or
+/// for recording the past angles of mechanisms as measured by encoders.
+///
+/// When sampling this buffer, a user-provided function needs to be provided.
 pub struct TimeInterpolatableBuffer<T> {
     history_size: Time,
-    past_snapshots: Vec<(Time, T)>,
+    /// The internal buffer.
+    pub past_snapshots: Vec<(Time, T)>,
     interpolating_func: InterpolatingFunction<T>,
 }
 
 impl<T: Clone> TimeInterpolatableBuffer<T> {
+    /// Create a new `TimeInterpolatableBuffer`.
     pub fn new(history_size: Time, func: impl Fn(&T, &T, f64) -> T + 'static) -> Self {
         Self {
             history_size,
@@ -17,6 +30,7 @@ impl<T: Clone> TimeInterpolatableBuffer<T> {
         }
     }
 
+    /// Add a sample to the buffer.
     pub fn add_sample(&mut self, time: Time, sample: T) {
         if self.past_snapshots.is_empty() || time > self.past_snapshots.last().unwrap().0 {
             self.past_snapshots.push((time, sample));
@@ -41,10 +55,13 @@ impl<T: Clone> TimeInterpolatableBuffer<T> {
         }
     }
 
+    /// Clear all old samples.
     pub fn clear(&mut self) {
         self.past_snapshots.clear();
     }
 
+    /// Sample the buffer at the given time. If the buffer is empty, [`None`] is
+    /// returned.
     pub fn sample(&self, time: Time) -> Option<T> {
         if self.past_snapshots.is_empty() {
             return None;
@@ -82,11 +99,8 @@ impl<T: Clone> TimeInterpolatableBuffer<T> {
         ))
     }
 
+    /// Check if the buffer is empty.
     pub fn is_empty(&self) -> bool {
         self.past_snapshots.is_empty()
-    }
-
-    pub fn get_buffer(&self) -> &Vec<(Time, T)> {
-        &self.past_snapshots
     }
 }

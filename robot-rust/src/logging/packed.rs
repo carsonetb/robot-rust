@@ -1,11 +1,25 @@
 use super::{AutoLog, Logger};
 use crate::math::prelude::*;
 
+/// Trait for data that can be packed onto a buffer of bytes.
 pub trait PackedStruct: Sized {
+    /// The name of the type that NetworkTables uses. This is often not the
+    /// same as the type name in Rust.
+    ///
+    /// For example [`Vec2`] becomes `Translation2d`.
     const TYPE_NAME: &'static str;
+    /// The layout of this data. A member types (and their member types) must
+    /// be registered in the register function.
+    ///
+    /// See implementations of this trait for examples.
     const SCHEMA: &'static str;
 
+    /// Register this type and all nested ones with the logger. This function is
+    /// called once when the logger first sees the type.
     fn register(logger: &mut Logger);
+
+    /// Pack this type into a buffer of bytes. This needs to be in the same
+    /// order as the schema.
     fn pack(&self, buffer: &mut Vec<u8>);
 }
 

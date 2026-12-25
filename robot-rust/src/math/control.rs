@@ -1,3 +1,15 @@
+//! Types for precisely controlling mechanisms.
+//!
+//! These can generally be separated into two categories: Feedforward
+//! controllers and feedback controllers.
+//!
+//! Feedforward controllers take a target and compute the inputs to the
+//! mechanism (usually voltage) to reach that target.
+//!
+//! Feedback controllers take a target and the current state of the mechanism
+//! and compute the inputs to the mechanism to account for the error. The most
+//! common type of feedback controller is a PID controller.
+
 use std::time::Instant;
 
 use crate::prelude::*;
@@ -14,7 +26,11 @@ fn signum_zero(val: f64) -> f64 {
 }
 
 /// PIDGains used in a [`PIDController`] or motor params.
-#[derive(Debug, Clone, Copy)]
+///
+/// The units in this type are obscured because they are mostly
+/// unecessary, too complex, and would have to be generic over linear
+/// and angular mechanisms.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct PIDGains {
     /// Proportional component, also written as Kp.
     pub p: f64,
@@ -31,13 +47,30 @@ impl PIDGains {
     }
 }
 
+/// Feedforward gains used by a feedforward controller such as
+/// [`SimpleMotorFeedforward`].
+///
+/// For information on how to use these see
+/// [this page](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/controllers/feedforward.html).
+///
+/// The units in this type are obscured because they are mostly
+/// unecessary, too complex, and would have to be generic over linear
+/// and angular mechanisms.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct FFGains {
+    /// The static friction coefficient, written as Ks. The unit for kS is
+    /// simply `voltage`.
     pub s: f64,
+    /// The velocity coefficient, written as Kv. The units for kV is `voltage /
+    /// (distance / second)`
     pub v: f64,
+    /// The acceleration coefficient, written as Ka. The units for kV is
+    /// `voltage / (distance / second^2)`
     pub a: f64,
 }
 
 impl FFGains {
+    /// Create new feedforward gains.
     pub const fn new(s: f64, v: f64, a: f64) -> Self {
         Self { s, v, a }
     }
@@ -154,28 +187,21 @@ impl PIDController {
 /// Ported manually from WPILib, this type may not work as intended.
 #[derive(Debug, Clone)]
 pub struct SimpleMotorFeedforward {
-    /// Ks, the static friction coefficient, which is the voltage required to
-    /// get the motor turning as slow as possible.
-    pub s: f64,
-    /// Ks, the velocity coefficient, which converts velocity to voltage.
-    pub v: f64,
-    /// Ka, the acceleration coefficient, which converts acceleration to
-    /// voltage.
-    pub a: f64,
+    /// Feedforward gains used.
+    pub gains: FFGains,
     /// The timestep of the feedforward, typically 20ms.
     pub dt: Time,
     exponential: f64,
 }
 
+#[allow(missing_docs)]
 impl SimpleMotorFeedforward {
-    /// Create a new feedforward with Ks, Kv, and Ka. The timestep will be set
-    /// to 20ms.
-    pub fn new(s: f64, v: f64, a: f64) -> Self {
+    /// Create a new feedforward from feedforward gains. The timestep will be
+    /// set to 20ms.
+    pub fn new(gains: FFGains) -> Self {
         let dt = 20.0.milliseconds();
         let mut out = Self {
-            s,
-            v,
-            a,
+            gains,
             dt,
             exponential: 0.0,
         };
@@ -193,31 +219,35 @@ impl SimpleMotorFeedforward {
     /// Calculate the voltage required to meet a certain velocity and
     /// acceleration.
     pub fn calculate(&self, velocity: f64, acceleration: f64) -> Voltage {
-        (self.s * signum_zero(velocity) + self.v * velocity + self.a * acceleration).volts()
+        (self.gains.s * signum_zero(velocity)
+            + self.gains.v * velocity
+            + self.gains.a * acceleration)
+            .volts()
     }
 
     /// Calculate the voltage required to get from the current setpoint to the
     /// next setpoint.
     pub fn setpoints(&self, current: f64, next: f64) -> Voltage {
-        if self.a < 1e-9 {
-            self.s * signum_zero(next) + self.v * next
+        if self.gains.a < 1e-9 {
+            self.gains.s * signum_zero(next) + self.gains.v * next
         } else {
-            self.s * signum_zero(current)
-                + (self.v * (next - self.exponential * current)) / (1.0 - self.exponential)
+            self.gains.s * signum_zero(current)
+                + (self.gains.v * (next - self.exponential * current)) / (1.0 - self.exponential)
         }
         .volts()
     }
 
     pub fn max_achievable_velocity(&self, max_voltage: Voltage, acceleration: f64) -> f64 {
-        (max_voltage.get::<volt>() - self.s - self.a * acceleration) / self.v
+        (max_voltage.get::<volt>() - self.gains.s - self.gains.a * acceleration) / self.gains.v
     }
 
     pub fn min_achievable_velocity(&self, max_voltage: Voltage, acceleration: f64) -> f64 {
-        (-max_voltage.get::<volt>() + self.s - self.a * acceleration) / self.v
+        (-max_voltage.get::<volt>() + self.gains.s - self.gains.a * acceleration) / self.gains.v
     }
 
     pub fn max_achievable_acceleration(&self, max_voltage: Voltage, velocity: f64) -> f64 {
-        (max_voltage.get::<volt>() - self.s * signum_zero(velocity) - self.v * velocity) / self.a
+        (max_voltage.get::<volt>() - self.gains.s * signum_zero(velocity) - self.gains.v * velocity)
+            / self.gains.a
     }
 
     pub fn min_achievable_acceleration(&self, max_voltage: Voltage, velocity: f64) -> f64 {
@@ -225,10 +255,10 @@ impl SimpleMotorFeedforward {
     }
 
     fn calculate_exponential(&mut self) {
-        if self.a < 1e-9 {
-            self.a = 0.0;
+        if self.gains.a < 1e-9 {
+            self.gains.a = 0.0;
         } else {
-            self.exponential = (-(self.v / self.a) * self.dt.get::<second>()).exp();
+            self.exponential = (-(self.gains.v / self.gains.a) * self.dt.get::<second>()).exp();
         }
     }
 }
@@ -237,36 +267,35 @@ impl SimpleMotorFeedforward {
 /// (modeled as a motor acting against the force of gravity).
 #[derive(Debug, Clone)]
 pub struct ElevatorFeedfoward {
-    pub s: f64,
+    /// Gains used for the feedforward, along with Kg.
+    pub gains: FFGains,
+    /// Kg, the gravity coefficient. This is the voltage required
+    /// to counter the force of gravity in the mechanism.
     pub g: f64,
-    pub v: f64,
-    pub a: f64,
+    /// The time between updates.
     pub dt: Time,
 }
 
+#[allow(missing_docs)]
 impl ElevatorFeedfoward {
-    pub fn new(s: f64, g: f64, mut v: f64, mut a: f64, mut dt: Time) -> Self {
-        if v < 0.0 {
-            v = 0.0;
-            warn!("Got a value of kV which was less than 0.0, defaulting to 0.0.");
+    /// Create a new elevator feedforward. The timestep will be set to 20
+    /// milliseconds.
+    pub fn new(gains: FFGains, gravity: f64) -> Self {
+        Self {
+            gains,
+            g: gravity,
+            dt: 20.0.milliseconds(),
         }
-        if a < 0.0 {
-            a = 0.0;
-            warn!("Got a value of kA which was less than 0.0, defaulting to 0.0.");
-        }
-        if dt < 0.0.seconds() {
-            dt = 0.0.seconds();
-            warn!("Got a value of dt which was less than 0.0, defaulting to 0.0.");
-        }
-        Self { s, g, v, a, dt }
     }
 
+    /// Calculate the voltage required to move from the current velocity to the
+    /// next within the timestep.
     pub fn calculate(&self, current: Velocity, next: Velocity) -> Voltage {
-        if self.a < 1e-9 {
-            (self.s * next.signum().value + self.g + self.v * next.value).volts()
+        if self.gains.a < 1e-9 {
+            (self.gains.s * next.signum().value + self.g + self.gains.v * next.value).volts()
         } else {
-            let a = -self.v / self.a;
-            let b = 1.0 / self.a;
+            let a = -self.gains.v / self.gains.a;
+            let b = 1.0 / self.gains.a;
             let a_d = (a * self.dt.value).exp();
             let b_d = if a > -1e-9 {
                 b * self.dt.value
@@ -274,7 +303,7 @@ impl ElevatorFeedfoward {
                 1.0 / a * (a_d - 1.0) * b
             };
             (self.g
-                + self.s * current.signum().value
+                + self.gains.s * current.signum().value
                 + 1.0 / b_d * (next.value - a_d * current.value))
                 .volts()
         }
@@ -285,7 +314,8 @@ impl ElevatorFeedfoward {
         max_voltage: Voltage,
         acceleration: Acceleration,
     ) -> Velocity {
-        ((max_voltage.value - self.s - self.g - self.a * acceleration.value) / self.v)
+        ((max_voltage.value - self.gains.s - self.g - self.gains.a * acceleration.value)
+            / self.gains.v)
             .meters_per_second()
     }
 
@@ -294,7 +324,8 @@ impl ElevatorFeedfoward {
         max_voltage: Voltage,
         acceleration: Acceleration,
     ) -> Velocity {
-        ((-max_voltage.value + self.s - self.g - self.a * acceleration.value) / self.v)
+        ((-max_voltage.value + self.gains.s - self.g - self.gains.a * acceleration.value)
+            / self.gains.v)
             .meters_per_second()
     }
 
@@ -303,8 +334,11 @@ impl ElevatorFeedfoward {
         max_voltage: Voltage,
         velocity: Velocity,
     ) -> Acceleration {
-        ((max_voltage.value - self.s * velocity.signum().value - self.g - self.v * velocity.value)
-            / self.a)
+        ((max_voltage.value
+            - self.gains.s * velocity.signum().value
+            - self.g
+            - self.gains.v * velocity.value)
+            / self.gains.a)
             .meters_per_second_squared()
     }
 

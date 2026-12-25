@@ -5,18 +5,31 @@
 //! are loggable, and all types that are made up of only those types can be made
 //! loggable with [`AutoLog`].
 
-pub use autolog::AutoLog;
 pub use loggable::Loggable;
 pub use logger::Logger;
 
 #[cfg(not(docsrs))]
 use crate::ffi;
 
-pub mod autolog;
 pub mod loggable;
 pub mod logger;
-pub mod nt;
+pub(crate) mod nt;
 pub mod packed;
+
+/// Trait for types that are structs of multiple [`Loggable`] types.
+///
+/// You can automatically implement this using the derive macro of the same
+/// name.
+pub trait AutoLog {
+    /// Append this value to the logger at the path. Subpaths may be used.
+    fn append_to(self, logger: &mut Logger, path: &str);
+}
+
+impl<T: Loggable> AutoLog for T {
+    fn append_to(self, logger: &mut Logger, path: &str) {
+        logger.append_value(path, self);
+    }
+}
 
 #[cfg(not(docsrs))]
 pub(super) fn str_to_wpi(s: &str) -> ffi::WPI_String {

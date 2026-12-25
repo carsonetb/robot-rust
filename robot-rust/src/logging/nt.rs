@@ -13,6 +13,7 @@ pub struct NetworkTablesInstance {
 
 impl NetworkTablesInstance {
     /// Create an instance. Use `default` for the default instance.
+    #[allow(unused)]
     pub fn new() -> Self {
         #[cfg(not(docsrs))]
         {
@@ -103,6 +104,7 @@ impl NetworkTablesTopic {
         Self { topic, name }
     }
 
+    #[allow(unused)]
     pub fn get_type(&self) -> NetworkTablesType {
         #[cfg(not(docsrs))]
         {

@@ -1,3 +1,5 @@
+//! Contains the [`Loggable`] trait and its implementations.
+
 use crate::docsrs_optional;
 #[cfg(not(docsrs))]
 use crate::ffi;

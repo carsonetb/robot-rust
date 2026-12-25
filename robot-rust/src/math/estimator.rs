@@ -1,3 +1,6 @@
+//! Pose estimators combine odometry with vision to provide a more accurate
+//! estimation of the robot position.
+
 use std::collections::BTreeMap;
 
 use ordered_float::OrderedFloat;
@@ -5,14 +8,17 @@ use ordered_float::OrderedFloat;
 use super::interpolation::TimeInterpolatableBuffer;
 use super::prelude::*;
 
+/// Estimation of the robot's pose at some point in time.
 #[derive(Debug, Default, Clone)]
 pub struct PoseEstimate {
+    /// Position of the robot.
     pub pose: Pose2D,
+    /// Time of the estimate.
     pub timestamp: Time,
 }
 
 #[derive(Debug, Default, Clone)]
-pub struct VisionUpdate {
+struct VisionUpdate {
     vision: Pose2D,
     odometry: Pose2D,
 }
@@ -28,21 +34,41 @@ impl VisionUpdate {
     }
 }
 
+/// This type wraps odometry to fuse latency-compensated vision measurements
+/// with encoder measurements. Robot code should not use this directly. Instead,
+/// use the particular type for your drivetrain (e.g.
+/// DifferentialDrivePoseEstimator). It will correct for noisy vision
+/// measurements and encoder drift. It is intended to be an easy drop-in for
+/// Odometry.
+///
+/// [`PoseEstimator::update`] should be called every iteration (in the
+/// [`Periodic`] schedule).
+///
+/// [`PoseEstimator::add_vision_measurement`] can be called as infrequently as
+/// you want. If you never call it, then this class will behave like regular
+/// encoder odometry.
 pub struct PoseEstimator<S, P, K: Kinematics<S, P>> {
     odometry: Odometry<S, P, K>,
     q: [f64; 3],
     vision_k: nalgebra::Matrix3<f64>,
     odometry_pose_buffer: TimeInterpolatableBuffer<Pose2D>,
     vision_updates: BTreeMap<ordered_float::OrderedFloat<f64>, VisionUpdate>,
+    /// The current vision-compensated estimate of the robot's position.
     pub pose_estimate: Pose2D,
 }
 
 impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
+    /// Create a pose estimator.
+    ///
+    /// The state and vision standard deviations are the margins of error for
+    /// the pose estimate. They are X position, Y position, and heading.
     pub fn new(
         odometry: Odometry<S, P, K>,
-        state_std_devs: [f64; 3],
-        vision_measurement_std_devs: [f64; 3],
+        state_std_devs: (Length, Length, Angle),
+        vision_measurement_std_devs: (Length, Length, Angle),
     ) -> Self {
+        let (x, y, theta) = state_std_devs;
+        let state_std_devs = [x.value, y.value, theta.value];
         let mut q = [0.0; 3];
         for i in 0..3 {
             q[i] = state_std_devs[i].powi(2);
@@ -64,7 +90,16 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         out
     }
 
-    pub fn set_vision_measurement_std_devs(&mut self, vision_measurement_std_devs: [f64; 3]) {
+    /// Sets the pose estimator's trust in vision measurements. This might be
+    /// used to change trust in vision measurements after the autonomous
+    /// period, or to change trust as distance to a vision target increases.
+    pub fn set_vision_measurement_std_devs(
+        &mut self,
+        vision_measurement_std_devs: (Length, Length, Angle),
+    ) {
+        let (x, y, theta) = vision_measurement_std_devs;
+        let vision_measurement_std_devs = [x.value, y.value, theta.value];
+
         let mut r = [0.0; 3];
         for i in 0..3 {
             r[i] = vision_measurement_std_devs[i].powi(2);
@@ -80,6 +115,7 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         }
     }
 
+    /// Resets the robot's position on the field.
     pub fn reset_position(&mut self, gyro_angle: Rotation2D, wheel_positions: P, pose: Pose2D) {
         self.odometry
             .reset_position(gyro_angle, wheel_positions, pose);
@@ -88,6 +124,7 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         self.pose_estimate = self.odometry.pose;
     }
 
+    /// Resets the robot's pose.
     pub fn reset_pose(&mut self, pose: Pose2D) {
         self.odometry.reset_pose(pose);
         self.odometry_pose_buffer.clear();
@@ -95,6 +132,7 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         self.pose_estimate = self.odometry.pose;
     }
 
+    /// Resets the robot's translation.
     pub fn reset_translation(&mut self, translation: Vec2) {
         self.odometry.reset_translation(translation);
 
@@ -119,6 +157,7 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         }
     }
 
+    /// Resets the robot's rotation.
     pub fn reset_rotation(&mut self, rotation: Rotation2D) {
         self.odometry.reset_rotation(rotation);
 
@@ -143,13 +182,14 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         }
     }
 
+    /// Return the pose at a given timestamp, if the buffer is not empty.
     pub fn sample_at(&self, timestamp: Time) -> Option<Pose2D> {
         if self.odometry_pose_buffer.is_empty() {
             return None;
         }
 
-        let oldest_odometry_timestamp = self.odometry_pose_buffer.get_buffer().first().unwrap().0;
-        let newest_odometry_timestamp = self.odometry_pose_buffer.get_buffer().last().unwrap().0;
+        let oldest_odometry_timestamp = self.odometry_pose_buffer.past_snapshots.first().unwrap().0;
+        let newest_odometry_timestamp = self.odometry_pose_buffer.past_snapshots.last().unwrap().0;
         let timestamp = timestamp.value.clamp(
             oldest_odometry_timestamp.value,
             newest_odometry_timestamp.value,
@@ -172,8 +212,17 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         odometry_estimate.map(|estimate| vision_update.compensate(estimate))
     }
 
+    /// Adds a vision measurement to the Kalman Filter. This will correct the
+    /// odometry pose estimate while still accounting for measurement state.
+    ///
+    /// This method can be called as infrequently as you want, as long as you
+    /// are calling [`PoseEstimator::update`] every loop.
+    ///
+    /// To promote stability of the pose estimate and make it robust to bad
+    /// vision data, it's recommended to only adding vision measurements that
+    /// are already within one meter or so of the current pose estimate.
     pub fn add_vision_measurement(&mut self, timestamp: Time, pose: Pose2D) {
-        let buffer = self.odometry_pose_buffer.get_buffer();
+        let buffer = &self.odometry_pose_buffer.past_snapshots;
         // Differs from WPILib implementation, apparently there's a bug in that.
         if buffer.is_empty() || buffer.first().unwrap().0 > timestamp {
             return;
@@ -216,20 +265,14 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
         self.pose_estimate = vision_update.compensate(self.odometry.pose);
     }
 
-    pub fn add_vision_measurement_devs(
-        &mut self,
-        timestamp: Time,
-        pose: Pose2D,
-        vision_measurement_std_devs: [f64; 3],
-    ) {
-        self.set_vision_measurement_std_devs(vision_measurement_std_devs);
-        self.add_vision_measurement(timestamp, pose);
-    }
-
+    /// Updates the pose estimator with wheel encoder and gyro information. This
+    /// should be called every loop.
     pub fn update(&mut self, gyro_angle: Rotation2D, wheel_positions: P) -> Pose2D {
         self.update_with_time(super::timestamp(), gyro_angle, wheel_positions)
     }
 
+    /// Updates the pose estimator with wheel encoder and gyro information. This
+    /// should be called every loop. The time is the time the method is called.
     pub fn update_with_time(
         &mut self,
         time: Time,
@@ -251,11 +294,11 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
     }
 
     fn clean_up_vision_updates(&mut self) {
-        if self.odometry_pose_buffer.get_buffer().is_empty() {
+        if self.odometry_pose_buffer.past_snapshots.is_empty() {
             return;
         }
 
-        let oldest_odometry_timestamp = self.odometry_pose_buffer.get_buffer().first().unwrap().0;
+        let oldest_odometry_timestamp = self.odometry_pose_buffer.past_snapshots.first().unwrap().0;
 
         if self.vision_updates.is_empty()
             || oldest_odometry_timestamp.value < **self.vision_updates.first_key_value().unwrap().0
@@ -273,6 +316,8 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
     }
 }
 
+/// Pose estimator for a differential (tank) drive. To learn what this does, see
+/// the documentation for [`PoseEstimator`].
 #[derive(Deref, DerefMut)]
 pub struct DifferentialDrivePoseEstimator(
     PoseEstimator<
@@ -282,12 +327,13 @@ pub struct DifferentialDrivePoseEstimator(
     >,
 );
 
+#[allow(missing_docs)]
 impl DifferentialDrivePoseEstimator {
     pub fn new(gyro_angle: Rotation2D, left: Length, right: Length, initial: Pose2D) -> Self {
         Self(PoseEstimator::new(
             DifferentialDriveOdometry::new(gyro_angle, left, right, initial).0,
-            [0.02, 0.02, 0.01],
-            [0.1, 0.1, 0.1],
+            (0.02.meters(), 0.02.meters(), 0.01.radians()),
+            (0.1.meters(), 0.1.meters(), 0.1.radians()),
         ))
     }
 
@@ -296,8 +342,8 @@ impl DifferentialDrivePoseEstimator {
         left: Length,
         right: Length,
         initial: Pose2D,
-        state_std_devs: [f64; 3],
-        vision_measurement_std_devs: [f64; 3],
+        state_std_devs: (Length, Length, Angle),
+        vision_measurement_std_devs: (Length, Length, Angle),
     ) -> Self {
         Self(PoseEstimator::new(
             DifferentialDriveOdometry::new(gyro_angle, left, right, initial).0,
@@ -362,11 +408,14 @@ impl
     }
 }
 
+/// Pose estimator for a swerve drivetrain. To learn what this does, see the
+/// documentation for [`PoseEstimator`].
 #[derive(Deref, DerefMut)]
 pub struct SwerveDrivePoseEstimator<const N: usize>(
     PoseEstimator<[SwerveModuleVelocity; N], [SwerveModulePosition; N], SwerveDriveKinematics<N>>,
 );
 
+#[allow(missing_docs)]
 impl<const N: usize> SwerveDrivePoseEstimator<N> {
     pub fn new(
         kinematics: SwerveDriveKinematics<N>,
@@ -376,8 +425,8 @@ impl<const N: usize> SwerveDrivePoseEstimator<N> {
     ) -> Self {
         Self(PoseEstimator::new(
             SwerveDriveOdometry::new(kinematics, gyro_angle, module_positions, initial_pose).0,
-            [0.1, 0.1, 0.1],
-            [0.9, 0.9, 0.9],
+            (0.1.meters(), 0.1.meters(), 0.1.radians()),
+            (0.9.meters(), 0.9.meters(), 0.9.radians()),
         ))
     }
 
@@ -386,8 +435,8 @@ impl<const N: usize> SwerveDrivePoseEstimator<N> {
         gyro_angle: Rotation2D,
         module_positions: [SwerveModulePosition; N],
         initial_pose: Pose2D,
-        state_std_devs: [f64; 3],
-        vision_measurement_std_devs: [f64; 3],
+        state_std_devs: (Length, Length, Angle),
+        vision_measurement_std_devs: (Length, Length, Angle),
     ) -> Self {
         Self(PoseEstimator::new(
             SwerveDriveOdometry::new(kinematics, gyro_angle, module_positions, initial_pose).0,
