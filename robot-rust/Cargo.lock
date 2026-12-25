@@ -2309,6 +2309,7 @@ dependencies = [
  "reqwest",
  "tracing",
  "tracing-subscriber",
+ "typenum",
  "uom",
  "zip",
 ]

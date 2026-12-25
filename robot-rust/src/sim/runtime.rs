@@ -3,8 +3,7 @@
 use std::collections::HashMap;
 
 use crate::ecs::SimulatorPeriodic;
-use crate::math::plant::DCMotor;
-use crate::math::system::LinearSystem;
+use crate::math::system::{DCMotor, LinearSystem};
 use crate::prelude::*;
 use crate::sim::io::{SimulatorInputs, SimulatorOutputs};
 use crate::sim::motor::DCMotorSim;

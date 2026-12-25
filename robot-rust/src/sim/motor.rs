@@ -1,7 +1,6 @@
 //! Simulated motors for the builtin simulator.
 
-use crate::math::plant::DCMotor;
-use crate::math::system::LinearSystem;
+use crate::math::system::{DCMotor, LinearSystem};
 use crate::prelude::*;
 use crate::sim::system::LinearSystemSim;
 

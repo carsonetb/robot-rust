@@ -114,6 +114,14 @@ pub enum MotorType {
     KrakenX60FOC,
     KrakenX44,
     KrakenX44FOC,
+    CIM,
+    MiniCIM,
+    Bag,
+    Vex775Pro,
+    AndymarkRs775_125,
+    BanebotsRs775,
+    Andymark9015,
+    BanebotsRs550,
 }
 
 #[derive(Debug, Clone, Default)]

@@ -17,7 +17,6 @@ pub mod estimator;
 pub mod interpolation;
 pub mod kinematics;
 pub mod odometry;
-pub mod plant;
 pub mod prelude;
 pub mod system;
 pub mod trajectory;
