@@ -1,3 +1,5 @@
+//! Tools for creating trajectories.
+
 use crate::prelude::*;
 
 /// Trait for samples used in a trajectory.

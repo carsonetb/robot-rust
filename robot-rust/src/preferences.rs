@@ -110,6 +110,7 @@ pub fn get_f32(key: &str) -> Option<f32> {
     }
 }
 
+/// Returns the value at the given key, if it exists.
 pub fn get_bool(key: &str) -> Option<bool> {
     if ffi::Preferences::ContainsKey(key) {
         Some(ffi::Preferences::GetBoolean(key, false))
@@ -161,12 +162,14 @@ pub fn contains_key(key: &str) -> bool {
     }}
 }
 
+/// Remove a preference from storage.
 pub fn remove(key: &str) {
     docsrs_optional! {{
         ffi::Preferences::Remove(key)
     }}
 }
 
+/// Remove all preferences.
 pub fn remove_all() {
     docsrs_optional! {{
         ffi::Preferences::RemoveAll()

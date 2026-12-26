@@ -1,3 +1,6 @@
+//! Contains the [`PackedStruct`] trait which is used for data that can be
+//! packed onto a buffer of bytes, and some of its implementations.
+
 use super::{AutoLog, Logger};
 use crate::math::prelude::*;
 

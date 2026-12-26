@@ -1,3 +1,5 @@
+//! Contains plants like linear systems and gearboxes.
+
 use crate::{prelude::*, sim::io::MotorType};
 use nalgebra::{DMatrix, SMatrix, SVector};
 

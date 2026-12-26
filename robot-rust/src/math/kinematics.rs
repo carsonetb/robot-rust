@@ -83,11 +83,11 @@ impl ChassisSpeeds {
     /// a different translational skew which is not accounted for by
     /// discretization.
     pub fn discretize(vx: Velocity, vy: Velocity, omega: AngularVelocity, dt: Time) -> Self {
-        let desired_offset = Pose2D::new(
+        let desired_offset = Transform2D::new(
             Vec2::new(vx * dt, vy * dt),
             Rotation2D::new((omega * dt).value.radians()),
         );
-        let twist = Pose2D::default().log(&desired_offset);
+        let twist = desired_offset.log();
         Self::new(
             twist.dx / dt,
             twist.dy / dt,
@@ -108,7 +108,7 @@ impl ChassisSpeeds {
         omega: AngularVelocity,
         robot_angle: Rotation2D,
     ) -> Self {
-        let rotated = Vec2::new(vx.value.meters(), vy.value.meters()).rotated(&-robot_angle);
+        let rotated = Vec2::new(vx.value.meters(), vy.value.meters()).rotate_by(&-robot_angle);
         Self::new(
             rotated.x.value.meters_per_second(),
             rotated.y.value.meters_per_second(),
@@ -130,7 +130,7 @@ impl ChassisSpeeds {
         omega: AngularVelocity,
         robot_angle: Rotation2D,
     ) -> Self {
-        let rotated = Vec2::new(vx.value.meters(), vy.value.meters()).rotated(&robot_angle);
+        let rotated = Vec2::new(vx.value.meters(), vy.value.meters()).rotate_by(&robot_angle);
         Self::new(
             rotated.x.value.meters_per_second(),
             rotated.y.value.meters_per_second(),

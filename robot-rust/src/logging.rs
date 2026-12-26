@@ -51,23 +51,11 @@ pub(super) fn wpi_to_str(s: &ffi::WPI_String) -> String {
 
 /// Return a value representing the current time in microseconds.
 /// The epoch is not defined.
-///
-/// ## Example
-///
-/// ```
-/// use robot_rust::prelude::*;
-///
-/// let time = (now() as f64).microseconds();
-/// ```
-///
-/// ## Bound code
-///
-/// Code is bound to `WPI_Now` in `wpi/timestamp.h`.
-pub fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     now_nanoseconds() / 1000
 }
 
-pub fn now_nanoseconds() -> i64 {
+pub(crate) fn now_nanoseconds() -> i64 {
     #[cfg(not(docsrs))]
     {
         unsafe { ffi::WPI_Now() as i64 }

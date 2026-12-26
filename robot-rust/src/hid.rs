@@ -9,6 +9,8 @@ use crate::docsrs_optional;
 use crate::ffi;
 use crate::prelude::*;
 
+/// Represents a digital btuton on a Gamepad.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GamepadButton {
     FaceDown,
@@ -73,6 +75,8 @@ impl GamepadButton {
     }
 }
 
+/// Represents an axis on a Gamepad.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GamepadAxis {
     LeftX,
@@ -97,13 +101,25 @@ impl GamepadAxis {
     }
 }
 
-/// Handle input from Gamepad controllers.
+/// Handle input from Gamepad controllers connected to the Driver Station.
+///
+/// This class handles Gamepad input that comes from the Driver Station. Each
+/// time a value is requested the most recent value is returned. There is a
+/// single class instance for each controller and the mapping of ports to
+/// hardware buttons depends on the code in the Driver Station.
+///
+/// Only first party controller from Generic are guaranteed to have the correct
+/// mapping, and only through the official Driver Station. Thrid party
+/// controllers are not guaranteed to have the same or correct amppings.
 pub struct Gamepad {
     #[cfg(not(docsrs))]
     pub(crate) cont: cxx::UniquePtr<ffi::Gamepad>,
 }
 
 impl Gamepad {
+    /// Construct an instance of a controller.
+    ///
+    /// The index is the USB port on the Driver Station.
     pub fn new(port: i32) -> Self {
         #[cfg(not(docsrs))]
         {
@@ -117,6 +133,36 @@ impl Gamepad {
         }
     }
 
+    /// Get the port number of the gamepad.
+    pub fn port(&self) -> i32 {
+        #[cfg(not(docsrs))]
+        {
+            self.cont.GetPort().0
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
+    }
+
+    /// Get if the device is connected.
+    pub fn connected(&self) -> bool {
+        docsrs_optional! {{self.cont.IsConnected()}}
+    }
+
+    /// Set the deadband for a particular axis, which is clamped from [0, 1).
+    pub fn set_axis_deadband(&mut self, axis: GamepadAxis, deadband: f64) {
+        docsrs_optional! {{match axis {
+            GamepadAxis::LeftX => self.cont.pin_mut().SetLeftXDeadband(deadband),
+            GamepadAxis::LeftY => self.cont.pin_mut().SetLeftYDeadband(deadband),
+            GamepadAxis::RightX => self.cont.pin_mut().SetRightXDeadband(deadband),
+            GamepadAxis::RightY => self.cont.pin_mut().SetRightYDeadband(deadband),
+            GamepadAxis::LeftTrigger => self.cont.pin_mut().SetLeftTriggerDeadband(deadband),
+            GamepadAxis::RightTrigger => self.cont.pin_mut().SetRightTriggerDeadband(deadband),
+        }}}
+    }
+
+    /// Is a button pressed?
     pub fn button(&self, button: GamepadButton) -> bool {
         #[cfg(not(docsrs))]
         {
@@ -129,6 +175,7 @@ impl Gamepad {
         }
     }
 
+    /// Was a button just pressed?
     pub fn button_pressed(&mut self, button: GamepadButton) -> bool {
         #[cfg(not(docsrs))]
         {
@@ -140,6 +187,7 @@ impl Gamepad {
         }
     }
 
+    /// Was a button just released?
     pub fn button_released(&mut self, button: GamepadButton) -> bool {
         #[cfg(not(docsrs))]
         {
@@ -151,15 +199,34 @@ impl Gamepad {
         }
     }
 
+    /// Trigger for a button, used for commands and systems.
+    ///
+    /// The trigger is true when the button is pressed.
     pub fn button_trigger(button: GamepadButton) -> impl SystemCondition<()> {
-        docsrs_optional! {{ IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button)) }}
+        #[cfg(not(docsrs))]
+        {
+            IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 
+    /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
     pub fn axis(&self, axis: GamepadAxis) -> f64 {
-        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
+        #[cfg(not(docsrs))]
+        {
+            self.cont.GetAxis(axis.to_ffi())
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
     }
 }
 
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum XboxControllerButton {
     A,
@@ -202,6 +269,7 @@ impl XboxControllerButton {
     }
 }
 
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum XboxControllerAxis {
     LeftX = 0,
@@ -228,39 +296,82 @@ impl XboxControllerAxis {
 
 /// An XBox controller connected to the driver station. `*_trigger` functions
 /// can be used with systems if this is present as a resource.
+///
+/// Consider using the generic [`Gamepad`] interface if you want your controller
+/// options to be more flexible.
 pub struct XboxController {
     #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::XboxController>,
 }
 
 impl XboxController {
+    /// Construct an instance of a controller.
+    ///
+    /// The index is the USB port on the Driver Station.
     pub fn new(port: i32) -> Self {
         docsrs_optional! {{Self {
             cont: ffi::XboxController::new(autocxx::c_int(port)).within_unique_ptr(),
         }}}
     }
 
+    /// Get the port number of the gamepad.
+    pub fn port(&self) -> i32 {
+        #[cfg(not(docsrs))]
+        {
+            self.cont.GetPort().0
+        }
+        #[cfg(docsrs)]
+        {
+            unimplemented!("stub")
+        }
+    }
+
+    /// Get if the device is connected.
+    pub fn connected(&self) -> bool {
+        docsrs_optional! {{self.cont.IsConnected()}}
+    }
+
+    /// Set the deadband for a particular axis, which is clamped from [0, 1).
+    pub fn set_axis_deadband(&mut self, axis: XboxControllerAxis, deadband: f64) {
+        docsrs_optional! {{match axis {
+            XboxControllerAxis::LeftX => self.cont.pin_mut().SetLeftXDeadband(deadband),
+            XboxControllerAxis::LeftY => self.cont.pin_mut().SetLeftYDeadband(deadband),
+            XboxControllerAxis::RightX => self.cont.pin_mut().SetRightXDeadband(deadband),
+            XboxControllerAxis::RightY => self.cont.pin_mut().SetRightYDeadband(deadband),
+            XboxControllerAxis::LeftTrigger => self.cont.pin_mut().SetLeftTriggerDeadband(deadband),
+            XboxControllerAxis::RightTrigger => self.cont.pin_mut().SetRightTriggerDeadband(deadband),
+        }}}
+    }
+
+    /// Is a button pressed?
     pub fn button(&self, button: XboxControllerButton) -> bool {
         docsrs_optional! {{self.cont.GetButton(button.to_ffi())}}
     }
 
+    /// Was a button just pressed?
     pub fn button_pressed(&mut self, button: XboxControllerButton) -> bool {
         docsrs_optional! {{self.cont.pin_mut().GetButtonPressed(button.to_ffi())}}
     }
 
+    /// Was a button just released?
     pub fn button_released(&mut self, button: XboxControllerButton) -> bool {
         docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
+    /// Trigger for a button, used for commands and systems.
+    ///
+    /// The trigger is true when the button is pressed.
     pub fn button_trigger(button: XboxControllerButton) -> impl SystemCondition<()> {
         docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
     }
 
+    /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
     pub fn axis(&self, axis: XboxControllerAxis) -> f64 {
         docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
     }
 }
 
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DualSenseControllerButton {
     Cross,
@@ -307,6 +418,8 @@ impl DualSenseControllerButton {
     }
 }
 
+#[allow(missing_docs)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DualSenseControllerAxis {
     LeftX,
     LeftY,
@@ -330,12 +443,20 @@ impl DualSenseControllerAxis {
     }
 }
 
+/// A DualSense controller connected to the driver station. `*_trigger`
+/// functions can be used with systems if this is present as a resource.
+///
+/// Consider using the generic [`Gamepad`] interface if you want your controller
+/// options to be more flexible.
 pub struct DualSenseController {
     #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::DualSenseController>,
 }
 
 impl DualSenseController {
+    /// Construct an instance of a controller.
+    ///
+    /// The index is the USB port on the Driver Station.
     pub fn new(port: i32) -> Self {
         Self {
             #[cfg(not(docsrs))]
@@ -343,14 +464,17 @@ impl DualSenseController {
         }
     }
 
+    /// Get the port number of the controller.
     pub fn port(&self) -> i32 {
         docsrs_optional! {{self.cont.GetPort().0}}
     }
 
+    /// Get if the device is connected.
     pub fn connected(&self) -> bool {
         docsrs_optional! {{self.cont.IsConnected()}}
     }
 
+    /// Set the deadband for a particular axis, which is clamped from [0, 1).
     pub fn set_axis_deadband(&mut self, axis: DualSenseControllerAxis, deadband: f64) {
         docsrs_optional! {{match axis {
             DualSenseControllerAxis::LeftX => self.cont.pin_mut().SetLeftXDeadband(deadband),
@@ -362,32 +486,51 @@ impl DualSenseController {
         }}}
     }
 
+    /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
     pub fn axis(&self, axis: DualSenseControllerAxis) -> f64 {
         docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
     }
 
+    /// Is a button pressed?
     pub fn button(&self, button: DualSenseControllerButton) -> bool {
         docsrs_optional! {{self.cont.GetButton(button.to_ffi())}}
     }
 
+    /// Was a button just pressed?
     pub fn button_pressed(&mut self, button: DualSenseControllerButton) -> bool {
         docsrs_optional! {{self.cont.pin_mut().GetButtonPressed(button.to_ffi())}}
     }
 
+    /// Was a button just released?
     pub fn button_released(&mut self, button: DualSenseControllerButton) -> bool {
         docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
+    /// Trigger for a button, used for commands and systems.
+    ///
+    /// The trigger is true when the button is pressed.
     pub fn button_trigger(button: DualSenseControllerButton) -> impl SystemCondition<()> {
         docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
     }
 }
 
+/// Handle input from standard Joysticks connected to the Driver Station.
+///
+/// This class handles standard input that comes from the Driver Station. Each
+/// time a value is requested the most recent value is returned. There is a
+/// single class instance for each joystick and hte mapping of ports to hardware
+/// buttons depends on the code in the Driver Station.
+///
+/// - Setting a channel associates an axis with a channel.
+/// - Buttons follow the standard interface used in other controllers (button =
+///   is it pressed, button_pressed = is it just pressed, button_released = is
+///   it just released, etc).
 pub struct Joystick {
     #[cfg(not(docsrs))]
     cont: cxx::UniquePtr<ffi::Joystick>,
 }
 
+#[allow(missing_docs)]
 impl Joystick {
     pub fn set_x_channel(&mut self, channel: i32) {
         docsrs_optional! {{self.cont.pin_mut().SetXChannel(autocxx::c_int(channel));}}
@@ -479,10 +622,14 @@ impl Joystick {
         docsrs_optional! {{self.cont.pin_mut().GetTopReleased()}}
     }
 
+    /// Get the magnitude of the vector formed by the joystick's current
+    /// position relative to the origin.
     pub fn magnitude(&self) -> f64 {
         docsrs_optional! {{self.cont.GetMagnitude()}}
     }
 
+    /// Get the angle of the vector formed by the joystick's current position
+    /// relative.
     pub fn direction(&self) -> Angle {
         docsrs_optional! {{ffi::joystick_get_direction_radians(&self.cont).radians()}}
     }

@@ -12,6 +12,7 @@ use crate::sim::motor::DCMotorSim;
 /// convert [`SimulatorInputs`] into [`SimulatorOutputs`]. Both of these are
 /// global statics, not resources.
 pub trait SimRuntime: Sized {
+    /// Human-readable name of the runtime.
     const NAME: &'static str;
 
     /// Init function called by state.
@@ -42,7 +43,7 @@ fn motor_update(mut physics: ResourceMut<MotorPhysics>) {
         let output = outputs.motor(bus, *id);
 
         let physics = physics.entry((bus, *id)).or_insert_with(|| {
-            DCMotorSim::new(
+            DCMotorSim::from_plant(
                 LinearSystem::from_dc_motor(
                     DCMotor::from_motor_type(input.motor_type),
                     input.moi,

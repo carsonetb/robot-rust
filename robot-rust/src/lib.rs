@@ -29,7 +29,7 @@
 //!
 //! You can read the book [here](https://carsonetb.github.io/robot-rust)
 #![cfg_attr(docsrs, feature(doc_cfg))]
-// #![warn(missing_docs)]
+#![warn(missing_docs)]
 
 #[macro_use]
 extern crate uom;

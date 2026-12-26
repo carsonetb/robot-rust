@@ -20,12 +20,11 @@ pub use crate::ecs::{
     Alliance, AllianceStation, AutonomousExit, AutonomousInit, AutonomousPeriodic, DisabledExit,
     DisabledInit, DisabledPeriodic, Init, Mode, Model, Periodic, Resource, ResourceMut, State,
     StateRes, SystemInfo, TeleopExit, TeleopInit, TeleopPeriodic, TestExit, TestInit, TestPeriodic,
-    Timer,
 };
 pub use crate::hid::Gamepad;
 #[cfg(feature = "limelight")]
 pub use crate::limelight::Limelight;
-pub use crate::logging::{AutoLog, Loggable, Logger, now};
+pub use crate::logging::{AutoLog, Loggable, Logger};
 pub use crate::math::control::*;
 pub use crate::math::{
     Acceleration2, Pose2D, RobotAcceleration2D, RobotVelocity2D, Rotation2D, Vec2, Velocity2,

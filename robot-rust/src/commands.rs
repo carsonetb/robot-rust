@@ -58,6 +58,9 @@ impl<T> CommandInternal<T> {
         }
     }
 
+    /// Enable this command, which will set [`Self::just_started`] to true. Any
+    /// systems that rely on `just_started` should be explicitly ran after
+    /// the one that enables it.
     pub fn enable(&mut self) {
         if !self.enabled {
             self.just_started = true;
@@ -65,6 +68,9 @@ impl<T> CommandInternal<T> {
         self.enabled = true;
     }
 
+    /// Enable this command, which will set [`Self::just_ended`] to true. Any
+    /// systems that rely on `just_ended` should be explicitly ran after
+    /// the one that enables it.
     pub fn disable(&mut self) {
         if self.enabled {
             self.just_ended = true;
@@ -147,6 +153,7 @@ impl<T> Clone for CompoundCommand<T> {
 }
 
 impl<T: 'static> CompoundCommand<T> {
+    /// Create a new empty compound command.
     pub fn new(behavior: CompoundBehavior) -> Self {
         Self {
             sequence_index: 0,

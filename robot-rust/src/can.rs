@@ -1,3 +1,5 @@
+//! Tools for interfacing with CAN devices.
+
 #[cfg(not(docsrs))]
 use crate::ffi;
 
@@ -42,6 +44,7 @@ use crate::ffi;
 ///
 /// S0-S4 are Systemcore CAN buses. D0-D19 are Motioncore CAN buses.
 #[non_exhaustive]
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum CANPort {
     S0,

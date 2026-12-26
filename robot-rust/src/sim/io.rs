@@ -60,8 +60,11 @@ impl Default for SimulatorInputs {
 /// Outputs of the simulator. Do not create this type manually.
 #[derive(Clone)]
 pub struct SimulatorOutputs {
+    /// Voltage of the simulated battery.
     pub battery_voltage: Voltage,
+    /// Map of CAN ID and index to motor outputs.
     pub motors: HashMap<(&'static str, i32), MotorOutputs>,
+    /// Map of CAN ID and index to gyro outputs.
     pub gyros: HashMap<(&'static str, i32), GyroOutputs>,
 }
 
@@ -101,6 +104,7 @@ impl Default for SimulatorOutputs {
 }
 
 /// A motor type, for simulation purposes.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, Default)]
 pub enum MotorType {
     #[default]
@@ -124,8 +128,10 @@ pub enum MotorType {
     BanebotsRs550,
 }
 
+/// Inputs to the simulation provided by user code.
 #[derive(Debug, Clone, Default)]
 pub struct MotorInputs {
+    /// Which motor this is.
     pub motor_type: MotorType,
     /// Gear ratio of the motor to the mechanism.
     pub gearing: f64,
@@ -137,6 +143,7 @@ pub struct MotorInputs {
     pub torque_current: Current,
 }
 
+/// Outputs to the simulation sent to user code.
 #[derive(Debug, Clone)]
 pub struct MotorOutputs {
     /// Voltage supplied to the motor by the battery (12.0).
@@ -159,6 +166,8 @@ impl Default for MotorOutputs {
     }
 }
 
+/// Which gyro this is.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, Default)]
 pub enum GyroType {
     #[default]
@@ -166,16 +175,23 @@ pub enum GyroType {
     Pigeon2,
 }
 
+/// Inputs to the simulator for a gyro from user code.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Default)]
 pub struct GyroInputs {
     pub gyro_type: GyroType,
 }
 
+/// Outputs from the simulator for a gyro to user code.
 #[derive(Debug, Clone)]
 pub struct GyroOutputs {
+    /// Voltage provided by the battery.
     pub supply_voltage: Voltage,
+    /// The rotational velocity around the X axis.
     pub xvel: AngularVelocity,
+    /// The rotational velocity around the Y axis.
     pub yvel: AngularVelocity,
+    /// The rotational velocity around the Z axis.
     pub zvel: AngularVelocity,
 }
 

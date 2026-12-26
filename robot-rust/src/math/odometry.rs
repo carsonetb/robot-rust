@@ -50,7 +50,7 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
             pose: initial_pose,
             previous_wheel_positions: wheel_positions,
             previous_angle: initial_pose.rotation,
-            gyro_offset: (-gyro_angle).rotated(&initial_pose.rotation),
+            gyro_offset: (-gyro_angle).rotate_by(&initial_pose.rotation),
             _speeds: PhantomData,
         }
     }
@@ -68,7 +68,7 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     pub fn reset_position(&mut self, gyro_angle: Rotation2D, wheel_positions: P, pose: Pose2D) {
         self.pose = pose;
         self.previous_angle = pose.rotation;
-        self.gyro_offset = (-gyro_angle).rotated(&pose.rotation);
+        self.gyro_offset = (-gyro_angle).rotate_by(&pose.rotation);
         self.previous_wheel_positions = wheel_positions;
     }
 
@@ -76,8 +76,8 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     pub fn reset_pose(&mut self, pose: Pose2D) {
         self.gyro_offset = self
             .gyro_offset
-            .rotated(&-self.pose.rotation)
-            .rotated(&pose.rotation);
+            .rotate_by(&-self.pose.rotation)
+            .rotate_by(&pose.rotation);
         self.pose = pose;
         self.previous_angle = pose.rotation;
     }
@@ -91,8 +91,8 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     pub fn reset_rotation(&mut self, rotation: Rotation2D) {
         self.gyro_offset = self
             .gyro_offset
-            .rotated(&self.pose.rotation)
-            .rotated(&rotation);
+            .rotate_by(&self.pose.rotation)
+            .rotate_by(&rotation);
         self.pose = Pose2D::new(self.pose.pos, rotation);
         self.previous_angle = rotation;
     }
@@ -110,13 +110,13 @@ impl<S, P, K: Kinematics<S, P>> Odometry<S, P, K> {
     /// * gyro_angle: The angle reported by the gyroscope.
     /// * wheel_positions: The current distances measured by each wheel.
     pub fn update(&mut self, gyro_angle: Rotation2D, wheel_positions: P) -> Pose2D {
-        let angle = gyro_angle.rotated(&self.gyro_offset);
+        let angle = gyro_angle.rotate_by(&self.gyro_offset);
         let mut twist = self
             .kinematics
             .to_twist2d(&self.previous_wheel_positions, &wheel_positions);
         twist.dtheta = (angle - self.previous_angle).value;
 
-        let new_pose = self.pose.exp(&twist);
+        let new_pose = self.pose + twist.exp();
 
         self.previous_angle = angle;
         self.previous_wheel_positions = wheel_positions;
@@ -292,32 +292,35 @@ impl<S, P, K: Kinematics<S, P>> Odometry3D<S, P, K> {
             kinematics,
             pose: initial_pose,
             previous_wheel_positions: wheel_positions,
-            previous_angle: initial_pose.rot,
-            gyro_offset: (-gyro_angle).rotate_by(initial_pose.rot),
+            previous_angle: initial_pose.rotation,
+            gyro_offset: (-gyro_angle).rotate_by(initial_pose.rotation),
             _speeds: PhantomData,
         }
     }
 
     pub fn reset_position(&mut self, gyro_angle: Rotation3D, wheel_positions: P, pose: Pose3D) {
         self.pose = pose;
-        self.previous_angle = pose.rot;
-        self.gyro_offset = (-gyro_angle).rotate_by(pose.rot);
+        self.previous_angle = pose.rotation;
+        self.gyro_offset = (-gyro_angle).rotate_by(pose.rotation);
         self.previous_wheel_positions = wheel_positions;
     }
 
     pub fn reset_pose(&mut self, pose: Pose3D) {
         self.gyro_offset = self
             .gyro_offset
-            .rotate_by(-self.pose.rot)
-            .rotate_by(pose.rot);
+            .rotate_by(-self.pose.rotation)
+            .rotate_by(pose.rotation);
     }
 
     pub fn reset_translation(&mut self, pos: Vec3) {
-        self.pose = Pose3D::new(pos, self.pose.rot);
+        self.pose = Pose3D::new(pos, self.pose.rotation);
     }
 
     pub fn reset_rotation(&mut self, rot: Rotation3D) {
-        self.gyro_offset = self.gyro_offset.rotate_by(-self.pose.rot).rotate_by(rot);
+        self.gyro_offset = self
+            .gyro_offset
+            .rotate_by(-self.pose.rotation)
+            .rotate_by(rot);
         self.pose = Pose3D::new(self.pose.pos, rot);
         self.previous_angle = rot;
     }
@@ -338,7 +341,7 @@ impl<S, P, K: Kinematics<S, P>> Odometry3D<S, P, K> {
             angle_difference.z.radians(),
         );
 
-        let new_pose = self.pose.exp(twist);
+        let new_pose = self.pose + twist.exp();
 
         self.previous_wheel_positions = wheel_positions;
         self.previous_angle = angle;

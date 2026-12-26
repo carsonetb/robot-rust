@@ -29,8 +29,8 @@ impl VisionUpdate {
     }
 
     pub fn compensate(&self, pose: Pose2D) -> Pose2D {
-        let delta = self.odometry.to(&pose);
-        self.vision.transformed(&delta)
+        let delta = pose - self.odometry;
+        self.vision.transform_by(&delta)
     }
 }
 
@@ -240,21 +240,21 @@ impl<S, P, K: Kinematics<S, P>> PoseEstimator<S, P, K> {
             return;
         };
 
-        let transform = vision_sample.to(&pose);
+        let transform = pose - vision_sample;
         let k_times_transform = self.vision_k
             * nalgebra::Vector3::new(
-                transform.pos.x.value,
-                transform.pos.y.value,
+                transform.translation.x.value,
+                transform.translation.y.value,
                 transform.rotation.value.value,
             );
 
-        let scaled_transform = Pose2D::new(
+        let scaled_transform = Transform2D::new(
             Vec2::new(k_times_transform.x.meters(), k_times_transform.y.meters()),
             Rotation2D::new(k_times_transform.z.radians()),
         );
 
         let vision_update = VisionUpdate::new(
-            vision_sample.transformed(&scaled_transform),
+            vision_sample.transform_by(&scaled_transform),
             odometry_sample,
         );
         self.vision_updates

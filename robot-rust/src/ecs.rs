@@ -1,7 +1,7 @@
 //! High-level interfaces to the robot.
 
 use std::marker::PhantomData;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::{ScheduleLabel, SingleThreadedExecutor};
@@ -30,16 +30,23 @@ pub enum Model {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Display, Default)]
 #[non_exhaustive]
 pub enum Mode {
+    /// Robot mode has not been initialized. This should be treated as the same
+    /// as disabled.
     #[default]
     None,
+    /// Robot is disabled, and the robot shouldn't be able to move.
     Disabled,
+    /// Robot is doing an autonomous routine, without driver input.
     Autonomous,
+    /// Robot is teleoperated by a driver.
     Teleop,
+    /// For testing the robot's functions.
     Utility,
 }
 
 /// Exactly which part of the field the robot (or at least the driver station)
 /// is on.
+#[allow(missing_docs)]
 #[derive(TryFromPrimitive, Debug, Clone, Copy)]
 #[repr(i32)]
 pub enum AllianceStation {
@@ -53,6 +60,7 @@ pub enum AllianceStation {
 }
 
 impl AllianceStation {
+    /// Convert an alliance station to the basic alliance (a narrowing cast).
     pub fn to_alliance(&self) -> Alliance {
         match *self {
             AllianceStation::Unknown => Alliance::Unknown,
@@ -68,8 +76,11 @@ impl AllianceStation {
 
 /// The current alliance the robot is on. See [`AllianceStation`] for the
 /// specific side of the alliance.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy)]
 pub enum Alliance {
+    /// Alliance hasn't been initialized, there should have been an error
+    /// logged.
     Unknown,
     Red,
     Blue,
@@ -93,6 +104,7 @@ pub struct SystemInfo {
     pub comms_disable_count: i32,
     /// The number of times the system has entered a brownout.
     pub brownout_count: i32,
+    /// Percentage of the CPU being used.
     pub cpu_utilization: f64,
     /// The amount of RAM currently available, in bytes.
     pub ram_available: i64,
@@ -519,10 +531,12 @@ impl<'w> StateRes<'w> {
         self.world.insert_non_send(resource);
     }
 
+    /// Get a resource that has been inserted, if it exists.
     pub fn get_resource<R: 'static>(&self) -> Option<&R> {
         self.world.get_non_send()
     }
 
+    /// Get a resource mutably that has been inserted, if it exists.
     pub fn get_resource_mut<R: 'static>(&'_ mut self) -> Option<Mut<'_, R>> {
         self.world.get_non_send_mut()
     }
@@ -663,67 +677,4 @@ fn command_system<C: 'static>(world: &mut World, mut data: Local<CommandSystemDa
     }
 
     data.was_enabled = enabled;
-}
-
-#[derive(Debug, Clone)]
-pub struct Timer {
-    pub start: Instant,
-    pub length: Duration,
-    ended: bool,
-    just_ended: bool,
-    started: bool,
-}
-
-impl Timer {
-    pub fn new(duration: Time) -> Self {
-        Self {
-            start: Instant::now(),
-            length: Duration::from_secs_f64(duration.value),
-            ended: false,
-            just_ended: false,
-            started: false,
-        }
-    }
-
-    pub fn update(&mut self) {
-        if !self.started {
-            self.start = Instant::now();
-        }
-
-        let ended = (Instant::now() - self.start) > self.length;
-        if self.just_ended {
-            self.just_ended = false;
-        }
-        if !self.ended && ended {
-            self.ended = true;
-            self.just_ended = true;
-        }
-    }
-
-    pub fn set_duration(&mut self, duration: Time) {
-        self.length = Duration::from_secs_f64(duration.value)
-    }
-
-    pub fn start(&mut self) {
-        self.reset();
-        self.started = true;
-    }
-
-    pub fn reset(&mut self) {
-        self.ended = false;
-        self.just_ended = false;
-        self.start = Instant::now();
-    }
-
-    pub fn is_ended(&self) -> bool {
-        if !self.started { false } else { self.ended }
-    }
-
-    pub fn just_ended(&self) -> bool {
-        if !self.started {
-            false
-        } else {
-            self.just_ended
-        }
-    }
 }

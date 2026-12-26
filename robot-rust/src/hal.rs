@@ -1,4 +1,7 @@
-//! Wrappers for Hardware Abstraction Layer (HAL) functionality.
+//! Wrappers for Hardware Abstraction Layer (HAL) functionality. Usually these
+//! functions shouldn't be used in user code and are abstracted by higher-level
+//! interfaces (see [`crate::ecs`]).
+
 use std::{ffi::CStr, mem};
 
 #[cfg(not(docsrs))]
@@ -142,6 +145,7 @@ impl Eq for ControlWord {}
 pub struct RobotMode(#[cfg(not(docsrs))] HAL_RobotMode);
 
 impl RobotMode {
+    /// Is the robot in autonomous mode, meaning the driver is not controlling?
     pub fn autonomous(&self) -> bool {
         #[cfg(not(docsrs))]
         {
@@ -153,6 +157,7 @@ impl RobotMode {
         }
     }
 
+    /// Is the robot in autonomous mode, meaning the driver is controlling?
     pub fn teleoperated(&self) -> bool {
         #[cfg(not(docsrs))]
         {
@@ -164,6 +169,7 @@ impl RobotMode {
         }
     }
 
+    /// Is the robot in utility mode?
     pub fn utility(&self) -> bool {
         #[cfg(not(docsrs))]
         {

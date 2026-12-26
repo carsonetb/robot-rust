@@ -36,6 +36,7 @@ use uom::typenum::*;
 
 use crate::prelude::*;
 
+#[allow(missing_docs)]
 pub mod revolution_per_second_squared_mod {
     unit! {
         system: uom::si;
@@ -45,6 +46,7 @@ pub mod revolution_per_second_squared_mod {
     }
 }
 
+#[allow(missing_docs)]
 pub mod revolution_per_second_cubed_mod {
     unit! {
         system: uom::si;
@@ -54,6 +56,7 @@ pub mod revolution_per_second_cubed_mod {
     }
 }
 
+#[allow(missing_docs)]
 pub mod rpm {
     unit! {
         system: uom::si;
@@ -79,6 +82,7 @@ macro_rules! define_unit_helpers {
             )?
         }
     ) => {
+        #[allow(missing_docs)]
         pub trait $TraitName {
             $(
                 fn $method(self) -> $RetType;
@@ -117,12 +121,16 @@ pub type Amps = ElectricCurrent;
 pub type Current = ElectricCurrent;
 /// Equivilant to [`ThermodynamicTemperature`].
 pub type Temperature = ThermodynamicTemperature;
+/// Equivilant to [`Area`].
 pub type LengthSquared = Area;
+/// Equivilant to [`ElectricalResistance`].
 pub type Ohms = ElectricalResistance;
 
+/// The motor velocity constant.
 pub type MotorVelocityConstant =
     Quantity<uom::si::ISQ<N2, N1, P2, P1, Z0, Z0, Z0>, uom::si::SI<f64>, f64>;
 
+/// The motor torque constant.
 pub type MotorTorqueConstant =
     Quantity<uom::si::ISQ<P2, P1, N2, N1, Z0, Z0, Z0>, uom::si::SI<f64>, f64>;
 
@@ -209,9 +217,12 @@ impl<D: ?Sized + Dimension, U: ?Sized + Units<f64>> AutoLog for Quantity<D, U, f
     }
 }
 
+/// Helper trait for linearizing angular values.
 pub trait LinearizeHelpers: Sized {
+    /// The linear type.
     type Output;
 
+    /// Convert self to a linear value around a spool with a radius.
     fn to_linear(&self, radius: Length) -> Self::Output;
 }
 
@@ -239,9 +250,12 @@ impl LinearizeHelpers for AngularAcceleration {
     }
 }
 
+/// Helper trait for angularizing linear values.
 pub trait AngularizeHelpers: Sized {
+    /// The angular type.
     type Output;
 
+    /// Convert self to an angular value around a spool with a radius.
     fn to_angular(&self, radius: Length) -> Self::Output;
 }
 

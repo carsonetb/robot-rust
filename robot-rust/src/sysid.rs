@@ -1,3 +1,7 @@
+//! Tools for performing system identification. See the
+//! [docs](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/system-identification/introduction.html)
+//! for more information.
+
 use std::{fmt::Display, marker::PhantomData};
 
 use autocxx::WithinUniquePtr;
@@ -7,6 +11,7 @@ use crate::ffi::sysid as ffi;
 use crate::units::*;
 
 /// Possible state of a SysId routine.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SysIdState {
     QuasistaticForward,
@@ -49,6 +54,7 @@ pub struct SysIdRoutineLog {
 }
 
 impl SysIdRoutineLog {
+    /// Create a new `SysIdRoutineLog`.
     pub fn new(log_name: &str) -> Self {
         Self {
             #[cfg(not(docsrs))]
@@ -86,13 +92,13 @@ impl SysIdRoutineLog {
     }
 }
 
+/// Logs data from a single motor during a [`SysIdRoutineLog`].
 pub struct SysIdMotorLog<'l> {
     #[cfg(not(docsrs))]
     log: cxx::UniquePtr<ffi::SysIdRoutineLog_MotorLog>,
     _phantom: PhantomData<&'l ffi::SysIdRoutineLog_MotorLog>,
 }
 
-/// Logs data from a single motor during a [`SysIdRoutineLog`].
 impl<'l> SysIdMotorLog<'l> {
     fn log_value(&mut self, name: &str, value: f64, unit: &str) -> &mut Self {
         #[cfg(not(docsrs))]

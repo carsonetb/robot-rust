@@ -1,3 +1,5 @@
+//! Contains all the math types you'll want to use.
+
 pub use super::control::*;
 pub use super::estimator::*;
 pub use super::kinematics::*;

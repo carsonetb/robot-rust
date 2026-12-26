@@ -8,6 +8,7 @@ use crate::logging::str_to_wpi;
 use crate::units::*;
 
 /// Type of alert to be sent to the driver station in the `alert` function.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AlertType {
     Warning,
@@ -45,9 +46,12 @@ pub fn alert(typ: AlertType, message: &str) {
     }
 }
 
-/// The type of match that the robot is part of.
+/// The type of match that the robot is part of, sent by the FMS.
+#[allow(missing_docs)]
 #[derive(Debug, Clone, Default)]
 pub enum MatchType {
+    /// Probably not using an FMS, and instead connected directly to a driver
+    /// station.
     #[default]
     None,
     Practice,
@@ -108,6 +112,7 @@ pub struct MatchState {
 }
 
 impl MatchState {
+    /// Get a match state from the driver staiton.
     pub fn get() -> Self {
         #[cfg(not(docsrs))]
         {
@@ -138,10 +143,14 @@ pub mod display {
     #[cfg(not(docsrs))]
     use super::ffi;
 
+    /// Driver station display mode.
     #[non_exhaustive]
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
     pub enum Mode {
+        /// Display line mode. This is the default display mode.
+        #[default]
         Line,
+        /// Raw ANSI text mode.
         RawAnsi,
     }
 
@@ -155,36 +164,69 @@ pub mod display {
         }
     }
 
+    /// Sets the display mode.
+    ///
+    /// [`Mode::Line`] is the default display mode. Setting [`Mode::Line`]
+    /// clears any pending display lines. Setting [`Mode::RawAnsi`] clears
+    /// the display.
     pub fn set_mode(mode: Mode) {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::SetMode(mode.to_ffi());
     }
 
+    /// Adds display data in line mode, keyed by an identifier that is not
+    /// displayed.
+    ///
+    /// Repeated calls with the same key before [`update_lines`] replace the
+    /// previous line. The key is used only to identify the line for
+    /// replacement and is not displayed. Empty or whitespace-only keys
+    /// always append a new line.
     pub fn add_keyed_line(key: &str, line: &str) {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddKeyedLine(key, line);
     }
 
+    /// Adds display data in line mode.
+    ///
+    /// Repeated calls with the same caption before [`update_lines`] replace the
+    /// previous line. The caption is displayed before the line contents,
+    /// separated by " : ". Empty or whitespace-only captions always append a
+    /// new line and are not displayed.
     pub fn add_data(caption: &str, line: &str) {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddData(caption, line);
     }
 
+    /// Adds an uncaptioned display line in line mode.
+    ///
+    /// This is equivilant to calling [`add_keyed_line`] with an empty key,
+    /// which always appends a new line.
     pub fn add_line(line: &str) {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::AddLine(line);
     }
 
+    /// Updates the display with all pending lines and clears the pending lines.
+    ///
+    /// Updates are sent at most once every 230ms. If called before 230ms has
+    /// elapsed since hte last update, the pending lines are cleared without
+    /// sending.
     pub fn update_lines() {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::UpdateLines();
     }
 
+    /// Writes ANSI text directly to the display in raw ANSI mode.
+    ///
+    /// This call is ignored unless the display is in raw ANSI mode.
     pub fn write_raw_ansi(data: &str) {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::WriteRawAnsi(data);
     }
 
+    /// Clears the display in raw ANSI mode.
+    ///
+    /// This call is ignored unless the display is in raw ANSI mode.
     pub fn clear_raw() {
         #[cfg(not(docsrs))]
         ffi::DriverStationDisplay::ClearRaw();
