@@ -1,5 +1,7 @@
 //! Human interface devices.
 
+use std::ops::Deref;
+
 use autocxx::WithinUniquePtr;
 use bevy_ecs::schedule::SystemCondition;
 use bevy_ecs::system::IntoSystem;
@@ -8,6 +10,277 @@ use crate::docsrs_optional;
 #[cfg(not(docsrs))]
 use crate::ffi;
 use crate::prelude::*;
+
+/// Represents a rumble output of the Joystick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum HIDRumbleType {
+    /// Left rumble motor. On most controllers, this is the low-frequency
+    /// motor.
+    LeftRumble,
+    /// Right rumble motor. On most controllers, this is the high-frequency
+    /// motor.
+    RightRumble,
+    /// Left trigger rumble motor, on controllers that have one.
+    LeftTriggerRumble,
+    /// Right trigger rumble motor, on controllers that have one.
+    RightTriggerRumble,
+}
+
+impl HIDRumbleType {
+    #[cfg(not(docsrs))]
+    pub(crate) fn to_ffi(self) -> ffi::GenericHID_RumbleType {
+        match self {
+            Self::LeftRumble => ffi::GenericHID_RumbleType::LEFT_RUMBLE,
+            Self::RightRumble => ffi::GenericHID_RumbleType::RIGHT_RUMBLE,
+            Self::LeftTriggerRumble => ffi::GenericHID_RumbleType::LEFT_TRIGGER_RUMBLE,
+            Self::RightTriggerRumble => ffi::GenericHID_RumbleType::RIGHT_TRIGGER_RUMBLE,
+        }
+    }
+}
+
+/// Represents the various outputs that an HID may support.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum HIDSupportedOutputs {
+    /// No outputs supported.
+    None,
+    /// Mono LED support.
+    MonoLED,
+    /// RGB LED support.
+    RGBLED,
+    /// Player LED support.
+    PlayerLED,
+    /// Rumble support.
+    Rumble,
+    /// Trigger rumble support.
+    TriggerRumble,
+}
+
+impl HIDSupportedOutputs {
+    pub(crate) fn from_ffi(ffi: ffi::GenericHID_SupportedOutputs) -> Self {
+        match ffi {
+            ffi::GenericHID_SupportedOutputs::NONE => Self::None,
+            ffi::GenericHID_SupportedOutputs::MONO_LED => Self::MonoLED,
+            ffi::GenericHID_SupportedOutputs::RGB_LED => Self::RGBLED,
+            ffi::GenericHID_SupportedOutputs::PLAYER_LED => Self::PlayerLED,
+            ffi::GenericHID_SupportedOutputs::RUMBLE => Self::Rumble,
+            ffi::GenericHID_SupportedOutputs::TRIGGER_RUMBLE => Self::TriggerRumble,
+        }
+    }
+}
+
+/// USB HID interface type.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum HIDType {
+    Unknown,
+    Standard,
+    Xbox360,
+    XboxOne,
+    PS3,
+    PS4,
+    PS5,
+    SwitchPro,
+    SwitchJoyconLeft,
+    SwitchJoyconRight,
+    SwitchJoyconPair,
+    Gamecube,
+    Steam,
+    /// Count of HID types.
+    Count,
+}
+
+impl HIDType {
+    #[cfg(not(docsrs))]
+    pub(crate) fn from_ffi(ffi: ffi::GenericHID_HIDType) -> Self {
+        match ffi {
+            ffi::GenericHID_HIDType::UNKNOWN => Self::Unknown,
+            ffi::GenericHID_HIDType::STANDARD => Self::Standard,
+            ffi::GenericHID_HIDType::XBOX_360 => Self::Xbox360,
+            ffi::GenericHID_HIDType::XBOX_ONE => Self::XboxOne,
+            ffi::GenericHID_HIDType::PS3 => Self::PS3,
+            ffi::GenericHID_HIDType::PS4 => Self::PS4,
+            ffi::GenericHID_HIDType::PS5 => Self::PS5,
+            ffi::GenericHID_HIDType::SWITCH_PRO => Self::SwitchPro,
+            ffi::GenericHID_HIDType::SWITCH_JOYCON_LEFT => Self::SwitchJoyconLeft,
+            ffi::GenericHID_HIDType::SWITCH_JOYCON_RIGHT => Self::SwitchJoyconRight,
+            ffi::GenericHID_HIDType::SWITCH_JOYCON_PAIR => Self::SwitchJoyconPair,
+            ffi::GenericHID_HIDType::GAMECUBE => Self::Gamecube,
+            ffi::GenericHID_HIDType::STEAM => Self::Steam,
+            ffi::GenericHID_HIDType::COUNT => Self::Count,
+        }
+    }
+}
+
+/// Handle input from standard HID devices connected to the Driver Station.
+///
+/// Each time a value is requested the most recent value is returned. There is a
+/// single class instance for each device and the mapping of ports to hardware
+/// buttons depends on the code in the Driver Station.
+pub struct GenericHID {
+    #[cfg(not(docsrs))]
+    hid: cxx::UniquePtr<ffi::GenericHID>,
+}
+
+impl GenericHID {
+    /// Get the button value (starting at button 1).
+    ///
+    /// The buttons are returned in a single 16 bit value with one bit
+    /// representing the state of each button. The appropriate button is
+    /// returned as a boolean value.
+    ///
+    /// This method returns true if the button is being held down at the time
+    /// that this method is being called.
+    pub fn raw_button(&self, button: i32) -> bool {
+        docsrs_optional! {{
+            self.hid.GetRawButton(autocxx::c_int(button))
+        }}
+    }
+
+    /// Whether the button was pressed since the last check. Button indexes
+    /// begin at 1.
+    ///
+    /// This method returns true if the button went from not pressed to held
+    /// down since the last time this method was called. This is useful if
+    /// you only want to call a function once when you press the button.
+    pub fn raw_button_pressed(&mut self, button: i32) -> bool {
+        docsrs_optional! {{
+            self.hid.pin_mut().GetRawButtonPressed(autocxx::c_int(button))
+        }}
+    }
+
+    /// Whether the button was released since the last check. Button indexes
+    /// begin at 1.
+    ///
+    /// This method returns true if the button went from pressed to not pressed
+    /// since the last time this method was called. This is useful if
+    /// you only want to call a function once when you release the button.
+    pub fn raw_button_released(&mut self, button: i32) -> bool {
+        docsrs_optional! {{
+            self.hid.pin_mut().GetRawButtonReleased(autocxx::c_int(button))
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied button is
+    /// pressed.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `GenericHID`,
+    /// for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(GenericHID);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(GenericHID::raw_button_trigger::<Wrapper>(3))
+    /// ```
+    pub fn raw_button_trigger<T: Deref<Target = Self> + 'static>(
+        button: i32,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.raw_button(button))
+        }}
+    }
+
+    /// Get the value of the axis.
+    pub fn raw_axis(&self, axis: i32) -> f64 {
+        docsrs_optional! {{
+            self.hid.GetRawAxis(autocxx::c_int(axis))
+        }}
+    }
+
+    /// Get the maximum index that can be supplied to a function like
+    /// [`GenericHID::raw_axis`].
+    pub fn axes_maximum_index(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetAxesMaximumIndex().0
+        }}
+    }
+
+    /// Get the number of axes for the HID.
+    pub fn axes_available(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetAxesAvailable().0
+        }}
+    }
+
+    /// Get the maximum index that can be supplied to a function like
+    /// [`GenericHID::raw_button`].
+    pub fn buttons_maximum_index(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetAxesMaximumIndex().0
+        }}
+    }
+
+    /// Get the number of buttons for the HID.
+    pub fn buttons_available(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetAxesAvailable().0
+        }}
+    }
+
+    /// Get if the HID is connected.
+    pub fn is_connected(&self) -> bool {
+        docsrs_optional! {{
+            self.hid.IsConnected()
+        }}
+    }
+
+    /// Get the type of the HID.
+    pub fn gamepad_type(&self) -> HIDType {
+        docsrs_optional! {{
+            HIDType::from_ffi(self.hid.GetGamepadType())
+        }}
+    }
+
+    /// Get the supported outputs of the HID.
+    pub fn supported_outputs(&self) -> HIDSupportedOutputs {
+        docsrs_optional! {{
+            HIDSupportedOutputs::from_ffi(self.hid.GetSupportedOutputs())
+        }}
+    }
+
+    /// Get the name of the HID.
+    pub fn name(&self) -> String {
+        docsrs_optional! {{
+            self.hid.GetName().to_string()
+        }}
+    }
+
+    /// Get the port number of the HID.
+    pub fn port(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetPort().0
+        }}
+    }
+
+    /// Sets the LEDs on the controller. If only mono is supported, the system
+    /// will use the highest value passed in.
+    pub fn set_leds(&mut self, r: i32, g: i32, b: i32) {
+        docsrs_optional! {{
+            self.hid.pin_mut().SetLeds(autocxx::c_int(r), autocxx::c_int(g), autocxx::c_int(b));
+        }}
+    }
+
+    /// Set the rumble output for the HID.
+    ///
+    /// The DS currently supports 4 rumble values: left rumble, right rumble,
+    /// left trigger rumble, and right trigger rumble.
+    pub fn set_rumble(&mut self, rumble_type: HIDRumbleType, value: f64) {
+        docsrs_optional! {{
+            self.hid.pin_mut().SetRumble(rumble_type.to_ffi(), value);
+        }}
+    }
+
+    /// Set the raw rumble for the HID.
+    ///
+    /// The DS currently supports 4 rumble ovalues: left rumble, right rumble,
+    /// left trigger rumble, and right trigger rumble.
+    pub fn set_raw_rumble(&mut self, rumble_type: HIDRumbleType, value: i32) {
+        docsrs_optional! {{
+            self.hid.pin_mut().SetRawRumble(rumble_type.to_ffi(), autocxx::c_int(value));
+        }}
+    }
+}
 
 /// Represents a digital btuton on a Gamepad.
 #[allow(missing_docs)]

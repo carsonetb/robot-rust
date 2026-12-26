@@ -39,6 +39,7 @@ pub use crate::units::revolution_per_second_squared_mod::revolution_per_second_s
 pub use crate::units::rpm::rpm;
 pub use crate::units::*;
 pub use bevy_ecs::prelude::{Component, Query};
+pub use bevy_ecs::schedule::IntoScheduleConfigs;
 pub use derive_more::{Deref, DerefMut};
 pub use frc_autolog_macro::AutoLog;
 #[allow(unused)]

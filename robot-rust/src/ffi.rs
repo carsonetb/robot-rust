@@ -32,6 +32,7 @@ autocxx::include_cpp! {
 
     #include "wpi/driverstation/MatchState.hpp"
     #include "wpi/driverstation/MatchType.hpp"
+    #include "wpi/driverstation/GenericHID.hpp"
     #include "wpi/driverstation/Joystick.hpp"
     #include "wpi/driverstation/Gamepad.hpp"
     #include "wpi/driverstation/XboxController.hpp"
@@ -54,6 +55,10 @@ autocxx::include_cpp! {
 
     safety!(unsafe)
 
+    generate!("wpi::GenericHID")
+    generate!("wpi::GenericHID_RumbleType")
+    generate!("wpi::GenericHID_SupportedOutputs")
+    generate!("wpi::GenericHID_HIDType")
     generate!("wpi::Joystick")
     generate!("wpi::Joystick_AxisType")
     generate!("wpi::Joystick_ButtonType")
@@ -145,8 +150,9 @@ pub use ffi::{
 pub use ffi::wpi::{
     CAN, CANPort, DriverStationDisplay, DriverStationDisplay_Mode, DualSenseController,
     DualSenseController_Axis, DualSenseController_Button, Gamepad, Gamepad_Axis, Gamepad_Button,
-    Joystick, Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, PWMMotorController,
-    Preferences, XboxController, XboxController_Axis, XboxController_Button,
+    GenericHID, GenericHID_HIDType, GenericHID_RumbleType, GenericHID_SupportedOutputs, Joystick,
+    Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, PWMMotorController, Preferences,
+    XboxController, XboxController_Axis, XboxController_Button,
 };
 
 pub use ffi::helpers::{

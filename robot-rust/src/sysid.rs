@@ -50,6 +50,7 @@ impl Display for SysIdState {
 /// (quasistatic and dynamic, forward and reverse) should have its own
 /// SysIdRoutineLog instance, with a unique log name.
 pub struct SysIdRoutineLog {
+    #[cfg(not(docsrs))]
     log: cxx::UniquePtr<ffi::SysIdRoutineLog>,
 }
 
@@ -96,7 +97,10 @@ impl SysIdRoutineLog {
 pub struct SysIdMotorLog<'l> {
     #[cfg(not(docsrs))]
     log: cxx::UniquePtr<ffi::SysIdRoutineLog_MotorLog>,
+    #[cfg(not(docsrs))]
     _phantom: PhantomData<&'l ffi::SysIdRoutineLog_MotorLog>,
+    #[cfg(docsrs)]
+    _phantom: PhantomData<&'l bool>,
 }
 
 impl<'l> SysIdMotorLog<'l> {
