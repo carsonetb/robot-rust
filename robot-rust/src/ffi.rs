@@ -29,6 +29,7 @@ autocxx::include_cpp! {
     #include "wpi/hal/simulation/MockHooks.h"
     #include "wpi/hal/simulation/DriverStationData.h"
     #include "wpi/hal/DriverStation.h"
+    #include "wpi/hal/UsageReporting.hpp"
 
     #include "wpi/driverstation/MatchState.hpp"
     #include "wpi/driverstation/MatchType.hpp"
@@ -126,6 +127,11 @@ autocxx::include_cpp! {
     generate!("HAL_RefreshDSData")
     generate!("HAL_GetJoystickAxes")
 
+    generate!("HAL_ReportUsage")
+    generate!("HAL_PublishCanVersion")
+    generate!("HAL_PublishVersion")
+    generate!("HAL_PublishWpilibVersion")
+
     generate!("wpi::Preferences")
 
     generate!("wpi::sysid::State")
@@ -148,7 +154,8 @@ pub mod sim {
 }
 pub use ffi::{
     HAL_CANMessage, HAL_CANReceiveMessage, HAL_GetJoystickAxes, HAL_JoystickAxes,
-    HAL_JoystickButtons, HAL_JoystickPOVs, HAL_RefreshDSData,
+    HAL_JoystickButtons, HAL_JoystickPOVs, HAL_PublishCanVersion1, HAL_PublishVersion1,
+    HAL_PublishWpilibVersion1, HAL_RefreshDSData, HAL_ReportUsage1,
 };
 
 pub use ffi::wpi::{

@@ -9,7 +9,7 @@ use bevy_ecs::system::{ScheduleSystem, SystemParam};
 use derive_more::Display;
 use num_enum::TryFromPrimitive;
 
-use crate::commands::CommandInternal;
+use crate::commands::{CommandInternal, command_system};
 #[cfg(feature = "ctre")]
 use crate::ffi;
 use crate::prelude::*;
@@ -396,6 +396,18 @@ impl<R: SimRuntime> State<R> {
             warn!("Use state.set_runtime(BasicRuntime) for a basic simulation runtime.")
         }
 
+        #[cfg(not(feature = "no_reporting"))]
+        {
+            hal::report_usage("Language", "Rust");
+            hal::report_usage("Framework", "Robot-Rust");
+            if let Err(err) = hal::publish_version("Robot-Rust", env!("CARGO_PKG_VERSION")) {
+                error!("Unable to publish robot-rust version to FMS! {err}");
+            }
+            if let Err(err) = hal::publish_wpilib_version(crate::WPILIB_VERSION) {
+                error!("Unable to publish wpilib version to FMS! {err}");
+            }
+        }
+
         debug!("Run user init code.");
         self.world.run_schedule(Init);
 
@@ -648,33 +660,4 @@ impl<'w, C: 'static> CommandSettings<'w, C> {
         );
         self
     }
-}
-
-#[derive(Default)]
-struct CommandSystemData {
-    was_enabled: bool,
-}
-
-fn command_system<C: 'static>(world: &mut World, mut data: Local<CommandSystemData>) {
-    let mut command = world.non_send_mut::<CommandInternal<C>>();
-    let enabled = command.enabled();
-    // println!("{} {enabled}", std::any::type_name::<C>());
-
-    if command.just_started {
-        command.just_started = false;
-    }
-    if command.just_ended {
-        command.just_ended = false;
-    }
-
-    if enabled && !data.was_enabled {
-        // println!("Just started");
-        command.just_started = true;
-    }
-    if !enabled && data.was_enabled {
-        // println!("Just ended");
-        command.just_ended = true;
-    }
-
-    data.was_enabled = enabled;
 }

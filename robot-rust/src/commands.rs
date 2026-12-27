@@ -3,7 +3,7 @@
 
 use std::marker::PhantomData;
 
-use bevy_ecs::world::World;
+use bevy_ecs::{system::Local, world::World};
 
 use crate::{
     ecs::{CommandSettings, CompoundCommandsPeriodic},
@@ -114,6 +114,35 @@ impl<T> AnyCommand for CommandInternal<T> {
     fn just_started(&self) -> bool {
         self.just_started()
     }
+}
+
+#[derive(Default)]
+pub(crate) struct CommandSystemData {
+    was_enabled: bool,
+}
+
+pub(crate) fn command_system<C: 'static>(world: &mut World, mut data: Local<CommandSystemData>) {
+    let mut command = world.non_send_mut::<CommandInternal<C>>();
+    let enabled = command.enabled();
+    // println!("{} {enabled}", std::any::type_name::<C>());
+
+    if command.just_started {
+        command.just_started = false;
+    }
+    if command.just_ended {
+        command.just_ended = false;
+    }
+
+    if enabled && !data.was_enabled {
+        // println!("Just started");
+        command.just_started = true;
+    }
+    if !enabled && data.was_enabled {
+        // println!("Just ended");
+        command.just_ended = true;
+    }
+
+    data.was_enabled = enabled;
 }
 
 /// Behavior for a [CompoundCommand].

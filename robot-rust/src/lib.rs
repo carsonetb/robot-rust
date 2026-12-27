@@ -65,6 +65,9 @@ pub mod sim;
 pub mod sysid;
 pub mod units;
 
+/// The current version of WPILib.
+pub const WPILIB_VERSION: &'static str = "2027.1-1.0-beta";
+
 macro_rules! docsrs_optional {
     {$item:block} => {
         #[cfg(not(docsrs))]

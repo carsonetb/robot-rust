@@ -2,7 +2,7 @@
 //! functions shouldn't be used in user code and are abstracted by higher-level
 //! interfaces (see [`crate::ecs`]).
 
-use std::{ffi::CStr, mem};
+use std::{ffi::CStr, fmt::Display, mem};
 
 #[cfg(not(docsrs))]
 use crate::ffi::*;
@@ -36,6 +36,12 @@ impl HALError {
     #[cfg(not(docsrs))]
     pub(crate) fn new_with<T>(code: i32, with: T) -> Result<T, Self> {
         Self::new(code).map(|_| with)
+    }
+}
+
+impl Display for HALError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Error code {}: {}", self.code, self.message)
     }
 }
 
@@ -322,4 +328,37 @@ pub fn get_alliance() -> Result<i32, HALError> {
     {
         unimplemented!("stub")
     }
+}
+
+/// Reports usage of a resource of interest. Repeated calls for the same
+/// resource name replace the previous report.
+///
+/// Language=Rust and Framework=robot-rust are automatically reported.
+pub fn report_usage(resource: &str, data: &str) {
+    HAL_ReportUsage1(resource, data);
+}
+
+/// Reports usage of a resource of interest. Repeated calls for the same
+/// resource name replace the previous report.
+pub fn report_usage_instance(resource: &str, instance: usize, data: &str) {
+    HAL_ReportUsage1(format!("{resource}[{instance}]"), data);
+}
+
+/// Publishes a version for a device on a CAN bus.
+pub fn publish_can_version(
+    bus: u8,
+    device: u32,
+    name: &str,
+    version: &str,
+) -> Result<(), HALError> {
+    HALError::new(HAL_PublishCanVersion1(bus, device, name, version))
+}
+
+/// Publishes a version without a bus or device identifier.
+pub fn publish_version(name: &str, version: &str) -> Result<(), HALError> {
+    HALError::new(HAL_PublishVersion1(name, version))
+}
+
+pub(crate) fn publish_wpilib_version(version: &str) -> Result<(), HALError> {
+    HALError::new(HAL_PublishWpilibVersion1(version))
 }

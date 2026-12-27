@@ -43,6 +43,7 @@ rev = []
 limelight = []
 experimental = []
 public_ffi = []
+no_reporting = []
 
 # [profile.dev]
 # debug = true
