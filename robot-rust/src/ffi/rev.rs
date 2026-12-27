@@ -16,6 +16,8 @@ autocxx::include_cpp! {
 
     safety!(unsafe)
 
+    name!(rev_ffi)
+
     generate!("rev::spark::SparkMax")
     block_constructors!("rev::spark::SparkMax")
     generate!("rev::spark::SparkRelativeEncoder")
@@ -41,7 +43,6 @@ autocxx::include_cpp! {
     generate!("rev_helpers::spark::create")
     generate!("rev_helpers::spark::set")
     generate!("rev_helpers::spark::set_voltage")
-    generate!("rev_helpers::spark::disable")
     generate!("rev_helpers::spark::stop")
     generate!("rev_helpers::spark::get")
     generate!("rev_helpers::spark::get_encoder")
@@ -50,21 +51,6 @@ autocxx::include_cpp! {
     generate!("rev_helpers::spark::get_bus_voltage")
     generate!("rev_helpers::spark::get_output_current")
     generate!("rev_helpers::spark::get_motor_temperature")
-    generate!("rev_helpers::spark::configure")
-
-    generate!("rev_helpers::spark::config_create")
-    generate!("rev_helpers::spark::config_delete")
-    generate!("rev_helpers::spark::config_neo")
-    generate!("rev_helpers::spark::config_neo_2")
-    generate!("rev_helpers::spark::config_neo_550")
-    generate!("rev_helpers::spark::config_vortex")
-    generate!("rev_helpers::spark::config_ctre_minion")
-    generate!("rev_helpers::spark::apply_absolute_encoder")
-    generate!("rev_helpers::spark::apply_analog_sensor")
-    generate!("rev_helpers::spark::apply_encoder")
-    generate!("rev_helpers::spark::apply_closed_loop")
-    generate!("rev_helpers::spark::apply_inverted")
-    generate!("rev_helpers::spark::apply_idle_mode")
 
     generate!("rev_helpers::spark::get_position")
     generate!("rev_helpers::spark::get_velocity")
@@ -74,17 +60,15 @@ autocxx::include_cpp! {
     generate!("rev_helpers::spark::absolute_get_velocity")
 }
 
-pub use ffi::rev::spark::{
+pub use rev_ffi::rev::spark::{
     AbsoluteEncoderConfig, AnalogSensorConfig, ClosedLoopConfig, ClosedLoopSlot, EncoderConfig,
     FeedbackSensor, LimitSwitchConfig, SignalsConfig, SoftLimitConfig, SparkAbsoluteEncoder,
     SparkMax, SparkRelativeEncoder,
 };
-pub use ffi::rev::{PersistMode, REVLibError, ResetMode};
-pub use ffi::rev_helpers::spark::{
-    SparkConfigWrapper, absolute_get_position, absolute_get_velocity, apply_absolute_encoder,
-    apply_analog_sensor, apply_closed_loop, apply_encoder, apply_idle_mode, apply_inverted,
-    config_create, config_ctre_minion, config_delete, config_neo, config_neo_2, config_neo_550,
-    config_vortex, configure, create as sparkmax_create, disable, get, get_absolute_encoder,
-    get_applied_output, get_bus_voltage, get_encoder, get_motor_temperature, get_output_current,
-    get_position, get_velocity, set, set_position, set_voltage, stop,
+pub use rev_ffi::rev::{PersistMode, REVLibError, ResetMode};
+pub use rev_ffi::rev_helpers::spark::{
+    absolute_get_position, absolute_get_velocity, create as sparkmax_create, get,
+    get_absolute_encoder, get_applied_output, get_bus_voltage, get_encoder, get_motor_temperature,
+    get_output_current, get_position, get_velocity, set, set_position, set_voltage, stop,
 };
+pub use rev_ffi::wpi::CANPort;

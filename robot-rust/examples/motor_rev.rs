@@ -1,3 +1,4 @@
+use robot_rust::can::CANPort;
 use robot_rust::prelude::*;
 use robot_rust::rev::prelude::*;
 
@@ -11,7 +12,7 @@ fn spin(mut motor: ResourceMut<MyMotor>) {
 fn main() {
     let mut state: State = State::new().unwrap();
 
-    state.insert_resource(MyMotor(SparkMax::new(1, MotorType::Brushless)));
+    state.insert_resource(MyMotor(SparkMax::new(CANPort::S0, 1, MotorType::Brushless)));
 
     state.add_systems(TeleopPeriodic, spin);
 

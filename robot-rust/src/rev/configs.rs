@@ -6,103 +6,103 @@ use crate::prelude::*;
 
 use super::enums::*;
 
-pub struct SparkBaseConfig {
-    pub(crate) conf: *mut ffi::rev::SparkConfigWrapper,
-}
-
-impl SparkBaseConfig {
-    pub fn new() -> Self {
-        Self {
-            conf: ffi::rev::config_create(),
-        }
-    }
-
-    pub fn neo() -> Self {
-        Self {
-            conf: ffi::rev::config_neo(),
-        }
-    }
-
-    pub fn neo_2() -> Self {
-        Self {
-            conf: ffi::rev::config_neo_2(),
-        }
-    }
-
-    pub fn neo_550() -> Self {
-        Self {
-            conf: ffi::rev::config_neo_550(),
-        }
-    }
-
-    pub fn vortex() -> Self {
-        Self {
-            conf: ffi::rev::config_vortex(),
-        }
-    }
-
-    pub fn ctre_minion() -> Self {
-        Self {
-            conf: ffi::rev::config_ctre_minion(),
-        }
-    }
-
-    pub fn with_absolute_encoder(self, mut config: AbsoluteEncoderConfig) -> Self {
-        unsafe {
-            ffi::rev::apply_absolute_encoder(self.conf, config.conf.pin_mut());
-        }
-        self
-    }
-
-    pub fn with_analog_sensor(self, mut config: AnalogSensorConfig) -> Self {
-        unsafe {
-            ffi::rev::apply_analog_sensor(self.conf, config.conf.pin_mut());
-        }
-        self
-    }
-
-    pub fn with_encoder(self, mut config: EncoderConfig) -> Self {
-        unsafe {
-            ffi::rev::apply_encoder(self.conf, config.conf.pin_mut());
-        }
-        self
-    }
-
-    pub fn with_closed_loop(self, mut config: ClosedLoopConfig) -> Self {
-        unsafe {
-            ffi::rev::apply_closed_loop(self.conf, config.conf.pin_mut());
-        }
-        self
-    }
-
-    pub fn with_inverted(self, inverted: bool) -> Self {
-        unsafe {
-            ffi::rev::apply_inverted(self.conf, inverted);
-        }
-        self
-    }
-
-    pub fn with_idle_mode(self, mode: IdleMode) -> Self {
-        unsafe {
-            ffi::rev::apply_idle_mode(self.conf, mode as u32);
-        }
-        self
-    }
-}
-
-impl Default for SparkBaseConfig {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Drop for SparkBaseConfig {
-    fn drop(&mut self) {
-        unsafe {
-            ffi::rev::config_delete(self.conf);
-        }
-    }
-}
+// pub struct SparkBaseConfig {
+//     pub(crate) conf: *mut ffi::rev::SparkConfigWrapper,
+// }
+//
+// impl SparkBaseConfig {
+//     pub fn new() -> Self {
+//         Self {
+//             conf: ffi::rev::config_create(),
+//         }
+//     }
+//
+//     pub fn neo() -> Self {
+//         Self {
+//             conf: ffi::rev::config_neo(),
+//         }
+//     }
+//
+//     pub fn neo_2() -> Self {
+//         Self {
+//             conf: ffi::rev::config_neo_2(),
+//         }
+//     }
+//
+//     pub fn neo_550() -> Self {
+//         Self {
+//             conf: ffi::rev::config_neo_550(),
+//         }
+//     }
+//
+//     pub fn vortex() -> Self {
+//         Self {
+//             conf: ffi::rev::config_vortex(),
+//         }
+//     }
+//
+//     pub fn ctre_minion() -> Self {
+//         Self {
+//             conf: ffi::rev::config_ctre_minion(),
+//         }
+//     }
+//
+//     pub fn with_absolute_encoder(self, mut config: AbsoluteEncoderConfig) ->
+// Self {         unsafe {
+//             ffi::rev::apply_absolute_encoder(self.conf,
+// config.conf.pin_mut());         }
+//         self
+//     }
+//
+//     pub fn with_analog_sensor(self, mut config: AnalogSensorConfig) -> Self {
+//         unsafe {
+//             ffi::rev::apply_analog_sensor(self.conf, config.conf.pin_mut());
+//         }
+//         self
+//     }
+//
+//     pub fn with_encoder(self, mut config: EncoderConfig) -> Self {
+//         unsafe {
+//             ffi::rev::apply_encoder(self.conf, config.conf.pin_mut());
+//         }
+//         self
+//     }
+//
+//     pub fn with_closed_loop(self, mut config: ClosedLoopConfig) -> Self {
+//         unsafe {
+//             ffi::rev::apply_closed_loop(self.conf, config.conf.pin_mut());
+//         }
+//         self
+//     }
+//
+//     pub fn with_inverted(self, inverted: bool) -> Self {
+//         unsafe {
+//             ffi::rev::apply_inverted(self.conf, inverted);
+//         }
+//         self
+//     }
+//
+//     pub fn with_idle_mode(self, mode: IdleMode) -> Self {
+//         unsafe {
+//             ffi::rev::apply_idle_mode(self.conf, mode as u32);
+//         }
+//         self
+//     }
+// }
+//
+// impl Default for SparkBaseConfig {
+//     fn default() -> Self {
+//         Self::new()
+//     }
+// }
+//
+// impl Drop for SparkBaseConfig {
+//     fn drop(&mut self) {
+//         unsafe {
+//             ffi::rev::config_delete(self.conf);
+//         }
+//     }
+// }
 
 pub struct AbsoluteEncoderConfig {
     conf: cxx::UniquePtr<ffi::rev::AbsoluteEncoderConfig>,
@@ -138,16 +138,6 @@ impl AbsoluteEncoderConfig {
         self
     }
 
-    pub fn with_position_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().PositionConversionFactor(factor);
-        self
-    }
-
-    pub fn with_velocity_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().VelocityConversionFactor(factor);
-        self
-    }
-
     pub fn with_zero_offset(mut self, offset: f64) -> Self {
         self.conf.pin_mut().ZeroOffset(offset);
         self
@@ -165,11 +155,6 @@ impl AbsoluteEncoderConfig {
 
     pub fn with_end_pulse(mut self, pulse: Time) -> Self {
         self.conf.pin_mut().EndPulseUs(pulse.get::<microsecond>());
-        self
-    }
-
-    pub fn with_zero_centered(mut self, value: bool) -> Self {
-        self.conf.pin_mut().ZeroCentered(value);
         self
     }
 }
@@ -193,16 +178,6 @@ impl AnalogSensorConfig {
 
     pub fn with_inverted(mut self, inverted: bool) -> Self {
         self.conf.pin_mut().Inverted(inverted);
-        self
-    }
-
-    pub fn with_position_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().PositionConversionFactor(factor);
-        self
-    }
-
-    pub fn with_velocity_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().VelocityConversionFactor(factor);
         self
     }
 }
@@ -238,16 +213,6 @@ impl EncoderConfig {
         self
     }
 
-    pub fn with_position_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().PositionConversionFactor(factor);
-        self
-    }
-
-    pub fn with_velocity_conversion_factor(mut self, factor: f64) -> Self {
-        self.conf.pin_mut().VelocityConversionFactor(factor);
-        self
-    }
-
     pub fn with_quadrature_average_depth(mut self, depth: i32) -> Self {
         self.conf.pin_mut().QuadratureAverageDepth(c_int(depth));
         self
@@ -257,16 +222,6 @@ impl EncoderConfig {
         self.conf
             .pin_mut()
             .QuadratureMeasurementPeriod(c_int(period_ms));
-        self
-    }
-
-    pub fn with_uvw_average_depth(mut self, depth: i32) -> Self {
-        self.conf.pin_mut().UvwAverageDepth(c_int(depth));
-        self
-    }
-
-    pub fn with_uvw_measurement_period(mut self, period_ms: i32) -> Self {
-        self.conf.pin_mut().UvwMeasurementPeriod(c_int(period_ms));
         self
     }
 }

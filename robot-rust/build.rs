@@ -6,6 +6,7 @@ use std::{env, fs};
 use miette::Context;
 
 const CTRE_VERSION: &str = "27.0.0-beta-1";
+const REVLIB_VERSION: &str = "2027.0.0-beta-1";
 
 const SO_TARGET_DIR: &str = "libraries/linux/systemcore/shared";
 const CORE_INCLUDES: &[&str] = &[
@@ -30,7 +31,15 @@ const CTRE_INCLUDES: &[&str] = &[
     "include/ctre/wpiapi",
 ];
 #[cfg(feature = "rev")]
-const REV_INCLUDES: &[&str] = &[];
+const REV_INCLUDES: &[&str] = &[
+    "include/wpilibc",
+    "include/wpimath",
+    "include/wpinet",
+    "include/wpiutil",
+    "include/firstparty",
+    "include/rev/driver",
+    "include/rev/cpp",
+];
 
 #[allow(unused)]
 fn download(url: &str, so: &str, extension: &str) {
@@ -122,8 +131,6 @@ fn build_autocxx(
         .extra_clang_args(&clang_args)
         .build()
         .with_context(|| format!("While building c++ for {lib}"))?;
-    #[cfg(feature = "rev")]
-    builder.file("include/firstparty/rev_helpers.cpp");
     builder
         .flag_if_supported("-std=c++23")
         .flag_if_supported("-Wno-deprecated-declarations")
@@ -276,28 +283,28 @@ fn main() -> miette::Result<()> {
     {
         download(
             &format!(
-                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibWpiBackendDriver/2026.0.5/RevLibWpiBackendDriver-2026.0.5-{classifier}.zip"
+                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibWpiBackendDriver/{REVLIB_VERSION}/RevLibWpiBackendDriver-{REVLIB_VERSION}-{classifier}.zip"
             ),
             &format!("libREVLibWpi.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibBackendDriver/2026.0.5/RevLibBackendDriver-2026.0.5-{classifier}.zip"
+                "https://maven.revrobotics.com/com/revrobotics/frc/RevLibBackendDriver/{REVLIB_VERSION}/RevLibBackendDriver-{REVLIB_VERSION}-{classifier}.zip"
             ),
             &format!("libBackendDriver.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-driver/2026.0.5/REVLib-driver-2026.0.5-{classifier}.zip"
+                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-driver/{REVLIB_VERSION}/REVLib-driver-{REVLIB_VERSION}-{classifier}.zip"
             ),
             &format!("libREVLibDriver.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-cpp/2026.0.5/REVLib-cpp-2026.0.5-{classifier}.zip"
+                "https://maven.revrobotics.com/com/revrobotics/frc/REVLib-cpp/{REVLIB_VERSION}/REVLib-cpp-{REVLIB_VERSION}-{classifier}.zip"
             ),
             &format!("libREVLib.{extension}"),
             extension,

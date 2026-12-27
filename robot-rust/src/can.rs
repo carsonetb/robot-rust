@@ -107,4 +107,38 @@ impl CANPort {
             CANPort::D19 => ffi::CANPort::CAN_D19,
         }
     }
+
+    #[allow(unused)]
+    #[cfg(not(docsrs))]
+    #[cfg(feature = "rev")]
+    pub(crate) fn to_rev_ffi(self) -> ffi::rev::CANPort {
+        #[cfg(not(docsrs))]
+        match self {
+            CANPort::S0 => ffi::rev::CANPort::CAN_S0,
+            CANPort::S1 => ffi::rev::CANPort::CAN_S1,
+            CANPort::S2 => ffi::rev::CANPort::CAN_S2,
+            CANPort::S3 => ffi::rev::CANPort::CAN_S3,
+            CANPort::S4 => ffi::rev::CANPort::CAN_S4,
+            CANPort::D0 => ffi::rev::CANPort::CAN_D0,
+            CANPort::D1 => ffi::rev::CANPort::CAN_D1,
+            CANPort::D2 => ffi::rev::CANPort::CAN_D2,
+            CANPort::D3 => ffi::rev::CANPort::CAN_D3,
+            CANPort::D4 => ffi::rev::CANPort::CAN_D4,
+            CANPort::D5 => ffi::rev::CANPort::CAN_D5,
+            CANPort::D6 => ffi::rev::CANPort::CAN_D6,
+            CANPort::D7 => ffi::rev::CANPort::CAN_D7,
+            CANPort::D8 => ffi::rev::CANPort::CAN_D8,
+            CANPort::D9 => ffi::rev::CANPort::CAN_D9,
+            CANPort::D10 => ffi::rev::CANPort::CAN_D10,
+            CANPort::D11 => ffi::rev::CANPort::CAN_D11,
+            CANPort::D12 => ffi::rev::CANPort::CAN_D12,
+            CANPort::D13 => ffi::rev::CANPort::CAN_D13,
+            CANPort::D14 => ffi::rev::CANPort::CAN_D14,
+            CANPort::D15 => ffi::rev::CANPort::CAN_D15,
+            CANPort::D16 => ffi::rev::CANPort::CAN_D16,
+            CANPort::D17 => ffi::rev::CANPort::CAN_D17,
+            CANPort::D18 => ffi::rev::CANPort::CAN_D18,
+            CANPort::D19 => ffi::rev::CANPort::CAN_D19,
+        }
+    }
 }

@@ -1,10 +1,13 @@
+#![cfg(not(docsrs))]
+#![allow(missing_docs)]
+
 use autocxx::c_int;
 use std::pin::Pin;
 
+use crate::can::CANPort;
 use crate::ffi;
 use crate::prelude::*;
 
-use configs::SparkBaseConfig;
 use enums::*;
 
 pub mod configs;
@@ -16,22 +19,26 @@ pub struct SparkMax {
 }
 
 impl SparkMax {
-    pub fn new(id: i32, motor_type: MotorType) -> Self {
+    pub fn new(port: CANPort, id: i32, motor_type: MotorType) -> Self {
         Self {
-            spark: ffi::rev::sparkmax_create(c_int(id), c_int(motor_type as i32)),
+            spark: ffi::rev::sparkmax_create(
+                port.to_rev_ffi(),
+                c_int(id),
+                c_int(motor_type as i32),
+            ),
         }
     }
 
-    pub fn configure(&mut self, config: SparkBaseConfig, reset: ResetMode, persist: PersistMode) {
-        unsafe {
-            ffi::rev::configure(
-                self.spark.pin_mut(),
-                config.conf,
-                reset.to_ffi(),
-                persist.to_ffi(),
-            );
-        }
-    }
+    // pub fn configure(&mut self, config: SparkBaseConfig, reset: ResetMode,
+    // persist: PersistMode) {     unsafe {
+    //         ffi::rev::configure(
+    //             self.spark.pin_mut(),
+    //             config.conf,
+    //             reset.to_ffi(),
+    //             persist.to_ffi(),
+    //         );
+    //     }
+    // }
 
     pub fn get_encoder(&'_ mut self) -> SparkRelativeEncoder<'_> {
         SparkRelativeEncoder::new(ffi::rev::get_encoder(self.spark.pin_mut()))
@@ -47,10 +54,6 @@ impl SparkMax {
 
     pub fn set_voltage(&mut self, voltage: Voltage) {
         ffi::rev::set_voltage(self.spark.pin_mut(), voltage.get::<volt>());
-    }
-
-    pub fn disable(&mut self) {
-        ffi::rev::disable(self.spark.pin_mut());
     }
 
     pub fn stop(&mut self) {
@@ -100,14 +103,8 @@ impl<'spark> SparkRelativeEncoder<'spark> {
     }
 
     pub fn set_position(&mut self, position: Angle) -> Result<(), REVLibError> {
-        let err = REVLibError::from_ffi(ffi::rev::set_position(
-            self.enc.as_mut(),
-            position.get::<revolution>(),
-        ));
-        match err {
-            REVLibError::Ok => Ok(()),
-            _ => Err(err),
-        }
+        let _ = ffi::rev::set_position(self.enc.as_mut(), position.get::<revolution>());
+        Ok(())
     }
 }
 

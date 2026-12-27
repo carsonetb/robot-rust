@@ -1,5 +1,4 @@
 use num_derive::FromPrimitive;
-use num_traits::FromPrimitive;
 
 use crate::ffi;
 
@@ -61,6 +60,7 @@ pub enum ResetMode {
 }
 
 impl ResetMode {
+    #[allow(unused)]
     pub(crate) fn to_ffi(self) -> ffi::rev::ResetMode {
         match self {
             Self::NoResetSafeParameters => ffi::rev::ResetMode::kNoResetSafeParameters,
@@ -76,6 +76,7 @@ pub enum PersistMode {
 }
 
 impl PersistMode {
+    #[allow(unused)]
     pub(crate) fn to_ffi(self) -> ffi::rev::PersistMode {
         match self {
             Self::NoPersistParameters => ffi::rev::PersistMode::kNoPersistParameters,
@@ -121,8 +122,8 @@ pub enum REVLibError {
     CannotPersistParametersWhileEnabled = 26,
 }
 
-impl REVLibError {
-    pub(crate) fn from_ffi(ffi: ffi::rev::REVLibError) -> Self {
-        Self::from_i32(ffi as i32).unwrap()
-    }
-}
+// impl REVLibError {
+//     pub(crate) fn from_ffi(ffi: ffi::rev::REVLibError) -> Self {
+//         Self::from_i32(ffi as i32).unwrap()
+//     }
+// }

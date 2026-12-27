@@ -1,32 +1,28 @@
 #pragma once
 
 #include <memory>
-#include "rev/ConfigureTypes.h"
 #include "rev/REVLibError.h"
 #include "rev/SparkAbsoluteEncoder.h"
 #include "rev/SparkLowLevel.h"
 #include "rev/SparkMax.h"
 #include "rev/SparkRelativeEncoder.h"
-#include "units/voltage.h"
+#include "wpi/hardware/bus/CANPort.hpp"
+#include "wpi/units/voltage.hpp"
 
 namespace rev_helpers {
 
 namespace spark {
 
-inline std::unique_ptr<rev::spark::SparkMax> create(int can_id, int motor_type) {
-    return std::make_unique<rev::spark::SparkMax>(rev::spark::SparkMax(can_id, rev::spark::SparkLowLevel::MotorType{motor_type}));
+inline std::unique_ptr<rev::spark::SparkMax> create(wpi::CANPort can_id, int device, int motor_type) {
+    return std::make_unique<rev::spark::SparkMax>(can_id, device, rev::spark::SparkLowLevel::MotorType{motor_type});
 }
 
 inline void set(rev::spark::SparkMax& spark, double speed) {
-    spark.Set(speed);
+    spark.SetThrottle(speed);
 }
 
 inline void set_voltage(rev::spark::SparkMax& spark, double voltage) {
-    spark.SetVoltage(units::voltage::volt_t{voltage});
-}
-
-inline void disable(rev::spark::SparkMax& spark) {
-    spark.Disable();
+    spark.SetVoltage(wpi::units::voltage::volt_t{voltage});
 }
 
 inline void stop(rev::spark::SparkMax& spark) {
@@ -34,7 +30,7 @@ inline void stop(rev::spark::SparkMax& spark) {
 }
 
 inline double get(rev::spark::SparkMax& spark) {
-    return spark.Get();
+    return spark.GetThrottle();
 }
 
 inline rev::spark::SparkRelativeEncoder& get_encoder(rev::spark::SparkMax& spark) {
@@ -46,27 +42,27 @@ inline rev::spark::SparkAbsoluteEncoder& get_absolute_encoder(rev::spark::SparkM
 }
 
 inline double get_applied_output(rev::spark::SparkMax& spark) {
-    return spark.GetAppliedOutput();
+    return spark.GetAppliedOutput().Get();
 }
 
 inline double get_bus_voltage(rev::spark::SparkMax& spark) {
-    return spark.GetBusVoltage();
+    return spark.GetBusVoltage().Get();
 }
 
 inline double get_output_current(rev::spark::SparkMax& spark) {
-    return spark.GetOutputCurrent();
+    return spark.GetOutputCurrent().Get();
 }
 
 inline double get_motor_temperature(rev::spark::SparkMax& spark) {
-    return spark.GetMotorTemperature();
+    return spark.GetMotorTemperature().Get();
 }
 
 inline double get_position(rev::spark::SparkRelativeEncoder& enc) {
-    return enc.GetPosition();
+    return enc.GetPosition().Get();
 }
 
 inline double get_velocity(rev::spark::SparkRelativeEncoder& enc) {
-    return enc.GetVelocity();
+    return enc.GetVelocity().Get();
 }
 
 inline rev::REVLibError set_position(rev::spark::SparkRelativeEncoder& enc, double position) {
@@ -74,30 +70,12 @@ inline rev::REVLibError set_position(rev::spark::SparkRelativeEncoder& enc, doub
 }
 
 inline double absolute_get_position(rev::spark::SparkAbsoluteEncoder& enc) {
-    return enc.GetPosition();
+    return enc.GetPosition().Get();
 }
 
 inline double absolute_get_velocity(rev::spark::SparkAbsoluteEncoder& enc) {
-    return enc.GetVelocity();
+    return enc.GetVelocity().Get();
 }
-
-struct SparkConfigWrapper;
-
-void configure(rev::spark::SparkMax& motor, SparkConfigWrapper* config, rev::ResetMode reset, rev::PersistMode persist);
-
-SparkConfigWrapper* config_create();
-void config_delete(SparkConfigWrapper* config);
-SparkConfigWrapper* config_neo();
-SparkConfigWrapper* config_neo_2();
-SparkConfigWrapper* config_neo_550();
-SparkConfigWrapper* config_vortex();
-SparkConfigWrapper* config_ctre_minion();
-void apply_absolute_encoder(SparkConfigWrapper* wrapper, rev::spark::AbsoluteEncoderConfig& config);
-void apply_analog_sensor(SparkConfigWrapper* wrapper, rev::spark::AnalogSensorConfig& config);
-void apply_encoder(SparkConfigWrapper* wrapper, rev::spark::EncoderConfig& config);
-void apply_closed_loop(SparkConfigWrapper* wrapper, rev::spark::ClosedLoopConfig& config);
-void apply_inverted(SparkConfigWrapper* wrapper, bool inverted);
-void apply_idle_mode(SparkConfigWrapper* wrapper, uint32_t mode);
 
 }
 
