@@ -13,6 +13,9 @@ echo "-Irobot-rust/include/wpilibc" >> compile_flags.txt
 echo "-Irobot-rust/include/wpimath" >> compile_flags.txt
 echo "-Irobot-rust/include/wpinet" >> compile_flags.txt
 echo "-Irobot-rust/include/wpiutil" >> compile_flags.txt
+echo "-Irobot-rust/include/ctre/api" >> compile_flags.txt
+echo "-Irobot-rust/include/ctre/wpiapi" >> compile_flags.txt
+echo "-Irobot-rust/include/ctre/tools" >> compile_flags.txt
 echo "--sysroot=${HOME}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu" >> compile_flags.txt
 echo "-isystem${HOME}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/usr/include/c++/14" >> compile_flags.txt
 echo "-isystem${HOME}/wpilib/2027/toolchain/2027-6/systemcore/aarch64-linux-gnu/sysroot/usr/include" >> compile_flags.txt

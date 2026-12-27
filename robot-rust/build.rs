@@ -5,6 +5,8 @@ use std::{env, fs};
 
 use miette::Context;
 
+const CTRE_VERSION: &str = "27.0.0-beta-1";
+
 const SO_TARGET_DIR: &str = "libraries/linux/systemcore/shared";
 const CORE_INCLUDES: &[&str] = &[
     "include/datalog",
@@ -21,13 +23,18 @@ const CORE_INCLUDES: &[&str] = &[
     "include/wpiutil",
 ];
 #[cfg(feature = "ctre")]
-const CTRE_INCLUDES: &[&str] = &[];
+const CTRE_INCLUDES: &[&str] = &[
+    "include/firstparty",
+    "include/ctre/api",
+    "include/ctre/tools",
+    "include/ctre/wpiapi",
+];
 #[cfg(feature = "rev")]
 const REV_INCLUDES: &[&str] = &[];
 
 #[allow(unused)]
 fn download(url: &str, so: &str, extension: &str) {
-    let dir = &Path::new(dbg!(&env::var("OUT_DIR").unwrap())).join(SO_TARGET_DIR);
+    let dir = &Path::new(&env::var("OUT_DIR").unwrap()).join(SO_TARGET_DIR);
     if !dir.exists() {
         fs::create_dir_all(dir).unwrap();
     }
@@ -114,7 +121,7 @@ fn build_autocxx(
     let mut builder = autocxx_build::Builder::new(rust, includes)
         .extra_clang_args(&clang_args)
         .build()
-        .with_context(|| "While building c++")?;
+        .with_context(|| format!("While building c++ for {lib}"))?;
     #[cfg(feature = "rev")]
     builder.file("include/firstparty/rev_helpers.cpp");
     builder
@@ -159,21 +166,21 @@ fn main() -> miette::Result<()> {
     if is_systemcore {
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/api-cpp/26.3.0/api-cpp-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/api-cpp/{CTRE_VERSION}/api-cpp-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_Phoenix6.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/wpiapi-cpp/26.3.0/wpiapi-cpp-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/wpiapi-cpp/{CTRE_VERSION}/wpiapi-cpp-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_Phoenix6_WPI.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/tools/26.3.0/tools-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/tools/{CTRE_VERSION}/tools-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_PhoenixTools.{extension}"),
             extension,
@@ -181,84 +188,84 @@ fn main() -> miette::Result<()> {
     } else {
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/wpiapi-cpp-sim/26.3.0/wpiapi-cpp-sim-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/wpiapi-cpp-sim/{CTRE_VERSION}/wpiapi-cpp-sim-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_Phoenix6_WPISim.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/tools-sim/26.3.0/tools-sim-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/tools-sim/{CTRE_VERSION}/tools-sim-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_PhoenixTools_Sim.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simTalonSRX/26.3.0/simTalonSRX-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simTalonSRX/{CTRE_VERSION}/simTalonSRX-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimTalonSRX.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simVictorSPX/26.3.0/simVictorSPX-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simVictorSPX/{CTRE_VERSION}/simVictorSPX-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimVictorSPX.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simPigeonIMU/26.3.0/simPigeonIMU-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simPigeonIMU/{CTRE_VERSION}/simPigeonIMU-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimPigeonIMU.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProTalonFX/26.3.0/simProTalonFX-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProTalonFX/{CTRE_VERSION}/simProTalonFX-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProTalonFX.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProTalonFXS/26.3.0/simProTalonFXS-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProTalonFXS/{CTRE_VERSION}/simProTalonFXS-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProTalonFXS.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANcoder/26.3.0/simProCANcoder-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANcoder/{CTRE_VERSION}/simProCANcoder-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProCANcoder.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProPigeon2/26.3.0/simProPigeon2-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProPigeon2/{CTRE_VERSION}/simProPigeon2-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProPigeon2.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANrange/26.3.0/simProCANrange-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANrange/{CTRE_VERSION}/simProCANrange-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProCANrange.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANdi/26.3.0/simProCANdi-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANdi/{CTRE_VERSION}/simProCANdi-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProCANdi.{extension}"),
             extension,
         );
         download(
             &format!(
-                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANdle/26.3.0/simProCANdle-26.3.0-{classifier}.zip"
+                "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/sim/simProCANdle/{CTRE_VERSION}/simProCANdle-{CTRE_VERSION}-{classifier}.zip"
             ),
             &format!("libCTRE_SimProCANdle.{extension}"),
             extension,
@@ -433,7 +440,7 @@ fn main() -> miette::Result<()> {
         "robot-rust-bindings-ctre",
         &home,
         is_systemcore,
-    );
+    )?;
 
     #[cfg(feature = "rev")]
     build_autocxx(
@@ -442,7 +449,7 @@ fn main() -> miette::Result<()> {
         "robot-rust-bindings-rev",
         &home,
         is_systemcore,
-    );
+    )?;
 
     #[cfg(feature = "limelight")]
     build_autocxx(
@@ -451,7 +458,7 @@ fn main() -> miette::Result<()> {
         "robot-rust-bindings-limelight",
         &home,
         is_systemcore,
-    );
+    )?;
 
     let out_dir = env::var("OUT_DIR").unwrap();
     println!("cargo:rustc-link-search=native={out_dir}/{SO_TARGET_DIR}");

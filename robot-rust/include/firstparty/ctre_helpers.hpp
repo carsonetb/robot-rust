@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include "ctre/phoenix/StatusCodes.h"
+#include "ctre/phoenix6/CANBus.hpp"
 #include "ctre/phoenix6/CANcoder.hpp"
 #include "ctre/phoenix6/Pigeon2.hpp"
 #include "ctre/phoenix6/TalonFX.hpp"
@@ -18,18 +19,27 @@
 #include "ctre/phoenix6/core/CorePigeon2.hpp"
 #include "ctre/phoenix6/core/CoreTalonFX.hpp"
 #include "ctre/unit/pid_ff.h"
-#include "units/angle.h"
-#include "units/angular_acceleration.h"
-#include "units/angular_jerk.h"
-#include "units/angular_velocity.h"
-#include "units/current.h"
-#include "units/frequency.h"
-#include "units/time.h"
-#include "units/voltage.h"
+#include "wpi/units/angle.hpp"
+#include "wpi/units/angular_acceleration.hpp"
+#include "wpi/units/angular_jerk.hpp"
+#include "wpi/units/angular_velocity.hpp"
+#include "wpi/units/base.hpp"
+#include "wpi/units/current.hpp"
+#include "wpi/units/frequency.hpp"
+#include "wpi/units/time.hpp"
+#include "wpi/units/voltage.hpp"
 
 // This file was fried to make ):
 
 namespace ctre_helpers {
+
+inline std::string can_bus_get_name(const ctre::phoenix6::CANBus& bus) {
+    return std::string(bus.GetName());
+}
+
+inline double can_bus_status_bus_utilization(const ctre::phoenix6::CANBusStatus& status) {
+    return status.BusUtilization.value();
+}
 
 namespace talonfx {
 
@@ -38,7 +48,7 @@ inline void set(ctre::phoenix6::hardware::TalonFX& motor, double speed) {
 }
 
 inline void set_voltage(ctre::phoenix6::hardware::TalonFX& motor, double volts) {
-    motor.SetControl(ctre::phoenix6::controls::VoltageOut(units::voltage::volt_t{volts}));
+    motor.SetControl(ctre::phoenix6::controls::VoltageOut(wpi::units::voltage::volt_t{volts}));
 }
 
 inline void neutral(ctre::phoenix6::hardware::TalonFX& motor) {
@@ -62,7 +72,7 @@ inline void set_position_voltage(ctre::phoenix6::hardware::TalonFX& motor, ctre:
 }
 
 inline ctre::phoenix::StatusCode set_position(ctre::phoenix6::hardware::TalonFX& motor, double value_rotations) {
-    return motor.SetPosition(units::angle::turn_t{value_rotations});
+    return motor.SetPosition(wpi::units::angle::turn_t{value_rotations});
 }
 
 inline double get_duty_cycle(ctre::phoenix6::hardware::TalonFX& motor) {
@@ -138,9 +148,9 @@ inline void set_kG(ctre::phoenix6::configs::Slot0Configs& conf, double value) {
 namespace motionmagic {
 
 inline ctre::phoenix6::controls::MotionMagicVoltage create_control(double position, bool enable_foc, double feed_forward, int slot, bool override_brake_dur_neutral, bool limit_forward_motion, bool limit_reverse_motion, bool ignore_hardware_limits, bool ignore_software_limits, bool use_timesync, double update_freq_hz) {
-    return ctre::phoenix6::controls::MotionMagicVoltage(units::angle::turn_t{position})
+    return ctre::phoenix6::controls::MotionMagicVoltage(wpi::units::angle::turn_t{position})
         .WithEnableFOC(enable_foc)
-        .WithFeedForward(units::voltage::volt_t{feed_forward})
+        .WithFeedForward(wpi::units::voltage::volt_t{feed_forward})
         .WithSlot(slot)
         .WithOverrideBrakeDurNeutral(override_brake_dur_neutral)
         .WithLimitForwardMotion(limit_forward_motion)
@@ -148,19 +158,19 @@ inline ctre::phoenix6::controls::MotionMagicVoltage create_control(double positi
         .WithIgnoreHardwareLimits(ignore_hardware_limits)
         .WithIgnoreSoftwareLimits(ignore_software_limits)
         .WithUseTimesync(use_timesync)
-        .WithUpdateFreqHz(units::frequency::hertz_t{update_freq_hz});
+        .WithUpdateFreqHz(wpi::units::frequency::hertz_t{update_freq_hz});
 }
 
 inline void set_cruise_velocity(ctre::phoenix6::configs::MotionMagicConfigs& conf, double rps) {
-    conf.MotionMagicCruiseVelocity = units::angular_velocity::turns_per_second_t{rps};
+    conf.MotionMagicCruiseVelocity = wpi::units::angular_velocity::turns_per_second_t{rps};
 }
 
 inline void set_acceleration(ctre::phoenix6::configs::MotionMagicConfigs& conf, double rps_squared) {
-    conf.MotionMagicAcceleration = units::angular_acceleration::turns_per_second_squared_t{rps_squared};
+    conf.MotionMagicAcceleration = wpi::units::angular_acceleration::turns_per_second_squared_t{rps_squared};
 }
 
 inline void set_jerk(ctre::phoenix6::configs::MotionMagicConfigs& conf, double rps_cubed) {
-    conf.MotionMagicJerk = units::angular_jerk::turns_per_second_cubed_t{rps_cubed};
+    conf.MotionMagicJerk = wpi::units::angular_jerk::turns_per_second_cubed_t{rps_cubed};
 }
 
 inline void set_expo_kv(ctre::phoenix6::configs::MotionMagicConfigs& conf, double volts_per_rps) {
@@ -174,29 +184,29 @@ inline void set_expo_ka(ctre::phoenix6::configs::MotionMagicConfigs& conf, doubl
 } // namespace motionmagic
 
 inline ctre::phoenix6::controls::VelocityVoltage velocityvoltage_create(double velocity_rps) {
-    return ctre::phoenix6::controls::VelocityVoltage(units::angular_velocity::turns_per_second_t{velocity_rps});
+    return ctre::phoenix6::controls::VelocityVoltage(wpi::units::angular_velocity::turns_per_second_t{velocity_rps});
 }
 
 inline void velocityvoltage_update(ctre::phoenix6::controls::VelocityVoltage& voltage, double velocity_rps, double acceleration_rps, bool enable_foc, double feedforward_volts, int slot, double update_freq_hz) {
-    voltage.WithVelocity(units::angular_velocity::turns_per_second_t{velocity_rps})
-        .WithAcceleration(units::angular_acceleration::turns_per_second_squared_t{acceleration_rps})
+    voltage.WithVelocity(wpi::units::angular_velocity::turns_per_second_t{velocity_rps})
+        .WithAcceleration(wpi::units::angular_acceleration::turns_per_second_squared_t{acceleration_rps})
         .WithEnableFOC(enable_foc)
-        .WithFeedForward(units::voltage::volt_t{feedforward_volts})
+        .WithFeedForward(wpi::units::voltage::volt_t{feedforward_volts})
         .WithSlot(slot);
 }
 
 inline ctre::phoenix6::controls::PositionVoltage positionvoltage_create(double position_rotations) {
-    return ctre::phoenix6::controls::PositionVoltage(units::angle::turn_t{position_rotations});
+    return ctre::phoenix6::controls::PositionVoltage(wpi::units::angle::turn_t{position_rotations});
 }
 
 inline void positionvoltage_update(ctre::phoenix6::controls::PositionVoltage& voltage, double position_rotations, double velocity_rps, bool enable_foc, double feedforward_volts, int slot, double update_freq_hz) {
-    voltage.WithPosition(units::angle::turn_t{position_rotations}).WithVelocity(units::angular_velocity::turns_per_second_t{velocity_rps}).WithEnableFOC(enable_foc).WithFeedForward(units::voltage::volt_t{feedforward_volts}).WithSlot(slot).WithUpdateFreqHz(units::frequency::hertz_t{update_freq_hz});
+    voltage.WithPosition(wpi::units::angle::turn_t{position_rotations}).WithVelocity(wpi::units::angular_velocity::turns_per_second_t{velocity_rps}).WithEnableFOC(enable_foc).WithFeedForward(wpi::units::voltage::volt_t{feedforward_volts}).WithSlot(slot).WithUpdateFreqHz(wpi::units::frequency::hertz_t{update_freq_hz});
 }
 
 namespace feedback {
 
 inline void set_rotor_offset(ctre::phoenix6::configs::FeedbackConfigs& conf, double rotations) {
-    conf.FeedbackRotorOffset = units::angle::turn_t{rotations};
+    conf.FeedbackRotorOffset = wpi::units::angle::turn_t{rotations};
 }
 
 inline void set_sensor_to_mechanism_ratio(ctre::phoenix6::configs::FeedbackConfigs& conf, double value) {
@@ -212,7 +222,7 @@ inline void set_remote_sensor_id(ctre::phoenix6::configs::FeedbackConfigs& conf,
 }
 
 inline void set_velocity_filter_time_constant(ctre::phoenix6::configs::FeedbackConfigs& conf, double seconds) {
-    conf.VelocityFilterTimeConstant = units::time::second_t{seconds};
+    conf.VelocityFilterTimeConstant = wpi::units::time::second_t{seconds};
 }
 
 }  // namespace feedback
@@ -256,7 +266,7 @@ inline double get_supply_voltage(ctre::phoenix6::hardware::CANcoder& coder, bool
 }
 
 inline ctre::phoenix::StatusCode set_position(ctre::phoenix6::hardware::CANcoder& coder, double rotations) {
-    return coder.SetPosition(units::angle::turn_t{rotations});
+    return coder.SetPosition(wpi::units::angle::turn_t{rotations});
 }
 
 }  // namespace cancoder
@@ -264,11 +274,11 @@ inline ctre::phoenix::StatusCode set_position(ctre::phoenix6::hardware::CANcoder
 namespace magnetsensor {
 
 inline void set_magnet_offset(ctre::phoenix6::configs::MagnetSensorConfigs& conf, double rotations) {
-    conf.MagnetOffset = units::angle::turn_t{rotations};
+    conf.MagnetOffset = wpi::units::angle::turn_t{rotations};
 }
 
 inline void set_discontinuity_point(ctre::phoenix6::configs::MagnetSensorConfigs& conf, double rotations) {
-    conf.AbsoluteSensorDiscontinuityPoint = units::angle::turn_t{rotations};
+    conf.AbsoluteSensorDiscontinuityPoint = wpi::units::dimensionless::scalar_t{rotations};
 }
 
 }  // namespace mangetsensor
@@ -276,19 +286,19 @@ inline void set_discontinuity_point(ctre::phoenix6::configs::MagnetSensorConfigs
 namespace currentlimits {
 
 inline void set_stator(ctre::phoenix6::configs::CurrentLimitsConfigs& conf, double amperes) {
-    conf.StatorCurrentLimit = units::current::ampere_t{amperes};
+    conf.StatorCurrentLimit = wpi::units::current::ampere_t{amperes};
 }
 
 inline void set_supply(ctre::phoenix6::configs::CurrentLimitsConfigs& conf, double amps) {
-    conf.SupplyCurrentLimit = units::current::ampere_t{amps};
+    conf.SupplyCurrentLimit = wpi::units::current::ampere_t{amps};
 }
 
 inline void set_supply_lower(ctre::phoenix6::configs::CurrentLimitsConfigs& conf, double amps) {
-    conf.SupplyCurrentLowerLimit = units::current::ampere_t{amps};
+    conf.SupplyCurrentLowerLimit = wpi::units::current::ampere_t{amps};
 }
 
 inline void set_supply_lower_time(ctre::phoenix6::configs::CurrentLimitsConfigs& conf, double seconds) {
-    conf.SupplyCurrentLowerTime = units::time::second_t{seconds};
+    conf.SupplyCurrentLowerTime = wpi::units::time::second_t{seconds};
 }
 
 }
@@ -296,15 +306,15 @@ inline void set_supply_lower_time(ctre::phoenix6::configs::CurrentLimitsConfigs&
 namespace torquecurrent {
 
 inline void set_peak_forward(ctre::phoenix6::configs::TorqueCurrentConfigs& conf, double amps) {
-    conf.PeakForwardTorqueCurrent = units::current::ampere_t{amps};
+    conf.PeakForwardTorqueCurrent = wpi::units::current::ampere_t{amps};
 }
 
 inline void set_peak_reverse(ctre::phoenix6::configs::TorqueCurrentConfigs& conf, double amps) {
-    conf.PeakReverseTorqueCurrent = units::current::ampere_t{amps};
+    conf.PeakReverseTorqueCurrent = wpi::units::current::ampere_t{amps};
 }
 
 inline void set_neutral_deadband(ctre::phoenix6::configs::TorqueCurrentConfigs& conf, double amps) {
-    conf.TorqueNeutralDeadband = units::current::ampere_t{amps};
+    conf.TorqueNeutralDeadband = wpi::units::current::ampere_t{amps};
 }
 
 }
@@ -364,7 +374,7 @@ inline double get_supply_voltage(ctre::phoenix6::hardware::Pigeon2& gyro) {
 }
 
 inline ctre::phoenix::StatusCode set_yaw(ctre::phoenix6::hardware::Pigeon2& gyro, double degrees) {
-    return gyro.SetYaw(units::angle::degree_t{degrees});
+    return gyro.SetYaw(wpi::units::angle::degree_t{degrees});
 }
 
 }  // namespace pigeon2
@@ -372,15 +382,15 @@ inline ctre::phoenix::StatusCode set_yaw(ctre::phoenix6::hardware::Pigeon2& gyro
 namespace mountpose {
 
 inline void set_yaw(ctre::phoenix6::configs::MountPoseConfigs& conf, double degrees) {
-    conf.MountPoseYaw = units::angle::degree_t{degrees};
+    conf.MountPoseYaw = wpi::units::angle::degree_t{degrees};
 }
 
 inline void set_pitch(ctre::phoenix6::configs::MountPoseConfigs& conf, double degrees) {
-    conf.MountPosePitch = units::angle::degree_t{degrees};
+    conf.MountPosePitch = wpi::units::angle::degree_t{degrees};
 }
 
 inline void set_roll(ctre::phoenix6::configs::MountPoseConfigs& conf, double degrees) {
-    conf.MountPoseRoll = units::angle::degree_t{degrees};
+    conf.MountPoseRoll = wpi::units::angle::degree_t{degrees};
 }
 
 }  // namespace mountpose

@@ -12,19 +12,19 @@
 //!   controller (configs incomplete).
 //! * [CANCoder] motor encoder.
 //! * [Pigeon2] gyro.
+#![allow(missing_docs)]
 
 use autocxx::WithinUniquePtr;
-#[cfg(feature = "serde")]
-use serde::Deserialize;
 use std::ffi::CStr;
+use std::fmt::Display;
 use std::pin::Pin;
 
-use crate::ffi;
+#[cfg(not(docsrs))]
+use crate::ffi::ctre as ffi;
+#[cfg(feature = "experimental")]
 use crate::interface::{Gyro, MotorController, MotorEncoder, SetpointController};
 use crate::prelude::*;
-#[cfg(feature = "serde")]
-use crate::serde::SerializedCANDevice;
-use crate::sim::prelude::*;
+use crate::sim::io::MotorType;
 
 use prelude::*;
 
@@ -40,54 +40,192 @@ pub type KrakenX44 = TalonFX;
 /// A Falcon500 motor controller, equivilant to [TalonFX].
 pub type Falcon500 = TalonFX;
 
-/// The status returned by some functions.
-///
-/// ## Bound code
-///
-/// This type contains bound code, safety of some functions is not guaranteed.
-pub struct StatusCode {
-    status: cxx::UniquePtr<ffi::StatusCode>,
+/// Possible states of the CAN bus.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CANState {
+    /// The controller is in normal operation.
+    ErrorActive,
+    /// The controller has detected errors and is approaching the
+    /// [`CANState::ErrorPassive`] state.
+    ErrorWarning,
+    /// The controller is in the "Error Passive" state and has detected many
+    /// errors.
+    ErrorPassive,
+    /// The controller is in the "Bus Off" state after detecting too many
+    /// errors.
+    BusOff,
+    /// The controller has been manually stopped.
+    Stopped,
+    /// The controller has entered low-power sleep mode.
+    Sleeping,
+    /// Invalid/default CANBus state.
+    Other,
 }
 
+impl CANState {
+    #[cfg(not(docsrs))]
+    pub(crate) fn from_ffi(ffi: &ffi::CANState) -> Self {
+        match ffi.value {
+            0 => Self::ErrorActive,
+            1 => Self::ErrorWarning,
+            2 => Self::ErrorPassive,
+            3 => Self::BusOff,
+            4 => Self::Stopped,
+            5 => Self::Sleeping,
+            _ => Self::Other,
+        }
+    }
+}
+
+/// Contains status information about a CAN bus.
+#[non_exhaustive]
+#[allow(missing_docs)]
+#[derive(Debug, Clone)]
+pub struct CANBusStatus {
+    /// Status code response of getting the data.
+    pub status: StatusCode,
+    /// CAN bus utilization from 0.0 to 1.0.
+    pub bus_utilization: f64,
+    pub bus_error_count: u32,
+    pub arbitration_lost_count: u32,
+    pub restart_count: u32,
+    pub bus_off_count: u32,
+    /// Transmit buffer full count.
+    pub tx_full_count: u32,
+    /// Receive error counter.
+    pub rec: u16,
+    /// Transmit error counter.
+    pub tec: u16,
+    pub state: CANState,
+}
+
+impl CANBusStatus {
+    #[cfg(not(docsrs))]
+    pub(crate) fn from_ffi(ffi: cxx::UniquePtr<ffi::CANBusStatus>) -> Self {
+        Self {
+            status: StatusCode::new(ffi.Status().clone()),
+            bus_utilization: ffi::can_bus_status_bus_utilization(&ffi),
+            bus_error_count: ffi.BusErrorCount(),
+            arbitration_lost_count: ffi.ArbitrationLostCount(),
+            restart_count: ffi.RestartCount(),
+            bus_off_count: ffi.BusOffCount(),
+            tx_full_count: ffi.TxFullCount(),
+            rec: ffi.REC(),
+            tec: ffi.TEC(),
+            state: CANState::from_ffi(ffi.State()),
+        }
+    }
+}
+
+/// Class for getting information about an available CAN bus.
+pub struct CANBus {
+    #[cfg(not(docsrs))]
+    bus: cxx::UniquePtr<ffi::CANBus>,
+}
+
+impl CANBus {
+    /// Creates a new CAN bus with the given name. Possible names are:
+    ///
+    /// - CANivore name or serial number
+    /// - SocketCAN interface (non-FRC Linux only)
+    /// - "*" for any CANivore seen by the program
+    /// - empty string (default) to select the default for the system:
+    ///     - "can0" on Linux
+    ///     - "*" on Windows
+    pub fn new(name: &'static str) -> Self {
+        Self {
+            bus: ffi::CANBus::new(name).within_unique_ptr(),
+        }
+    }
+
+    /// Get the name used to construct this CAN bus.
+    pub fn name(&self) -> String {
+        ffi::can_bus_get_name(&self.bus).to_string()
+    }
+
+    /// Gets whether the CAN bus is a CAN FD network.
+    pub fn is_network_fd(&self) -> bool {
+        self.bus.IsNetworkFD()
+    }
+
+    /// Gets the status of the CAN bus, including the bus utilization and error
+    /// counters.
+    ///
+    /// This can block for up to 1ms.
+    pub fn status(&self) -> CANBusStatus {
+        CANBusStatus::from_ffi(self.bus.GetStatus().within_unique_ptr())
+    }
+}
+
+impl Default for CANBus {
+    fn default() -> Self {
+        Self {
+            bus: ffi::CANBus::new_omit1().within_unique_ptr(),
+        }
+    }
+}
+
+impl From<&'static str> for CANBus {
+    fn from(value: &'static str) -> Self {
+        Self::new(value)
+    }
+}
+
+/// The status returned by some functions.
+#[derive(Debug, Clone)]
+pub struct StatusCode {
+    #[cfg(not(docsrs))]
+    status: ffi::StatusCode,
+}
+
+#[allow(missing_docs)]
 impl StatusCode {
-    pub(crate) fn new(status: cxx::UniquePtr<ffi::StatusCode>) -> Self {
+    #[cfg(not(docsrs))]
+    pub(crate) fn new(status: ffi::StatusCode) -> Self {
         Self { status }
     }
 
-    pub fn is_error(&mut self) -> bool {
-        self.status.pin_mut().IsError()
+    pub fn is_error(&self) -> bool {
+        self.status.IsError()
     }
 
-    pub fn is_warning(&mut self) -> bool {
-        self.status.pin_mut().IsWarning()
+    pub fn is_warning(&self) -> bool {
+        self.status.IsWarning()
     }
 
-    pub fn is_ok(&mut self) -> bool {
-        self.status.pin_mut().IsOK()
+    pub fn is_ok(&self) -> bool {
+        self.status.IsOK()
     }
 
-    pub fn get_name(&mut self) -> &'static str {
-        let name = self.status.pin_mut().GetName();
+    pub fn get_name(&self) -> &'static str {
+        let name = self.status.GetName();
         let name = unsafe { CStr::from_ptr(name) };
         name.to_str().unwrap()
     }
 
-    pub fn get_description(&mut self) -> &'static str {
-        let name = self.status.pin_mut().GetDescription();
+    pub fn get_description(&self) -> &'static str {
+        let name = self.status.GetDescription();
         let name = unsafe { CStr::from_ptr(name) };
         name.to_str().unwrap()
     }
 
     /// Returns Ok if the status is a warning or ok, and an Err if the status
     /// is an error.
-    pub fn result(mut self) -> Result<(), StatusCode> {
+    pub fn result(self) -> Result<(), StatusCode> {
         if self.is_error() { Err(self) } else { Ok(()) }
     }
 
     /// Returns Ok(T) if the status is a warning or ok, and an Err if the status
     /// is an error.
-    pub fn result_with<T>(mut self, with: T) -> Result<T, StatusCode> {
+    pub fn result_with<T>(self, with: T) -> Result<T, StatusCode> {
         if self.is_error() { Err(self) } else { Ok(with) }
+    }
+}
+
+impl Display for StatusCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.get_name(), self.get_description())
     }
 }
 
@@ -108,6 +246,7 @@ pub struct TalonFX {
     motor_type: MotorType,
     gearing: f64,
     moi: MomentOfInertia,
+    #[cfg(not(docsrs))]
     motor: cxx::UniquePtr<ffi::talon::TalonFX>,
     stored_position: Angle,
     stored_velocity: AngularVelocity,
@@ -119,14 +258,14 @@ pub struct TalonFX {
 impl TalonFX {
     /// Create a new motor object. Specify the CAN ID and the CAN bus of the
     /// motor.
-    pub fn new(id: i32, bus: &str) -> Self {
-        // TODO: Deprecated CANBus string intialization.
-        #[allow(deprecated)]
-        let motor = ffi::talon::TalonFX::new3(autocxx::c_int(id), bus).within_unique_ptr();
+    pub fn new(id: i32, bus: impl Into<CANBus>) -> Self {
+        let bus = bus.into();
+        let name = bus.name();
+        let motor = ffi::talon::TalonFX::new(autocxx::c_int(id), bus.bus).within_unique_ptr();
 
         Self {
             id,
-            bus: bus.into(),
+            bus: name,
             motor,
             motor_type: MotorType::KrakenX60,
             gearing: 1.0,
@@ -249,10 +388,10 @@ impl TalonFX {
 
     /// Resets the position of the encoder on this motor.
     pub fn set_position(&mut self, position: Angle) -> StatusCode {
-        StatusCode::new(
-            ffi::talon::set_position(self.motor.pin_mut(), position.get::<revolution>())
-                .within_unique_ptr(),
-        )
+        StatusCode::new(ffi::talon::set_position(
+            self.motor.pin_mut(),
+            position.get::<revolution>(),
+        ))
     }
 
     /// Get the current set speed of the motor controller. The value returned
@@ -305,11 +444,13 @@ impl TalonFX {
     }
 
     #[allow(unused)]
+    #[cfg(not(docsrs))]
     fn simulator(&mut self) -> Pin<&mut ffi::sim::TalonFXSimState> {
         ffi::sim::talonfx_sim_state(self.motor.pin_mut())
     }
 }
 
+#[cfg(feature = "experimental")]
 impl MotorController for TalonFX {
     fn set(&mut self, speed: f64) {
         self.set(speed);
@@ -332,32 +473,24 @@ impl MotorController for TalonFX {
     }
 }
 
+#[cfg(feature = "experimental")]
 impl SetpointController<Angle> for TalonFX {
     fn set_target(&mut self, target: Angle) {
         self.set_position_voltage_value(target);
     }
 }
 
+#[cfg(feature = "experimental")]
 impl SetpointController<Rotation2D> for TalonFX {
     fn set_target(&mut self, target: Rotation2D) {
         self.set_position_voltage_value(target.value);
     }
 }
 
+#[cfg(feature = "experimental")]
 impl SetpointController<AngularVelocity> for TalonFX {
     fn set_target(&mut self, target: AngularVelocity) {
         self.set_velocity_voltage_value(target);
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<'de> Deserialize<'de> for TalonFX {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let val = SerializedCANDevice::deserialize(deserializer)?;
-        Ok(TalonFX::new(val.id, &val.bus))
     }
 }
 
@@ -368,15 +501,15 @@ impl<'de> Deserialize<'de> for TalonFX {
 ///
 /// This type contains bound code, safety of some functions is not guaranteed.
 pub struct CANCoder {
+    #[cfg(not(docsrs))]
     coder: cxx::UniquePtr<ffi::cancoder::CANcoder>,
 }
 
 impl CANCoder {
-    pub fn new(id: i32, bus: &str) -> Self {
+    pub fn new(id: i32, bus: impl Into<CANBus>) -> Self {
         Self {
-            // TODO: Deprecated CANBus string intialization.
-            #[allow(deprecated)]
-            coder: ffi::cancoder::CANcoder::new3(autocxx::c_int(id), bus).within_unique_ptr(),
+            coder: ffi::cancoder::CANcoder::new(autocxx::c_int(id), bus.into().bus)
+                .within_unique_ptr(),
         }
     }
 
@@ -409,13 +542,14 @@ impl CANCoder {
     }
 
     pub fn set_position(&mut self, angle: Angle) -> StatusCode {
-        StatusCode::new(
-            ffi::cancoder::set_position(self.coder.pin_mut(), angle.get::<revolution>())
-                .within_unique_ptr(),
-        )
+        StatusCode::new(ffi::cancoder::set_position(
+            self.coder.pin_mut(),
+            angle.get::<revolution>(),
+        ))
     }
 }
 
+#[cfg(feature = "experimental")]
 impl MotorEncoder for CANCoder {
     fn get_position(&mut self) -> Angle {
         self.get_position(true)
@@ -426,33 +560,24 @@ impl MotorEncoder for CANCoder {
     }
 }
 
-#[cfg(feature = "serde")]
-impl<'de> Deserialize<'de> for CANCoder {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let val = SerializedCANDevice::deserialize(deserializer)?;
-        Ok(CANCoder::new(val.id, &val.bus))
-    }
-}
-
 pub struct Pigeon2 {
     #[allow(unused)]
     bus: String,
     #[allow(unused)]
     id: i32,
+    #[cfg(not(docsrs))]
     gyro: cxx::UniquePtr<ffi::pigeon2::Pigeon2>,
 }
 
 impl Pigeon2 {
-    pub fn new(id: i32, bus: &str) -> Self {
+    pub fn new(id: i32, bus: impl Into<CANBus>) -> Self {
+        let bus = bus.into();
         Self {
-            bus: bus.into(),
+            bus: bus.name(),
             id,
             // TODO: Deprecated CANBus string intialization.
             #[allow(deprecated)]
-            gyro: ffi::pigeon2::Pigeon2::new3(autocxx::c_int(id), bus).within_unique_ptr(),
+            gyro: ffi::pigeon2::Pigeon2::new(autocxx::c_int(id), bus.bus).within_unique_ptr(),
         }
     }
 
@@ -524,12 +649,14 @@ impl Pigeon2 {
     }
 
     pub fn set_yaw(&mut self, yaw: Angle) -> StatusCode {
-        StatusCode::new(
-            ffi::pigeon2::set_yaw(self.gyro.pin_mut(), yaw.get::<degree>()).within_unique_ptr(),
-        )
+        StatusCode::new(ffi::pigeon2::set_yaw(
+            self.gyro.pin_mut(),
+            yaw.get::<degree>(),
+        ))
     }
 }
 
+#[cfg(feature = "experimental")]
 impl Gyro for Pigeon2 {
     fn get_yaw(&mut self) -> Angle {
         self.get_yaw()
@@ -541,16 +668,5 @@ impl Gyro for Pigeon2 {
 
     fn get_roll(&mut self) -> Angle {
         self.get_roll()
-    }
-}
-
-#[cfg(feature = "serde")]
-impl<'de> Deserialize<'de> for Pigeon2 {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let val = SerializedCANDevice::deserialize(deserializer)?;
-        Ok(Pigeon2::new(val.id, &val.bus))
     }
 }

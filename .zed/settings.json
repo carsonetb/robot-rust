@@ -18,6 +18,7 @@
             "enable": true,
           },
           // "features": "all",
+          "features": ["ctre"],
         },
         "procMacro": {
           "enable": true,

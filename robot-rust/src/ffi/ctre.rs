@@ -5,11 +5,16 @@ autocxx::include_cpp! {
     #include "ctre/phoenix6/TalonFX.hpp"
     #include "ctre/phoenix6/CANcoder.hpp"
     #include "ctre/phoenix6/Pigeon2.hpp"
+    #include "ctre/phoenix6/CANBus.hpp"
+
     #include "ctre_helpers.hpp"
 
     safety!(unsafe)
 
-    generate!("ctre::phoenix::StatusCode")
+    name!(ctre_ffi)
+
+    generate_pod!("ctre::phoenix::StatusCode")
+    derive!("ctre::phoenix::StatusCode", "Debug", "Clone")
 
     generate!("ctre::phoenix6::hardware::TalonFX")
     generate!("ctre::phoenix6::hardware::CANcoder")
@@ -38,7 +43,14 @@ autocxx::include_cpp! {
     generate!("ctre::phoenix6::configs::Pigeon2Configuration")
     generate!("ctre::phoenix6::configs::MountPoseConfigs")
     generate!("ctre::phoenix6::configs::GyroTrimConfigs")
-    generate!("ctre::phoenix6::configs::Pigeon2FeaturesConfigs")
+    generate!("ctre::phoenix6::configs::PigeonFeaturesConfigs")
+
+    generate!("ctre::phoenix6::CANBus")
+    generate!("ctre::phoenix6::CANBusStatus")
+    generate_pod!("ctre::phoenix6::CANState")
+
+    generate!("ctre_helpers::can_bus_get_name")
+    generate!("ctre_helpers::can_bus_status_bus_utilization")
 
     generate!("ctre_helpers::talonfx::set")
     generate!("ctre_helpers::talonfx::set_voltage")
@@ -131,7 +143,6 @@ autocxx::include_cpp! {
     generate!("ctre_helpers::gyrotrim::set_scalar_y")
     generate!("ctre_helpers::gyrotrim::set_scalar_z")
 
-    generate!("sim_helpers::ctre_feed_enable")
     generate!("sim_helpers::talonfx_sim_state")
     generate!("sim_helpers::talonfx_get_voltage")
     generate!("sim_helpers::talonfx_get_torque_current")
@@ -141,10 +152,12 @@ autocxx::include_cpp! {
     block!("ctre::phoenix6::hardware::core::CoreTalonFX")
     generate!("ctre::phoenix6::sim::TalonFXSimState")
     block_constructors!("ctre::phoenix6::sim::TalonFXSimState")
+
+    block!("ctre::phoenix6::AlertableCollection")
 }
 
 pub mod talon {
-    use super::ffi;
+    use super::ctre_ffi as ffi;
 
     pub use ffi::ctre::phoenix6::controls::{MotionMagicVoltage, PositionVoltage, VelocityVoltage};
     pub use ffi::ctre::phoenix6::hardware::TalonFX;
@@ -176,7 +189,7 @@ pub mod talon {
 }
 
 pub mod cancoder {
-    use super::ffi;
+    use super::ctre_ffi as ffi;
 
     pub use ffi::ctre::phoenix6::hardware::CANcoder;
     pub use ffi::ctre_helpers::cancoder::{
@@ -187,7 +200,7 @@ pub mod cancoder {
 }
 
 pub mod pigeon2 {
-    use super::ffi;
+    use super::ctre_ffi as ffi;
 
     pub use ffi::ctre::phoenix6::hardware::Pigeon2;
     pub use ffi::ctre_helpers::gyrotrim::{set_scalar_x, set_scalar_y, set_scalar_z};
@@ -205,17 +218,21 @@ pub mod pigeon2 {
 }
 
 pub mod sim {
+    use super::ctre_ffi as ffi;
+
     pub use ffi::ctre::phoenix6::sim::{TalonFXSimState, TalonFXSimState_MotorType};
     pub use ffi::sim_helpers::*;
 }
 
-pub use ffi::ctre::phoenix::StatusCode;
-pub use ffi::ctre::phoenix6::configs::{
+pub use ctre_ffi::ctre::phoenix::StatusCode;
+pub use ctre_ffi::ctre::phoenix6::configs::{
     CANcoderConfiguration, CANcoderConfigurator, ClosedLoopGeneralConfigs, CurrentLimitsConfigs,
     FeedbackConfigs, GyroTrimConfigs, MagnetSensorConfigs, MotionMagicConfigs, MotorOutputConfigs,
-    MountPoseConfigs, Pigeon2Configuration, Pigeon2Configurator, Pigeon2FeaturesConfigs,
+    MountPoseConfigs, Pigeon2Configuration, Pigeon2Configurator, PigeonFeaturesConfigs,
     Slot0Configs, TalonFXConfiguration, TalonFXConfigurator, TorqueCurrentConfigs,
 };
-pub use ffi::ctre::phoenix6::signals::{
+pub use ctre_ffi::ctre::phoenix6::signals::{
     FeedbackSensorSourceValue, InvertedValue, NeutralModeValue, SensorDirectionValue,
 };
+pub use ctre_ffi::ctre::phoenix6::{CANBus, CANBusStatus, CANState};
+pub use ctre_ffi::ctre_helpers::{can_bus_get_name, can_bus_status_bus_utilization};

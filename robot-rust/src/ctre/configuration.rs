@@ -1,4 +1,8 @@
+#![allow(missing_docs)]
+
 use std::f64::consts::TAU;
+#[cfg(docsrs)]
+use std::marker::PhantomData;
 use std::pin::Pin;
 
 use autocxx::{WithinUniquePtr, c_int};
@@ -12,53 +16,72 @@ use uom::si::{
 };
 
 use super::prelude::*;
-use crate::ffi::{self, SensorDirectionValue};
+#[cfg(not(docsrs))]
+use crate::ffi::ctre as ffi;
 
+/// Handles applying and refreshing configurations for the hardware.
 pub struct TalonFXConfigurator<'a> {
+    #[cfg(not(docsrs))]
     conf: Pin<&'a mut ffi::TalonFXConfigurator>,
+    #[cfg(docsrs)]
+    _phantom: PhantomData<&'a bool>,
 }
 
 impl<'a> TalonFXConfigurator<'a> {
+    #[cfg(not(docsrs))]
     pub(crate) fn new(conf: Pin<&'a mut ffi::TalonFXConfigurator>) -> Self {
-        Self { conf }
+        #[cfg(docsrs)]
+        use std::marker::PhantomData;
+
+        Self {
+            #[cfg(not(docsrs))]
+            conf,
+            #[cfg(docsrs)]
+            _phantom: PhantomData,
+        }
     }
 
+    /// Applies the contents of the specified config to the device.
+    ///
+    /// This will wait up to 0.1 seconds.
     pub fn apply(&mut self, configuration: TalonFXConfiguration) -> StatusCode {
-        StatusCode::new(
-            self.conf
-                .as_mut()
-                .Apply(&configuration.conf)
-                .within_unique_ptr(),
-        )
+        StatusCode::new(self.conf.as_mut().Apply(&configuration.conf))
     }
 }
 
+/// All configurations for the hardware.
 pub struct TalonFXConfiguration {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::TalonFXConfiguration>,
 }
 
 impl TalonFXConfiguration {
+    /// Create a new configuration with default values.
     pub fn new() -> Self {
         Self {
             conf: ffi::TalonFXConfiguration::new().within_unique_ptr(),
         }
     }
 
+    /// Modified this configuration's Slot0 parameter.
     pub fn with_slot0(mut self, configs: Slot0Configs) -> Self {
         self.conf.pin_mut().WithSlot0(configs.conf);
         self
     }
 
+    /// Modified this configuration's MotionMagic parameter.
     pub fn with_motion_magic(mut self, configs: MotionMagicConfigs) -> Self {
         self.conf.pin_mut().WithMotionMagic(configs.conf);
         self
     }
 
+    /// Modified this configuration's Feedback parameter.
     pub fn with_feedback(mut self, configs: FeedbackConfigs) -> Self {
         self.conf.pin_mut().WithFeedback(configs.conf);
         self
     }
 
+    /// Modified this configuration's MotorOutput parameter.
     pub fn with_motor_output(mut self, configs: MotorOutputConfigs) -> Self {
         self.conf.pin_mut().WithMotorOutput(configs.conf);
         self
@@ -69,11 +92,13 @@ impl TalonFXConfiguration {
         self
     }
 
+    /// Modified this configuration's CurrentLimits parameter.
     pub fn with_current_limits(mut self, configs: CurrentLimitsConfigs) -> Self {
         self.conf.pin_mut().WithCurrentLimits(configs.conf);
         self
     }
 
+    /// Modified this configuration's TorqueCurrent parameter.
     pub fn with_torque_current(mut self, configs: TorqueCurrentConfigs) -> Self {
         self.conf.pin_mut().WithTorqueCurrent(configs.conf);
         self
@@ -86,56 +111,68 @@ impl Default for TalonFXConfiguration {
     }
 }
 
+/// Gains for the specified slot.
 pub struct Slot0Configs {
+    #[cfg(not(docsrs))]
     pub(super) conf: cxx::UniquePtr<ffi::Slot0Configs>,
 }
 
 impl Slot0Configs {
+    /// Create new default configs.
     pub fn new() -> Self {
         Self {
             conf: ffi::Slot0Configs::new().within_unique_ptr(),
         }
     }
 
+    /// Acceleration feedforward gain.
     pub fn with_ka(mut self, value: f64) -> Self {
         ffi::talon::set_kA(self.conf.pin_mut(), value);
         self
     }
 
+    /// Gravity feedforward/feedback gain.
     pub fn with_kg(mut self, value: f64) -> Self {
         ffi::talon::set_kG(self.conf.pin_mut(), value);
         self
     }
 
+    /// Integral gain.
     pub fn with_ki(mut self, value: f64) -> Self {
         ffi::talon::set_kI(self.conf.pin_mut(), value);
         self
     }
 
+    /// Proportional gain.
     pub fn with_kp(mut self, value: f64) -> Self {
         ffi::talon::set_kP(self.conf.pin_mut(), value);
         self
     }
 
+    /// Derivative gain.
     pub fn with_kd(mut self, value: f64) -> Self {
         ffi::talon::set_kD(self.conf.pin_mut(), value);
         self
     }
 
+    /// Static feedforward gain.
     pub fn with_ks(mut self, value: f64) -> Self {
         ffi::talon::set_kS(self.conf.pin_mut(), value);
         self
     }
 
+    /// Velocity feedforward gain.
     pub fn with_kv(mut self, value: f64) -> Self {
         ffi::talon::set_kV(self.conf.pin_mut(), value);
         self
     }
 
+    /// Set PID gains to this slot.
     pub fn with_pid(self, pid: PIDGains) -> Self {
         self.with_kp(pid.p).with_ki(pid.i).with_kd(pid.d)
     }
 
+    /// Set FF gains to this slot.
     pub fn with_ff(self, ff: FFGains) -> Self {
         self.with_ks(ff.s).with_kv(ff.v).with_ka(ff.a)
     }
@@ -148,6 +185,7 @@ impl Default for Slot0Configs {
 }
 
 pub struct MotionMagicConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::MotionMagicConfigs>,
 }
 
@@ -189,6 +227,7 @@ impl Default for MotionMagicConfigs {
 }
 
 pub struct FeedbackConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::FeedbackConfigs>,
 }
 
@@ -239,6 +278,7 @@ impl Default for FeedbackConfigs {
 }
 
 pub struct MotorOutputConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::MotorOutputConfigs>,
 }
 
@@ -271,6 +311,7 @@ impl Default for MotorOutputConfigs {
 }
 
 pub struct CurrentLimitsConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::CurrentLimitsConfigs>,
 }
 
@@ -319,6 +360,7 @@ impl Default for CurrentLimitsConfigs {
 }
 
 pub struct TorqueCurrentConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::TorqueCurrentConfigs>,
 }
 
@@ -352,20 +394,25 @@ impl Default for TorqueCurrentConfigs {
 }
 
 pub struct CANCoderConfigurator<'a> {
+    #[cfg(not(docsrs))]
     conf: Pin<&'a mut ffi::CANcoderConfigurator>,
+    #[cfg(docsrs)]
+    _phantom: PhantomData<&'a bool>,
 }
 
 impl<'a> CANCoderConfigurator<'a> {
+    #[cfg(not(docsrs))]
     pub(crate) fn new(conf: Pin<&'a mut ffi::CANcoderConfigurator>) -> Self {
         Self { conf }
     }
 
     pub fn apply(&mut self, config: CANCoderConfiguration) -> StatusCode {
-        StatusCode::new(self.conf.as_mut().Apply(&config.conf).within_unique_ptr())
+        StatusCode::new(self.conf.as_mut().Apply(&config.conf))
     }
 }
 
 pub struct CANCoderConfiguration {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::CANcoderConfiguration>,
 }
 
@@ -389,6 +436,7 @@ impl Default for CANCoderConfiguration {
 }
 
 pub struct MagnetSensorConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::MagnetSensorConfigs>,
 }
 
@@ -401,7 +449,7 @@ impl MagnetSensorConfigs {
 
     pub fn with_sensor_direction(mut self, direction: Direction) -> Self {
         self.conf.pin_mut().WithSensorDirection(
-            SensorDirectionValue::new(c_int(direction as i32)).within_unique_ptr(),
+            ffi::SensorDirectionValue::new(c_int(direction as i32)).within_unique_ptr(),
         );
         self
     }
@@ -424,20 +472,25 @@ impl Default for MagnetSensorConfigs {
 }
 
 pub struct Pigeon2Configurator<'a> {
+    #[cfg(not(docsrs))]
     conf: Pin<&'a mut ffi::Pigeon2Configurator>,
+    #[cfg(docsrs)]
+    _phantom: PhantomData<&'a bool>,
 }
 
 impl<'a> Pigeon2Configurator<'a> {
+    #[cfg(not(docsrs))]
     pub(crate) fn new(conf: Pin<&'a mut ffi::Pigeon2Configurator>) -> Self {
         Self { conf }
     }
 
     pub fn apply(&mut self, config: Pigeon2Configuration) -> StatusCode {
-        StatusCode::new(self.conf.as_mut().Apply(&config.conf).within_unique_ptr())
+        StatusCode::new(self.conf.as_mut().Apply(&config.conf))
     }
 }
 
 pub struct Pigeon2Configuration {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::Pigeon2Configuration>,
 }
 
@@ -466,6 +519,7 @@ impl Default for Pigeon2Configuration {
 }
 
 pub struct MountPoseConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::MountPoseConfigs>,
 }
 
@@ -499,6 +553,7 @@ impl Default for MountPoseConfigs {
 }
 
 pub struct GyroTrimConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::GyroTrimConfigs>,
 }
 
@@ -532,6 +587,7 @@ impl Default for GyroTrimConfigs {
 }
 
 pub struct ClosedLoopGeneralConfigs {
+    #[cfg(not(docsrs))]
     conf: cxx::UniquePtr<ffi::ClosedLoopGeneralConfigs>,
 }
 

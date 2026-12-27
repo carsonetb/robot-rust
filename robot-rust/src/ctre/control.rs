@@ -1,21 +1,53 @@
+//! Tools to control CTRE motors.
+
 use autocxx::WithinUniquePtr;
 use autocxx::c_int;
 
-use crate::ffi;
+#[cfg(not(docsrs))]
+use crate::ffi::ctre as ffi;
 use crate::prelude::*;
 
+/// Requests motion magic to target a final position using a motion profile.
+/// Users can optionally provide a voltage feedforward.
+///
+/// Motion Magic produces a motion profile in real-time while attemping to honor
+/// the cruise velocity, acceleration, and (optional) jerk specified via the
+/// configuration values.
+///
+/// Target position can be changed on-the-fly and Motion Magic will do its best
+/// to adjust the profile. This control mode is voltage-based.
 #[derive(Debug, Clone)]
 pub struct MotionMagicVoltage {
+    /// Position to drive toward in rotations.
     pub position: Angle,
+    /// Set to true to use FOC communication (requires Phoenix pro).
     pub enable_foc: bool,
+    /// Feedforward to apply in volts. This is added to the output of the
+    /// onboard feedforward terms.
     pub feedforward: Voltage,
+    /// Select which gains are applied by selecting the slot (0-2). Use the
+    /// configuration API to set the gain values for the selected slot before
+    /// enabling this feature.
     pub slot: i32,
+    /// Set to true to static-brake the rotor when output is zero (or within
+    /// deadband). Set to false to use the NeutralMode configuration setting
+    /// (default).
     pub override_brake_dur_neutral: bool,
+    /// Set to true to force reverse limiting.
     pub limit_forward_motion: bool,
+    /// Set to true to force reverse limiting.
     pub limit_reverse_motion: bool,
+    /// Set to true to ignore hardware limit switches and the limit forward
+    /// motion and limit reverse motion parameters, instead allowing motion.
     pub ignore_hardware_limits: bool,
+    /// Set to true to ignore software limits, instead allowing motion.
     pub ignore_software_limits: bool,
+    /// Set to true to delay applying this control request until a Timsync
+    /// boundary (requires Phoenix Pro and CANivore). This eliminates the
+    /// impact of nondeterministic network delays in exchange for a larger
+    /// but deterministic control latency.
     pub use_timesync: bool,
+    /// The frequency at which this control will update, from 20-1000Hz.
     pub update_frequency: Frequency,
 }
 
@@ -25,6 +57,7 @@ impl Default for MotionMagicVoltage {
     }
 }
 
+#[allow(missing_docs)]
 impl MotionMagicVoltage {
     pub fn new(position: Angle) -> Self {
         Self {
@@ -101,6 +134,7 @@ impl MotionMagicVoltage {
     }
 
     /// TODO: Creates a new struct everytime.
+    #[cfg(not(docsrs))]
     pub(crate) fn to_ffi(&self) -> cxx::UniquePtr<ffi::talon::MotionMagicVoltage> {
         ffi::talon::create_motionmagic_control(
             self.position.get::<revolution>(),
@@ -119,16 +153,30 @@ impl MotionMagicVoltage {
     }
 }
 
+/// Request PID to target velocity with voltage feedforward.
+///
+/// This control mode will set the motor's velocity setpoint to the velocity
+/// specified by the user.
 pub struct VelocityVoltage {
+    #[cfg(not(docsrs))]
     ffi: cxx::UniquePtr<ffi::talon::VelocityVoltage>,
+    /// Velocity to drive toward.
     pub velocity: AngularVelocity,
+    /// Acceleration to drive toward.
     pub acceleration: AngularAcceleration,
+    /// Set to true to use FOC communication (requires Phoenix pro).
     pub enable_foc: bool,
+    /// Feedforward to apply.
     pub feedfoward: Voltage,
+    /// Select which gains are applied by selecting the slot (0-2). Use the
+    /// configuration API to set the gain values for the selected slot before
+    /// enabling this feature.
     pub slot: i32,
+    /// The frequency at which this control will update, from 20-1000Hz.
     pub update_frequency: Frequency,
 }
 
+#[allow(missing_docs)]
 impl VelocityVoltage {
     pub fn new(velocity: AngularVelocity) -> Self {
         Self {
@@ -173,6 +221,7 @@ impl VelocityVoltage {
         self
     }
 
+    #[cfg(not(docsrs))]
     pub(crate) fn get_ffi(&mut self) -> &mut cxx::UniquePtr<ffi::talon::VelocityVoltage> {
         ffi::talon::velocityvoltage_update(
             self.ffi.pin_mut(),
@@ -187,16 +236,27 @@ impl VelocityVoltage {
     }
 }
 
+/// Request PID to target position with voltage feedforward.
 pub struct PositionVoltage {
+    #[cfg(not(docsrs))]
     ffi: cxx::UniquePtr<ffi::talon::PositionVoltage>,
+    /// Position to drive toward.
     pub position: Angle,
+    /// Velocity to drive toward.
     pub velocity: AngularVelocity,
+    /// Set to true to use FOC communication (requires Phoenix pro).
     pub enable_foc: bool,
+    /// Feedforward to apply.
     pub feedfoward: Voltage,
+    /// Select which gains are applied by selecting the slot (0-2). Use the
+    /// configuration API to set the gain values for the selected slot before
+    /// enabling this feature.
     pub slot: i32,
+    /// The frequency at which this control will update, from 20-1000Hz.
     pub update_frequency: Frequency,
 }
 
+#[allow(missing_docs)]
 impl PositionVoltage {
     pub fn new(position: Angle) -> Self {
         Self {
@@ -241,6 +301,7 @@ impl PositionVoltage {
         self
     }
 
+    #[cfg(not(docsrs))]
     pub(crate) fn get_ffi(&mut self) -> &mut cxx::UniquePtr<ffi::talon::PositionVoltage> {
         ffi::talon::positionvoltage_update(
             self.ffi.pin_mut(),

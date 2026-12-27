@@ -153,9 +153,9 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "autocxx"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db35834f87f9226a9d03c571721c84897fa877d9e07f8f71af0c9634dd062144"
+checksum = "3a939c15e092f06889649946cf69633406120ed05502d7ccc1a72ae838e7be6f"
 dependencies = [
  "autocxx-macro",
  "cxx",
@@ -165,9 +165,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-build"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "920f9d5c015ca6ae77153c55e7a1c0710e6cbd2bed5e35434b892adf52bf038b"
+checksum = "ea401a0356c8b706224da8dc1b14cd750437ea03ba65541019054949489e0b81"
 dependencies = [
  "autocxx-engine",
  "env_logger",
@@ -177,9 +177,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-engine"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "855d453d3f2ce91c7f48bfc0eaa3be28e050165b856b8671def1cdcb28da0b8e"
+checksum = "66a748ab0c95985be54ea1fb52851b86e5e5cb5969334ff03a9f020a27464e04"
 dependencies = [
  "autocxx-parser",
  "bitflags 2.13.2",
@@ -211,9 +211,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-macro"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0960488e27997fbf22b298f621699ae60eeaddd7b78e47ae9b1c2dff614af6ca"
+checksum = "31bd134c48e40b8320713af9c57a9561d2e252d65a0d63133822c2b375707fc2"
 dependencies = [
  "autocxx-parser",
  "proc-macro2",
@@ -223,9 +223,9 @@ dependencies = [
 
 [[package]]
 name = "autocxx-parser"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fccef1913c3239b34351418ed4e1ff0a5df6750d14ccb43dc81e5a2afb6e6655"
+checksum = "56cc14fe5ff0c295964ef4db76ac2ec491d87dbbbcc34931f573c314f750bcfb"
 dependencies = [
  "indexmap",
  "itertools",
@@ -2286,7 +2286,7 @@ dependencies = [
 
 [[package]]
 name = "robot-rust"
-version = "0.9.2-alpha+wpilib-2027.1-1.0-beta"
+version = "0.9.3-alpha+wpilib-2027.1-1.0-beta"
 dependencies = [
  "autocxx",
  "autocxx-build",

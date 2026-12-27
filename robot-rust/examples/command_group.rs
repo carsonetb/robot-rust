@@ -25,10 +25,6 @@ impl Shooter {
 struct ShootCommand;
 struct FeedCommand;
 
-fn periodic(mut controller: ResourceMut<Gamepad>) {
-    controller.simulate();
-}
-
 fn shoot(shoot: Command<ShootCommand>, mut shooter: ResourceMut<Shooter>) {
     if shoot.enabled() {
         println!(
@@ -72,8 +68,6 @@ fn main() {
     state.insert_resource(Shooter::new());
     state.insert_resource(Gamepad::new(0));
 
-    state.add_systems(Periodic, periodic);
-
     state
         .register_command(ShootCommand)
         .with_handler(Periodic, shoot);
@@ -83,7 +77,7 @@ fn main() {
 
     command!(state, ShootUntilSpunUp: Just(ShootCommand).until_trigger(at_desired_velocity));
     command!(state, ShootAndFeed: Parallel(ShootCommand, FeedCommand));
-    command!(state, ShootSequence: Sequence(ShootUntilSpunUp, ShootAndFeed).with_trigger(Gamepad::button_trigger(GamepadButton::FaceDown)));
+    command!(state, ShootSequence: Sequence(ShootUntilSpunUp, ShootAndFeed).with_trigger(Gamepad::button_trigger::<Gamepad>(GamepadButton::FaceDown)));
 
     state.run();
 }

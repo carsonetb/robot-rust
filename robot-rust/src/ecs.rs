@@ -10,8 +10,6 @@ use derive_more::Display;
 use num_enum::TryFromPrimitive;
 
 use crate::commands::{CommandInternal, command_system};
-#[cfg(feature = "ctre")]
-use crate::ffi;
 use crate::prelude::*;
 use crate::sim::runtime::{BasicRuntime, SimRuntime};
 use crate::{ds, hal};

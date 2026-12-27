@@ -1,5 +1,6 @@
 //! Human interface devices.
 
+use std::borrow::Borrow;
 use std::ops::Deref;
 
 use autocxx::WithinUniquePtr;
@@ -640,12 +641,12 @@ impl Gamepad {
     /// // Then, constrain a system:
     /// system.run_if(Gamepad::button_trigger::<Wrapper>(GamepadButton::DpadUp))
     /// ```
-    pub fn button_trigger<T: Deref<Target = Self> + 'static>(
+    pub fn button_trigger<T: Borrow<Self> + 'static>(
         button: GamepadButton,
-    ) -> impl SystemCondition<()> {
+    ) -> impl SystemCondition<()> + Clone {
         #[cfg(not(docsrs))]
         {
-            IntoSystem::into_system(move |cont: Resource<T>| cont.button(button))
+            IntoSystem::into_system(move |cont: Resource<T>| (*cont).borrow().button(button))
         }
         #[cfg(docsrs)]
         {
