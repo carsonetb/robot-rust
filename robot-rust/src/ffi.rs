@@ -32,6 +32,8 @@ autocxx::include_cpp! {
 
     #include "wpi/driverstation/MatchState.hpp"
     #include "wpi/driverstation/MatchType.hpp"
+    #include "wpi/driverstation/POVDirection.hpp"
+    #include "wpi/driverstation/TouchpadFinger.hpp"
     #include "wpi/driverstation/GenericHID.hpp"
     #include "wpi/driverstation/Joystick.hpp"
     #include "wpi/driverstation/Gamepad.hpp"
@@ -55,6 +57,8 @@ autocxx::include_cpp! {
 
     safety!(unsafe)
 
+    generate!("wpi::POVDirection")
+    generate_pod!("wpi::TouchpadFinger")
     generate!("wpi::GenericHID")
     generate!("wpi::GenericHID_RumbleType")
     generate!("wpi::GenericHID_SupportedOutputs")
@@ -151,8 +155,9 @@ pub use ffi::wpi::{
     CAN, CANPort, DriverStationDisplay, DriverStationDisplay_Mode, DualSenseController,
     DualSenseController_Axis, DualSenseController_Button, Gamepad, Gamepad_Axis, Gamepad_Button,
     GenericHID, GenericHID_HIDType, GenericHID_RumbleType, GenericHID_SupportedOutputs, Joystick,
-    Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, PWMMotorController, Preferences,
-    XboxController, XboxController_Axis, XboxController_Button,
+    Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, POVDirection,
+    PWMMotorController, Preferences, TouchpadFinger, XboxController, XboxController_Axis,
+    XboxController_Button,
 };
 
 pub use ffi::helpers::{

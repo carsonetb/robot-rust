@@ -17,6 +17,15 @@ entry = "cargo check"
 types = ["rust"]
 pass_filenames = false
 
+[[repos.hooks]]
+id = "cargo-doc-test"
+name = "cargo build docs"
+language = "system"
+entry = "cargo +nightly doc --no-deps --target x86_64-unknown-linux-gnu"
+env = { DOCS_RS = "1", RUSTDOCFLAGS = "--cfg docsrs" }
+types = ["rust"]
+pass_filenames = false
+
 # [[repos.hooks]]
 # id = "cargo-check-ctre-rev"
 # name = "cargo check (ctre + rev)"

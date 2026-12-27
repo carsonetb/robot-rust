@@ -11,7 +11,78 @@ use crate::docsrs_optional;
 use crate::ffi;
 use crate::prelude::*;
 
+/// Touchpad finger data from a joystick.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct TouchpadFinger {
+    /// Whether the finger is touching the touchpad.
+    pub down: bool,
+    /// The x position of the finger on the touchpad.
+    pub x: f32,
+    /// The y position of the finger on the touchpad.
+    pub y: f32,
+}
+
+impl TouchpadFinger {
+    #[cfg(not(docsrs))]
+    pub(crate) fn from_ffi(ffi: ffi::TouchpadFinger) -> Self {
+        Self {
+            down: ffi.down,
+            x: ffi.x,
+            y: ffi.y,
+        }
+    }
+}
+
+/// A controller POV direction.
+#[allow(missing_docs)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum POVDirection {
+    Center,
+    Up,
+    UpRight,
+    Right,
+    DownRight,
+    Down,
+    DownLeft,
+    Left,
+    UpLeft,
+}
+
+impl POVDirection {
+    #[cfg(not(docsrs))]
+    pub(crate) fn from_ffi(ffi: ffi::POVDirection) -> Self {
+        match ffi {
+            ffi::POVDirection::CENTER => Self::Center,
+            ffi::POVDirection::UP => Self::Up,
+            ffi::POVDirection::UP_RIGHT => Self::UpRight,
+            ffi::POVDirection::RIGHT => Self::Right,
+            ffi::POVDirection::DOWN_RIGHT => Self::DownRight,
+            ffi::POVDirection::DOWN => Self::Down,
+            ffi::POVDirection::DOWN_LEFT => Self::DownLeft,
+            ffi::POVDirection::LEFT => Self::Left,
+            ffi::POVDirection::UP_LEFT => Self::UpLeft,
+        }
+    }
+
+    /// Get sthe angle. The angle is clockwise from straight up, or None if the
+    /// direction is [`POVDirection::Center`].
+    pub fn angle(self) -> Option<Rotation2D> {
+        match self {
+            POVDirection::Center => None,
+            POVDirection::Up => Some(Rotation2D::new(0.0.degrees())),
+            POVDirection::UpRight => Some(Rotation2D::new(45.0.degrees())),
+            POVDirection::Right => Some(Rotation2D::new(90.0.degrees())),
+            POVDirection::DownRight => Some(Rotation2D::new(135.0.degrees())),
+            POVDirection::Down => Some(Rotation2D::new(180.0.degrees())),
+            POVDirection::DownLeft => Some(Rotation2D::new(225.0.degrees())),
+            POVDirection::Left => Some(Rotation2D::new(270.0.degrees())),
+            POVDirection::UpLeft => Some(Rotation2D::new(315.0.degrees())),
+        }
+    }
+}
+
 /// Represents a rumble output of the Joystick.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HIDRumbleType {
     /// Left rumble motor. On most controllers, this is the low-frequency
@@ -39,6 +110,7 @@ impl HIDRumbleType {
 }
 
 /// Represents the various outputs that an HID may support.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HIDSupportedOutputs {
     /// No outputs supported.
@@ -56,6 +128,7 @@ pub enum HIDSupportedOutputs {
 }
 
 impl HIDSupportedOutputs {
+    #[cfg(not(docsrs))]
     pub(crate) fn from_ffi(ffi: ffi::GenericHID_SupportedOutputs) -> Self {
         match ffi {
             ffi::GenericHID_SupportedOutputs::NONE => Self::None,
@@ -69,6 +142,7 @@ impl HIDSupportedOutputs {
 }
 
 /// USB HID interface type.
+#[non_exhaustive]
 #[allow(missing_docs)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HIDType {
@@ -188,6 +262,65 @@ impl GenericHID {
         }}
     }
 
+    /// Constructs a trigger that is activated when the supplied axis is less
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `GenericHID`
+    /// (see documentation for [`GenericHID::raw_button_trigger`] for
+    /// examples).
+    pub fn axis_less_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: i32,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.raw_axis(axis) < threshold)
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is greater
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `GenericHID`
+    /// (see documentation for [`GenericHID::raw_button_trigger`] for
+    /// examples).
+    pub fn axis_greater_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: i32,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.raw_axis(axis) > threshold)
+        }}
+    }
+
+    /// Get the angle of a POV on the HID.
+    pub fn pov(&self, pov: i32) -> POVDirection {
+        docsrs_optional! {{
+            POVDirection::from_ffi(self.hid.GetPOV(autocxx::c_int(pov)))
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied pov is
+    /// pressed.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `GenericHID`,
+    /// for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(GenericHID);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(GenericHID::pov_trigger::<Wrapper>(3, POVDirection::Right))
+    /// ```
+    pub fn pov_trigger<T: Deref<Target = Self> + 'static>(
+        pov: i32,
+        angle: POVDirection,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.pov(pov) == angle)
+        }}
+    }
+
     /// Get the maximum index that can be supplied to a function like
     /// [`GenericHID::raw_axis`].
     pub fn axes_maximum_index(&self) -> i32 {
@@ -200,6 +333,21 @@ impl GenericHID {
     pub fn axes_available(&self) -> i32 {
         docsrs_optional! {{
             self.hid.GetAxesAvailable().0
+        }}
+    }
+
+    /// Get the maximum index that can be supplied to a function like
+    /// [`GenericHID::pov`].
+    pub fn povs_maximum_index(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetPOVsMaximumIndex().0
+        }}
+    }
+
+    /// Get the number of povs for the HID.
+    pub fn povs_available(&self) -> i32 {
+        docsrs_optional! {{
+            self.hid.GetPOVsAvailable().0
         }}
     }
 
@@ -278,6 +426,13 @@ impl GenericHID {
     pub fn set_raw_rumble(&mut self, rumble_type: HIDRumbleType, value: i32) {
         docsrs_optional! {{
             self.hid.pin_mut().SetRawRumble(rumble_type.to_ffi(), autocxx::c_int(value));
+        }}
+    }
+
+    /// Get the touchpad finger data.
+    pub fn touchpad_finger(&self, touchpad: i32, finger: i32) -> TouchpadFinger {
+        docsrs_optional! {{
+            TouchpadFinger::from_ffi(self.hid.GetTouchpadFinger(autocxx::c_int(touchpad), autocxx::c_int(finger)))
         }}
     }
 }
@@ -472,13 +627,25 @@ impl Gamepad {
         }
     }
 
-    /// Trigger for a button, used for commands and systems.
+    /// Constructs a trigger that is activated when the supplied button is
+    /// pressed.
     ///
-    /// The trigger is true when the button is pressed.
-    pub fn button_trigger(button: GamepadButton) -> impl SystemCondition<()> {
+    /// The generic parameter `T` must be able to [`Deref`] into `Gamepad`,
+    /// for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(Gamepad);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(Gamepad::button_trigger::<Wrapper>(GamepadButton::DpadUp))
+    /// ```
+    pub fn button_trigger<T: Deref<Target = Self> + 'static>(
+        button: GamepadButton,
+    ) -> impl SystemCondition<()> {
         #[cfg(not(docsrs))]
         {
-            IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))
+            IntoSystem::into_system(move |cont: Resource<T>| cont.button(button))
         }
         #[cfg(docsrs)]
         {
@@ -496,6 +663,36 @@ impl Gamepad {
         {
             unimplemented!("stub")
         }
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is less
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `Gamepad`
+    /// (see documentation for [`Gamepad::button_trigger`] for
+    /// examples).
+    pub fn axis_less_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: GamepadAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) < threshold)
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is greater
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `Gamepad`
+    /// (see documentation for [`Gamepad::button_trigger`] for
+    /// examples).
+    pub fn axis_greater_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: GamepadAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) > threshold)
+        }}
     }
 }
 
@@ -631,16 +828,62 @@ impl XboxController {
         docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
-    /// Trigger for a button, used for commands and systems.
+    /// Constructs a trigger that is activated when the supplied button is
+    /// pressed.
     ///
-    /// The trigger is true when the button is pressed.
-    pub fn button_trigger(button: XboxControllerButton) -> impl SystemCondition<()> {
-        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `XboxController`, for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(XboxController);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(XboxController::button_trigger::<Wrapper>(
+    ///     XboxControllerButton::A,
+    /// ))
+    /// ```
+    pub fn button_trigger<T: Deref<Target = Self> + 'static>(
+        button: XboxControllerButton,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.button(button))
+        }}
     }
 
     /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
     pub fn axis(&self, axis: XboxControllerAxis) -> f64 {
         docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is less
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `XboxController` (see documentation for
+    /// [`XboxController::button_trigger`] for examples).
+    pub fn axis_less_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: XboxControllerAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) < threshold)
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is greater
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `XboxController` (see documentation for
+    /// [`XboxController::button_trigger`] for examples).
+    pub fn axis_greater_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: XboxControllerAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) > threshold)
+        }}
     }
 }
 
@@ -759,11 +1002,6 @@ impl DualSenseController {
         }}}
     }
 
-    /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
-    pub fn axis(&self, axis: DualSenseControllerAxis) -> f64 {
-        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
-    }
-
     /// Is a button pressed?
     pub fn button(&self, button: DualSenseControllerButton) -> bool {
         docsrs_optional! {{self.cont.GetButton(button.to_ffi())}}
@@ -779,11 +1017,63 @@ impl DualSenseController {
         docsrs_optional! {{self.cont.pin_mut().GetButtonReleased(button.to_ffi())}}
     }
 
-    /// Trigger for a button, used for commands and systems.
+    /// Constructs a trigger that is activated when the supplied pov is
+    /// pressed.
     ///
-    /// The trigger is true when the button is pressed.
-    pub fn button_trigger(button: DualSenseControllerButton) -> impl SystemCondition<()> {
-        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `DualSenseController`, for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(DualSenseController);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(DualSenseController::pov_trigger::<Wrapper>(
+    ///     3,
+    ///     DualSenseControllerButton::Cross,
+    /// ))
+    /// ```
+    pub fn button_trigger<T: Deref<Target = Self> + 'static>(
+        button: DualSenseControllerButton,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.button(button))
+        }}
+    }
+
+    /// Get the value of an axis on the gamepad, like a trigger, from -1.0-1.0.
+    pub fn axis(&self, axis: DualSenseControllerAxis) -> f64 {
+        docsrs_optional! {{self.cont.GetAxis(axis.to_ffi())}}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is less
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `DualSenseController` (see documentation for
+    /// [`DualSenseController::button_trigger`] for examples).
+    pub fn axis_less_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: DualSenseControllerAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) < threshold)
+        }}
+    }
+
+    /// Constructs a trigger that is activated when the supplied axis is greater
+    /// than threshold.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into
+    /// `DualSenseController` (see documentation for
+    /// [`DualSenseController::button_trigger`] for examples).
+    pub fn axis_greater_than_trigger<T: Deref<Target = Self> + 'static>(
+        axis: DualSenseControllerAxis,
+        threshold: f64,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.axis(axis) > threshold)
+        }}
     }
 }
 
@@ -843,12 +1133,22 @@ impl Joystick {
         .GetRawButtonReleased(autocxx::c_int(button))}}
     }
 
-    pub fn button_trigger(button: i32) -> impl SystemCondition<()> {
-        docsrs_optional! {{IntoSystem::into_system(move |cont: Resource<Self>| cont.button(button))}}
+    pub fn button_trigger<T: Deref<Target = Self> + 'static>(
+        button: i32,
+    ) -> impl SystemCondition<()> {
+        docsrs_optional! {{
+            IntoSystem::into_system(move |cont: Resource<T>| cont.button(button))
+        }}
     }
 
-    pub fn axis(&self, axis: i32) -> f64 {
+    pub fn raw_axis(&self, axis: i32) -> f64 {
         docsrs_optional! {{self.cont.GetRawAxis(autocxx::c_int(axis))}}
+    }
+
+    pub fn pov(&self, pov: i32) -> POVDirection {
+        docsrs_optional! {{
+            POVDirection::from_ffi(self.cont.GetPOV(autocxx::c_int(pov)))
+        }}
     }
 
     pub fn x(&self) -> f64 {
@@ -879,8 +1179,22 @@ impl Joystick {
         docsrs_optional! {{self.cont.pin_mut().GetTriggerReleased()}}
     }
 
-    pub fn trigger_trigger(cont: Resource<Self>) -> bool {
-        docsrs_optional! {{cont.trigger()}}
+    /// A trigger that is activated when the trigger is pressed.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `Joystick`,
+    /// for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(Joystick);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(GenericHID::trigger_trigger::<Wrapper>) // Note no parenthases, this doesn't take any arguments.
+    /// ```
+    pub fn trigger_trigger<T: Deref<Target = Self> + 'static>(cont: Resource<T>) -> bool {
+        docsrs_optional! {{
+            cont.trigger()
+        }}
     }
 
     pub fn top(&self) -> bool {
@@ -893,6 +1207,24 @@ impl Joystick {
 
     pub fn top_released(&mut self) -> bool {
         docsrs_optional! {{self.cont.pin_mut().GetTopReleased()}}
+    }
+
+    /// A trigger that is activated when the top button is pressed.
+    ///
+    /// The generic parameter `T` must be able to [`Deref`] into `Joystick`,
+    /// for example:
+    ///
+    /// ```rust
+    /// #[derive(Deref, DerefMut)]
+    /// struct Wrapper(Joystick);
+    ///
+    /// // Then, constrain a system:
+    /// system.run_if(GenericHID::top_trigger::<Wrapper>) // Note no parenthases, this doesn't take any arguments.
+    /// ```
+    pub fn top_trigger<T: Deref<Target = Self> + 'static>(cont: Resource<T>) -> bool {
+        docsrs_optional! {{
+            cont.top()
+        }}
     }
 
     /// Get the magnitude of the vector formed by the joystick's current
