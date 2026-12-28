@@ -5,7 +5,9 @@ use std::{env, fs};
 
 use miette::Context;
 
+#[cfg(feature = "ctre")]
 const CTRE_VERSION: &str = "27.0.0-beta-1";
+#[cfg(feature = "rev")]
 const REVLIB_VERSION: &str = "2027.0.0-beta-1";
 
 const SO_TARGET_DIR: &str = "libraries/linux/systemcore/shared";

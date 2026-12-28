@@ -1,10 +1,21 @@
 use num_derive::FromPrimitive;
+use num_traits::FromPrimitive;
 
-use crate::ffi;
+use crate::ffi::rev as ffi;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MotorType {
     Brushed = 0,
     Brushless = 1,
+}
+
+impl MotorType {
+    pub(crate) fn to_ffi(self) -> ffi::SparkLowLevel_MotorType {
+        match self {
+            MotorType::Brushed => ffi::SparkLowLevel_MotorType::kBrushed,
+            MotorType::Brushless => ffi::SparkLowLevel_MotorType::kBrushless,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -16,12 +27,12 @@ pub enum ClosedLoopSlot {
 }
 
 impl ClosedLoopSlot {
-    pub(crate) fn to_ffi(self) -> ffi::rev::ClosedLoopSlot {
+    pub(crate) fn to_ffi(self) -> ffi::ClosedLoopSlot {
         match self {
-            ClosedLoopSlot::Slot0 => ffi::rev::ClosedLoopSlot::kSlot0,
-            ClosedLoopSlot::Slot1 => ffi::rev::ClosedLoopSlot::kSlot1,
-            ClosedLoopSlot::Slot2 => ffi::rev::ClosedLoopSlot::kSlot2,
-            ClosedLoopSlot::Slot3 => ffi::rev::ClosedLoopSlot::kSlot3,
+            ClosedLoopSlot::Slot0 => ffi::ClosedLoopSlot::kSlot0,
+            ClosedLoopSlot::Slot1 => ffi::ClosedLoopSlot::kSlot1,
+            ClosedLoopSlot::Slot2 => ffi::ClosedLoopSlot::kSlot2,
+            ClosedLoopSlot::Slot3 => ffi::ClosedLoopSlot::kSlot3,
         }
     }
 }
@@ -38,17 +49,15 @@ pub enum FeedbackSensor {
 }
 
 impl FeedbackSensor {
-    pub(crate) fn to_ffi(self) -> ffi::rev::FeedbackSensor {
+    pub(crate) fn to_ffi(self) -> ffi::FeedbackSensor {
         match self {
-            Self::NoSensor => ffi::rev::FeedbackSensor::kNoSensor,
-            Self::PrimaryEncoder => ffi::rev::FeedbackSensor::kPrimaryEncoder,
-            Self::AnalogSensor => ffi::rev::FeedbackSensor::kAnalogSensor,
-            Self::AlternateOrExternalEncoder => {
-                ffi::rev::FeedbackSensor::kAlternateOrExternalEncoder
-            }
-            Self::AbsoluteEncoder => ffi::rev::FeedbackSensor::kAbsoluteEncoder,
-            Self::DetachedAbsoluteEncoder => ffi::rev::FeedbackSensor::kDetachedAbsoluteEncoder,
-            Self::DetachedRelativeEncoder => ffi::rev::FeedbackSensor::kDetachedRelativeEncoder,
+            Self::NoSensor => ffi::FeedbackSensor::kNoSensor,
+            Self::PrimaryEncoder => ffi::FeedbackSensor::kPrimaryEncoder,
+            Self::AnalogSensor => ffi::FeedbackSensor::kAnalogSensor,
+            Self::AlternateOrExternalEncoder => ffi::FeedbackSensor::kAlternateOrExternalEncoder,
+            Self::AbsoluteEncoder => ffi::FeedbackSensor::kAbsoluteEncoder,
+            Self::DetachedAbsoluteEncoder => ffi::FeedbackSensor::kDetachedAbsoluteEncoder,
+            Self::DetachedRelativeEncoder => ffi::FeedbackSensor::kDetachedRelativeEncoder,
         }
     }
 }
@@ -61,10 +70,10 @@ pub enum ResetMode {
 
 impl ResetMode {
     #[allow(unused)]
-    pub(crate) fn to_ffi(self) -> ffi::rev::ResetMode {
+    pub(crate) fn to_ffi(self) -> ffi::ResetMode {
         match self {
-            Self::NoResetSafeParameters => ffi::rev::ResetMode::kNoResetSafeParameters,
-            Self::ResetSafeParameters => ffi::rev::ResetMode::kResetSafeParameters,
+            Self::NoResetSafeParameters => ffi::ResetMode::kNoResetSafeParameters,
+            Self::ResetSafeParameters => ffi::ResetMode::kResetSafeParameters,
         }
     }
 }
@@ -77,10 +86,10 @@ pub enum PersistMode {
 
 impl PersistMode {
     #[allow(unused)]
-    pub(crate) fn to_ffi(self) -> ffi::rev::PersistMode {
+    pub(crate) fn to_ffi(self) -> ffi::PersistMode {
         match self {
-            Self::NoPersistParameters => ffi::rev::PersistMode::kNoPersistParameters,
-            Self::PersistParameters => ffi::rev::PersistMode::kPersistParameters,
+            Self::NoPersistParameters => ffi::PersistMode::kNoPersistParameters,
+            Self::PersistParameters => ffi::PersistMode::kPersistParameters,
         }
     }
 }
@@ -89,6 +98,15 @@ impl PersistMode {
 pub enum IdleMode {
     Coast = 0,
     Brake = 1,
+}
+
+impl IdleMode {
+    pub(crate) fn to_ffi(self) -> ffi::SparkBaseConfig_IdleMode {
+        match self {
+            Self::Coast => ffi::SparkBaseConfig_IdleMode::kCoast,
+            Self::Brake => ffi::SparkBaseConfig_IdleMode::kBrake,
+        }
+    }
 }
 
 #[derive(FromPrimitive, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -122,8 +140,8 @@ pub enum REVLibError {
     CannotPersistParametersWhileEnabled = 26,
 }
 
-// impl REVLibError {
-//     pub(crate) fn from_ffi(ffi: ffi::rev::REVLibError) -> Self {
-//         Self::from_i32(ffi as i32).unwrap()
-//     }
-// }
+impl REVLibError {
+    pub(crate) fn from_ffi(ffi: ffi::REVLibError) -> Self {
+        Self::from_i32(ffi.0 as i32).unwrap()
+    }
+}

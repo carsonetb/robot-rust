@@ -112,7 +112,6 @@ impl CANPort {
     #[cfg(not(docsrs))]
     #[cfg(feature = "rev")]
     pub(crate) fn to_rev_ffi(self) -> ffi::rev::CANPort {
-        #[cfg(not(docsrs))]
         match self {
             CANPort::S0 => ffi::rev::CANPort::CAN_S0,
             CANPort::S1 => ffi::rev::CANPort::CAN_S1,
@@ -139,6 +138,39 @@ impl CANPort {
             CANPort::D17 => ffi::rev::CANPort::CAN_D17,
             CANPort::D18 => ffi::rev::CANPort::CAN_D18,
             CANPort::D19 => ffi::rev::CANPort::CAN_D19,
+        }
+    }
+
+    #[allow(unused)]
+    #[cfg(not(docsrs))]
+    #[cfg(feature = "rev")]
+    pub(crate) fn from_rev_ffi(ffi: ffi::rev::CANPort) -> Self {
+        match ffi {
+            ffi::rev::CANPort::CAN_S0 => Self::S0,
+            ffi::rev::CANPort::CAN_S1 => Self::S1,
+            ffi::rev::CANPort::CAN_S2 => Self::S2,
+            ffi::rev::CANPort::CAN_S3 => Self::S3,
+            ffi::rev::CANPort::CAN_S4 => Self::S4,
+            ffi::rev::CANPort::CAN_D0 => Self::D0,
+            ffi::rev::CANPort::CAN_D1 => Self::D1,
+            ffi::rev::CANPort::CAN_D2 => Self::D2,
+            ffi::rev::CANPort::CAN_D3 => Self::D3,
+            ffi::rev::CANPort::CAN_D4 => Self::D4,
+            ffi::rev::CANPort::CAN_D5 => Self::D5,
+            ffi::rev::CANPort::CAN_D6 => Self::D6,
+            ffi::rev::CANPort::CAN_D7 => Self::D7,
+            ffi::rev::CANPort::CAN_D8 => Self::D8,
+            ffi::rev::CANPort::CAN_D9 => Self::D9,
+            ffi::rev::CANPort::CAN_D10 => Self::D10,
+            ffi::rev::CANPort::CAN_D11 => Self::D11,
+            ffi::rev::CANPort::CAN_D12 => Self::D12,
+            ffi::rev::CANPort::CAN_D13 => Self::D13,
+            ffi::rev::CANPort::CAN_D14 => Self::D14,
+            ffi::rev::CANPort::CAN_D15 => Self::D15,
+            ffi::rev::CANPort::CAN_D16 => Self::D16,
+            ffi::rev::CANPort::CAN_D17 => Self::D17,
+            ffi::rev::CANPort::CAN_D18 => Self::D18,
+            ffi::rev::CANPort::CAN_D19 => Self::D19,
         }
     }
 }
