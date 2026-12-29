@@ -55,6 +55,10 @@ autocxx::include_cpp! {
 
     #include "wpi/sysid/SysIdRoutineLog.hpp"
 
+    #include "wpi/fields/fields.hpp"
+    #include "wpi/fields/Field.hpp"
+    #include "wpi/fields/FieldImage.hpp"
+
     #include "helpers.hpp"
 
     safety!(unsafe)
@@ -78,7 +82,6 @@ autocxx::include_cpp! {
     generate!("wpi::DualSenseController")
     enum_style!(RustifiedEnum, "wpi::DualSenseController_Button")
     enum_style!(RustifiedEnum, "wpi::DualSenseController_Axis")
-    block!("wpi::EventLoop")
 
     generate!("wpi::MatchState")
     enum_style!(RustifiedEnum, "wpi::MatchType")
@@ -141,6 +144,14 @@ autocxx::include_cpp! {
     block_functions!("wpi::sysid::SysIdRoutineLog_MotorLog::value")
     generate!("helpers::motorlog_value")
 
+    generate!("wpi::fields::Field")
+    generate!("wpi::fields::FieldImage")
+    generate!("wpi::fields::FieldTag")
+    generate!("wpi::fields::FieldId")
+    generate!("wpi::fields::GetField")
+    generate!("helpers::field_get_name")
+    generate_ns!("helpers")
+
     generate!("helpers::push_string")
 }
 
@@ -168,10 +179,9 @@ pub use ffi::wpi::{
     XboxController_Button,
 };
 
-pub use ffi::helpers::{
-    joystick_get_direction_radians, match_state_get_game_data, match_state_get_match_time,
-    motorlog_value, push_string,
-};
+pub use ffi::wpi::fields::*;
+
+pub use ffi::helpers::*;
 
 pub mod pwm {
     use super::ffi;

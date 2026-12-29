@@ -48,6 +48,7 @@ pub mod ffi;
 #[cfg(not(docsrs))]
 #[cfg(not(feature = "public_ffi"))]
 pub(crate) mod ffi;
+pub mod fields;
 pub mod hal;
 pub mod hid;
 #[cfg(feature = "experimental")]

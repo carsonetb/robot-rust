@@ -21,9 +21,9 @@ use super::prelude::*;
 /// * P: Wheel positions.
 pub trait Kinematics<S, P> {
     /// Convert wheel speeds into chassis speeds.
-    fn to_chassis_speeds(&mut self, wheel_speeds: &S) -> ChassisSpeeds;
+    fn to_chassis_speeds(&mut self, wheel_speeds: &S) -> ChassisVelocities;
     /// Convert chassis speeds into wheel speeds.
-    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> S;
+    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisVelocities) -> S;
     /// Convert a starting and ending position to a [`Twist2D`].
     fn to_twist2d(&mut self, start: &P, end: &P) -> Twist2D;
     /// Interpolate between two positions.
@@ -33,7 +33,7 @@ pub trait Kinematics<S, P> {
 /// Represents the speed of any robot, in either robot-relative or
 /// field-relative coordiantes.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Add, AddAssign, Sub, SubAssign, Neg)]
-pub struct ChassisSpeeds {
+pub struct ChassisVelocities {
     /// Forward-backward movement relative to the robot.
     pub vx: Velocity,
     /// Left-right movement relative to the robot.
@@ -42,7 +42,7 @@ pub struct ChassisSpeeds {
     pub omega: AngularVelocity,
 }
 
-impl AutoLog for ChassisSpeeds {
+impl AutoLog for ChassisVelocities {
     fn append_to(self, logger: &mut Logger, path: &str) {
         self.vx.append_to(logger, &format!("{path}/vx"));
         self.vy.append_to(logger, &format!("{path}/vy"));
@@ -50,7 +50,7 @@ impl AutoLog for ChassisSpeeds {
     }
 }
 
-impl ChassisSpeeds {
+impl ChassisVelocities {
     /// Create a new [`ChassisSpeeds`].
     pub fn new(vx: Velocity, vy: Velocity, omega: AngularVelocity) -> Self {
         Self { vx, vy, omega }
@@ -145,7 +145,7 @@ impl ChassisSpeeds {
     }
 }
 
-impl Mul<f64> for ChassisSpeeds {
+impl Mul<f64> for ChassisVelocities {
     type Output = Self;
 
     fn mul(self, rhs: f64) -> Self::Output {
@@ -153,7 +153,7 @@ impl Mul<f64> for ChassisSpeeds {
     }
 }
 
-impl Div<f64> for ChassisSpeeds {
+impl Div<f64> for ChassisVelocities {
     type Output = Self;
 
     fn div(self, rhs: f64) -> Self::Output {
@@ -249,8 +249,8 @@ impl DifferentialDriveKinematics {
 impl Kinematics<DifferentialDriveWheelSpeeds, DifferentialDriveWheelPositions>
     for DifferentialDriveKinematics
 {
-    fn to_chassis_speeds(&mut self, speeds: &DifferentialDriveWheelSpeeds) -> ChassisSpeeds {
-        ChassisSpeeds::new(
+    fn to_chassis_speeds(&mut self, speeds: &DifferentialDriveWheelSpeeds) -> ChassisVelocities {
+        ChassisVelocities::new(
             (speeds.left + speeds.right) / 2.0,
             0.0.meters_per_second(),
             ((speeds.right - speeds.left) / self.width)
@@ -259,7 +259,7 @@ impl Kinematics<DifferentialDriveWheelSpeeds, DifferentialDriveWheelPositions>
         )
     }
 
-    fn to_wheel_speeds(&mut self, speeds: &ChassisSpeeds) -> DifferentialDriveWheelSpeeds {
+    fn to_wheel_speeds(&mut self, speeds: &ChassisVelocities) -> DifferentialDriveWheelSpeeds {
         DifferentialDriveWheelSpeeds::new(
             speeds.vx - self.width / 2.0 * speeds.omega / 1.0.radians(),
             speeds.vx + self.width / 2.0 * speeds.omega / 1.0.radians(),
@@ -427,7 +427,7 @@ impl MecanumDriveKinematics {
 }
 
 impl Kinematics<MecanumDriveWheelSpeeds, MecanumDriveWheelPositions> for MecanumDriveKinematics {
-    fn to_chassis_speeds(&mut self, speeds: &MecanumDriveWheelSpeeds) -> ChassisSpeeds {
+    fn to_chassis_speeds(&mut self, speeds: &MecanumDriveWheelSpeeds) -> ChassisVelocities {
         let wheel_speeds_vector = nalgebra::vector![
             speeds.front_left.value,
             speeds.front_right.value,
@@ -435,14 +435,14 @@ impl Kinematics<MecanumDriveWheelSpeeds, MecanumDriveWheelPositions> for Mecanum
             speeds.rear_right.value
         ];
         let speeds = self.fk.solve(&wheel_speeds_vector, 1e-12).unwrap();
-        ChassisSpeeds::new(
+        ChassisVelocities::new(
             speeds[0].meters_per_second(),
             speeds[1].meters_per_second(),
             speeds[2].radians_per_second(),
         )
     }
 
-    fn to_wheel_speeds(&mut self, speeds: &ChassisSpeeds) -> MecanumDriveWheelSpeeds {
+    fn to_wheel_speeds(&mut self, speeds: &ChassisVelocities) -> MecanumDriveWheelSpeeds {
         let chassis_speeds_vector =
             nalgebra::vector![speeds.vx.value, speeds.vy.value, speeds.omega.value];
         let wheels = self.ik * chassis_speeds_vector;
@@ -584,7 +584,7 @@ impl<const N: usize> SwerveDriveKinematics<N> {
     /// Convert chassis speeds to swerve module velocities.
     pub fn to_swerve_module_velocities(
         &mut self,
-        speeds: ChassisSpeeds,
+        speeds: ChassisVelocities,
         rotation_center: Vec2,
     ) -> [SwerveModuleVelocity; N] {
         let mut states = [SwerveModuleVelocity::default(); N];
@@ -688,7 +688,10 @@ impl<const N: usize> SwerveDriveKinematics<N> {
 impl<const N: usize> Kinematics<[SwerveModuleVelocity; N], [SwerveModulePosition; N]>
     for SwerveDriveKinematics<N>
 {
-    fn to_chassis_speeds(&mut self, module_states: &[SwerveModuleVelocity; N]) -> ChassisSpeeds {
+    fn to_chassis_speeds(
+        &mut self,
+        module_states: &[SwerveModuleVelocity; N],
+    ) -> ChassisVelocities {
         let n = N as f64;
         let mut sum_rx = 0.0;
         let mut sum_ry = 0.0;
@@ -724,10 +727,10 @@ impl<const N: usize> Kinematics<[SwerveModuleVelocity; N], [SwerveModulePosition
         let vx = ((sum_vx + omega.value * sum_ry) / n).meters_per_second();
         let vy = ((sum_vy - omega.value * sum_rx) / n).meters_per_second();
 
-        ChassisSpeeds { vx, vy, omega }
+        ChassisVelocities { vx, vy, omega }
     }
 
-    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisSpeeds) -> [SwerveModuleVelocity; N] {
+    fn to_wheel_speeds(&mut self, chassis_speeds: &ChassisVelocities) -> [SwerveModuleVelocity; N] {
         self.to_swerve_module_velocities(*chassis_speeds, Vec2::default())
     }
 

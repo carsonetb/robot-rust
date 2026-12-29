@@ -24,6 +24,7 @@ const CORE_INCLUDES: &[&str] = &[
     "include/wpimath",
     "include/wpinet",
     "include/wpiutil",
+    "include/fields",
 ];
 #[cfg(feature = "ctre")]
 const CTRE_INCLUDES: &[&str] = &[
@@ -85,7 +86,7 @@ fn local(path: &str, so: &str, extension: &str) {
     let home = home::home_dir().unwrap();
     let from = home.join(path);
     if !from.exists() {
-        panic!("Couldn't find file, is wpilib 2026 installed?")
+        panic!("Couldn't find file, is wpilib 2027 installed?")
     }
     let bytes = fs::read(from).unwrap();
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
@@ -390,6 +391,13 @@ fn main() -> miette::Result<()> {
         &format!("libMrcLib.{extension}"),
         extension,
     );
+    local(
+        &format!(
+            "wpilib/2027/maven/org/wpilib/fields/fields-cpp/2027.1-1.0-beta/fields-cpp-2027.1-1.0-beta-{classifier}.zip"
+        ),
+        &format!("libfields.{extension}"),
+        extension,
+    );
 
     if !is_systemcore {
         local(
@@ -512,6 +520,7 @@ fn main() -> miette::Result<()> {
     println!("cargo:rustc-link-lib=dylib=telemetry");
     println!("cargo:rustc-link-lib=dylib=drivers");
     println!("cargo:rustc-link-lib=dylib=tunables");
+    println!("cargo:rustc-link-lib=dylib=fields");
 
     if !is_systemcore {
         println!("cargo:rustc-link-lib=dylib=halsim_ds_socket");

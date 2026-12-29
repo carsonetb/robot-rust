@@ -3,6 +3,9 @@
 #include "wpi/driverstation/DSGamepadChooser.hpp"
 #include "wpi/driverstation/Joystick.hpp"
 #include "wpi/driverstation/MatchState.hpp"
+#include "wpi/fields/Field.hpp"
+#include "wpi/fields/FieldImage.hpp"
+#include "wpi/fields/FieldTag.hpp"
 #include "wpi/sysid/SysIdRoutineLog.hpp"
 #include <memory>
 #include <string>
@@ -58,6 +61,90 @@ namespace helpers {
 
     inline void push_string(std::vector<std::string>& vec, const std::string& string) {
         vec.push_back(string);
+    }
+
+    inline std::string field_get_name(const wpi::fields::Field& field) {
+        return std::string(field.GetName());
+    }
+
+    inline std::string field_get_season(const wpi::fields::Field& field) {
+        return std::string(field.GetSeason());
+    }
+
+    inline std::string field_get_get_program(const wpi::fields::Field& field) {
+        return std::string(field.GetProgram());
+    }
+
+    inline std::string field_get_resource_file(const wpi::fields::Field& field) {
+        return std::string(field.GetResourceFile());
+    }
+
+    inline std::string field_get_game(const wpi::fields::Field& field) {
+        return std::string(field.GetGame());
+    }
+
+    inline wpi::fields::FieldImage field_get_image_unchecked(const wpi::fields::Field& field) {
+        return field.GetImage().value();
+    }
+
+    inline std::string field_image_get_path(const wpi::fields::FieldImage& image) {
+        return std::string(image.GetPath());
+    }
+
+    inline double field_get_length(const wpi::fields::Field& field) {
+        return field.GetLength().value();
+    }
+
+    inline double field_get_width(const wpi::fields::Field& field) {
+        return field.GetWidth().value();
+    }
+
+    inline double field_get_origin_x(const wpi::fields::Field& field) {
+        return field.GetOrigin().X().value();
+    }
+
+    inline double field_get_origin_y(const wpi::fields::Field& field) {
+        return field.GetOrigin().Y().value();
+    }
+
+    inline double field_get_origin_z(const wpi::fields::Field& field) {
+        return field.GetOrigin().Z().value();
+    }
+
+    inline double field_get_origin_angle_x(const wpi::fields::Field& field) {
+        return field.GetOrigin().Rotation().X().value();
+    }
+
+    inline double field_get_origin_angle_y(const wpi::fields::Field& field) {
+        return field.GetOrigin().Rotation().Y().value();
+    }
+
+    inline double field_get_origin_angle_z(const wpi::fields::Field& field) {
+        return field.GetOrigin().Rotation().Z().value();
+    }
+
+    inline double field_tag_get_origin_x(const wpi::fields::FieldTag& field) {
+        return field.pose.X().value();
+    }
+
+    inline double field_tag_get_origin_y(const wpi::fields::FieldTag& field) {
+        return field.pose.Y().value();
+    }
+
+    inline double field_tag_get_origin_z(const wpi::fields::FieldTag& field) {
+        return field.pose.Z().value();
+    }
+
+    inline double field_tag_get_origin_angle_x(const wpi::fields::FieldTag& field) {
+        return field.pose.Rotation().X().value();
+    }
+
+    inline double field_tag_get_origin_angle_y(const wpi::fields::FieldTag& field) {
+        return field.pose.Rotation().Y().value();
+    }
+
+    inline double field_tag_get_origin_angle_z(const wpi::fields::FieldTag& field) {
+        return field.pose.Rotation().Z().value();
     }
 
 }

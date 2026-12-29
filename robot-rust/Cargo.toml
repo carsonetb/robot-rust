@@ -19,7 +19,7 @@ home = "0.5"
 autocxx = "0.32.0"
 cxx = "1.0"
 frc_autolog_macro = "0.1"
-uom = "0.38.0"
+uom = { version = "0.38.0", features = ["serde"] }
 bevy_ecs = { version = "0.20.1", features = ["debug", "trace"] }
 num-traits = "0.2.19"
 num-derive = "0.5.1"

@@ -10,6 +10,7 @@ use derive_more::Display;
 use num_enum::TryFromPrimitive;
 
 use crate::commands::{CommandInternal, command_system};
+use crate::fields::Field;
 use crate::prelude::*;
 use crate::sim::runtime::{BasicRuntime, SimRuntime};
 use crate::{ds, hal};
@@ -217,6 +218,8 @@ pub type ResourceMut<'a, T> = NonSendMut<'a, T>;
 /// - [`Alliance`]
 /// - [`AllianceStation`]
 /// - [`SystemInfo`]
+/// - [`Field`] - Default field info for the current season. Feel override with
+///   your own information!
 pub struct State<R: SimRuntime = BasicRuntime> {
     world: World,
     runtime: Option<R>,
@@ -269,6 +272,7 @@ impl<R: SimRuntime> State<R> {
         world.insert_non_send(Mode::None);
         world.insert_non_send(SystemInfo::default());
         world.insert_non_send(ds::MatchState::get());
+        world.insert_non_send(Field::default());
 
         Self::insert_alliance(&mut world);
 

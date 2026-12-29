@@ -13,6 +13,7 @@ echo "-Irobot-rust/include/wpilibc" >> compile_flags.txt
 echo "-Irobot-rust/include/wpimath" >> compile_flags.txt
 echo "-Irobot-rust/include/wpinet" >> compile_flags.txt
 echo "-Irobot-rust/include/wpiutil" >> compile_flags.txt
+echo "-Irobot-rust/include/fields" >> compile_flags.txt
 echo "-Irobot-rust/include/ctre/api" >> compile_flags.txt
 echo "-Irobot-rust/include/ctre/wpiapi" >> compile_flags.txt
 echo "-Irobot-rust/include/ctre/tools" >> compile_flags.txt
