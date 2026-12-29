@@ -2,8 +2,9 @@ use robot_rust::hal;
 
 use crate::trajectory::{DifferentialTrajecotry, SwerveTrajectory};
 
-mod trajectory;
-mod util;
+pub mod factory;
+pub mod trajectory;
+pub mod util;
 
 pub const TRAJ_SCHEMA_VERSION: u32 = 3;
 

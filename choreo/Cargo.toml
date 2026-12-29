@@ -1,6 +1,6 @@
 [package]
 name = "robot-rust-choreolib"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 license = "MIT"
 description = "The Choreo path follower, ported for use in robot-rust."
@@ -10,6 +10,7 @@ repository = "https://github.com/carsonetb/robot-rust"
 name = "choreolib"
 
 [dependencies]
+bevy_ecs = "0.20.1"
 interpolation = "0.3.0"
 nalgebra = "0.35.0"
 robot-rust = "0.9.3-alpha"

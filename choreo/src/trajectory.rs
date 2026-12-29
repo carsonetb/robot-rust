@@ -6,7 +6,10 @@ use robot_rust::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::util::{self, FlipperType};
+use crate::{
+    factory::Trajectory,
+    util::{self, FlipperType},
+};
 
 /// A marker for an event in a trajectory.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -121,8 +124,7 @@ impl DifferentialSample {
     }
 
     /// Returns the current sample flipped based on the field year.
-    pub fn flipped(&self, year: i32, dimensions: FieldDimensions) -> Self {
-        let flipper = util::get_flipper_for_year(year);
+    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         match flipper {
             util::FlipperType::MirroredX => self.mirror_x(dimensions),
             util::FlipperType::MirroredY => self.mirror_y(dimensions),
@@ -233,14 +235,14 @@ impl DifferentialTrajecotry {
     /// for flipping.
     pub fn sample_at(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         timestamp: Time,
         flip_for_red_alliance: bool,
     ) -> Option<DifferentialSample> {
         self.sample(timestamp).map(|sample| {
             if flip_for_red_alliance {
-                sample.flipped(year, dimensions)
+                sample.flipped(flipper, dimensions)
             } else {
                 sample
             }
@@ -250,7 +252,7 @@ impl DifferentialTrajecotry {
     /// Returns the initial pose of the trajectory, if the trajectory is not empty.
     pub fn initial_pose(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         flip_for_red_alliance: bool,
     ) -> Option<Pose2D> {
@@ -258,7 +260,7 @@ impl DifferentialTrajecotry {
             None
         } else {
             if flip_for_red_alliance {
-                Some(self.samples[0].flipped(year, dimensions).pose())
+                Some(self.samples[0].flipped(flipper, dimensions).pose())
             } else {
                 Some(self.samples[0].pose())
             }
@@ -268,7 +270,7 @@ impl DifferentialTrajecotry {
     /// Returns the final pose of the trajectory, if the trajectory is not empty.
     pub fn final_pose(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         flip_for_red_alliance: bool,
     ) -> Option<Pose2D> {
@@ -280,7 +282,7 @@ impl DifferentialTrajecotry {
                     self.samples
                         .last()
                         .unwrap()
-                        .flipped(year, dimensions)
+                        .flipped(flipper, dimensions)
                         .pose(),
                 )
             } else {
@@ -304,12 +306,12 @@ impl DifferentialTrajecotry {
     }
 
     /// Returns this trajectory flipped based on the field year and field dimensions.
-    pub fn flipped(&self, year: i32, dimensions: FieldDimensions) -> Self {
+    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self
             .samples
             .iter()
-            .map(|x| x.flipped(year, dimensions))
+            .map(|x| x.flipped(flipper, dimensions))
             .collect();
         out
     }
@@ -345,6 +347,40 @@ impl DifferentialTrajecotry {
             .map(|x| x.rotate_around(dimensions))
             .collect();
         out
+    }
+}
+
+impl Trajectory<DifferentialSample> for DifferentialTrajecotry {
+    fn sample_at(
+        &self,
+        timestamp: Time,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<DifferentialSample> {
+        self.sample_at(flipper, dimensions, timestamp, flip_for_red_alliance)
+    }
+
+    fn initial_pose(
+        &self,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<Pose2D> {
+        self.initial_pose(flipper, dimensions, flip_for_red_alliance)
+    }
+
+    fn final_pose(
+        &self,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<Pose2D> {
+        self.final_pose(flipper, dimensions, flip_for_red_alliance)
+    }
+
+    fn total_time(&self) -> Time {
+        self.total_time()
     }
 }
 
@@ -419,8 +455,7 @@ impl SwerveSample {
     }
 
     /// Returns the current sample flipped based on the field year.
-    pub fn flipped(&self, year: i32, dimensions: FieldDimensions) -> Self {
-        let flipper = util::get_flipper_for_year(year);
+    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         match flipper {
             util::FlipperType::MirroredX => self.mirror_x(dimensions),
             util::FlipperType::MirroredY => self.mirror_x(dimensions),
@@ -531,14 +566,14 @@ impl SwerveTrajectory {
     /// for flipping.
     pub fn sample_at(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         timestamp: Time,
         flip_for_red_alliance: bool,
     ) -> Option<SwerveSample> {
         self.sample(timestamp).map(|sample| {
             if flip_for_red_alliance {
-                sample.flipped(year, dimensions)
+                sample.flipped(flipper, dimensions)
             } else {
                 sample
             }
@@ -548,7 +583,7 @@ impl SwerveTrajectory {
     /// Returns the initial pose of the trajectory, if the trajectory is not empty.
     pub fn initial_pose(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         flip_for_red_alliance: bool,
     ) -> Option<Pose2D> {
@@ -556,7 +591,7 @@ impl SwerveTrajectory {
             None
         } else {
             if flip_for_red_alliance {
-                Some(self.samples[0].flipped(year, dimensions).pose())
+                Some(self.samples[0].flipped(flipper, dimensions).pose())
             } else {
                 Some(self.samples[0].pose())
             }
@@ -566,7 +601,7 @@ impl SwerveTrajectory {
     /// Returns the final pose of the trajectory, if the trajectory is not empty.
     pub fn final_pose(
         &self,
-        year: i32,
+        flipper: FlipperType,
         dimensions: FieldDimensions,
         flip_for_red_alliance: bool,
     ) -> Option<Pose2D> {
@@ -578,7 +613,7 @@ impl SwerveTrajectory {
                     self.samples
                         .last()
                         .unwrap()
-                        .flipped(year, dimensions)
+                        .flipped(flipper, dimensions)
                         .pose(),
                 )
             } else {
@@ -602,12 +637,12 @@ impl SwerveTrajectory {
     }
 
     /// Returns this trajectory flipped based on the field year and field dimensions.
-    pub fn flipped(&self, year: i32, dimensions: FieldDimensions) -> Self {
+    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self
             .samples
             .iter()
-            .map(|x| x.flipped(year, dimensions))
+            .map(|x| x.flipped(flipper, dimensions))
             .collect();
         out
     }
@@ -643,5 +678,39 @@ impl SwerveTrajectory {
             .map(|x| x.rotate_around(dimensions))
             .collect();
         out
+    }
+}
+
+impl Trajectory<SwerveSample> for SwerveTrajectory {
+    fn sample_at(
+        &self,
+        timestamp: Time,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<SwerveSample> {
+        self.sample_at(flipper, dimensions, timestamp, flip_for_red_alliance)
+    }
+
+    fn initial_pose(
+        &self,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<Pose2D> {
+        self.initial_pose(flipper, dimensions, flip_for_red_alliance)
+    }
+
+    fn final_pose(
+        &self,
+        flipper: FlipperType,
+        dimensions: FieldDimensions,
+        flip_for_red_alliance: bool,
+    ) -> Option<Pose2D> {
+        self.final_pose(flipper, dimensions, flip_for_red_alliance)
+    }
+
+    fn total_time(&self) -> Time {
+        self.total_time()
     }
 }

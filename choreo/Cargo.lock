@@ -2330,8 +2330,9 @@ dependencies = [
 
 [[package]]
 name = "robot-rust-choreolib"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
+ "bevy_ecs",
  "interpolation",
  "nalgebra",
  "robot-rust",
