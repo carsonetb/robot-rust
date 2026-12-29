@@ -100,12 +100,4 @@ impl MotorController for PWMMotorController {
     fn get(&mut self) -> f64 {
         docsrs_optional! {{self.motor.GetThrottle()}}
     }
-
-    fn set_inverted(&mut self, inverted: bool) {
-        docsrs_optional! {{self.motor.pin_mut().SetInverted(inverted);}}
-    }
-
-    fn get_inverted(&self) -> bool {
-        docsrs_optional! {{self.motor.GetInverted()}}
-    }
 }

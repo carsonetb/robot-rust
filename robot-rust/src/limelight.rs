@@ -202,6 +202,18 @@ impl Limelight {
 }
 
 impl Vision for Limelight {
+    fn update_gyro_measurements(
+        &mut self,
+        yaw: Angle,
+        pitch: Angle,
+        roll: Angle,
+        yaw_rate: AngularVelocity,
+        pitch_rate: AngularVelocity,
+        roll_rate: AngularVelocity,
+    ) {
+        self.set_robot_orientation(yaw, yaw_rate, pitch, pitch_rate, roll, roll_rate);
+    }
+
     fn pose_absolute(&mut self) -> Option<LimelightPoseEstimate> {
         let estimate = self.get_bot_pose_estimate_wpiblue();
         if estimate.timestamp != self.latest_timestamp {

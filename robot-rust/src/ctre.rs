@@ -463,14 +463,6 @@ impl MotorController for TalonFX {
     fn get(&mut self) -> f64 {
         self.get_duty_cycle()
     }
-
-    fn set_inverted(&mut self, _inverted: bool) {
-        warn!("TalonFX does not support setting an inversion value.");
-    }
-
-    fn get_inverted(&self) -> bool {
-        false
-    }
 }
 
 #[cfg(feature = "experimental")]
@@ -668,5 +660,21 @@ impl Gyro for Pigeon2 {
 
     fn get_roll(&mut self) -> Angle {
         self.get_roll()
+    }
+
+    fn get_yaw_rate(&mut self) -> AngularVelocity {
+        self.get_velocity_z_world()
+    }
+
+    fn get_pitch_rate(&mut self) -> AngularVelocity {
+        0.0.radians_per_second() // TODO
+    }
+
+    fn get_roll_rate(&mut self) -> AngularVelocity {
+        0.0.radians_per_second() // TODO
+    }
+
+    fn set_yaw(&mut self, yaw: Angle) {
+        self.set_yaw(yaw);
     }
 }

@@ -73,3 +73,13 @@ Documentation is available [here](https://docs.rs/crate/robot-rust/latest).
 After building the project for WPILib 2026, I have finally been able to migrate it to 2027 with the release of the beta! I was also able to test the library running on a robot in a competition (albeit one without an FMS, though that shouldn't make much of a difference).
 
 Because of this, I now consider the project to be in a beta phase (as opposed to alpha), and I hope to stabilize it around 2028. There will continue to be breaking changes, but they should be much less numerous, and the priority will be expanding the WPILib bindings.
+
+## Repository layout
+
+This is a monorepo for `robot-rust` and all my projects related to it. Included are:
+
+- `robot-rust`: The core project.
+- `docs`: Documentation hosted [here](https://carsonetb.github.io/robot-rust/).
+- `choreo`: Port of [Choreo](https://choreo.autos/) robot-side.
+- `cargo-robot-rust`: The CLI helper for `robot-rust` (`cargo robot`).
+- `autolog_macro`: The derive macro for types that can be automatically logged.
