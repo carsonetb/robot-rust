@@ -2299,8 +2299,7 @@ dependencies = [
 [[package]]
 name = "robot-rust"
 version = "0.9.3-alpha+wpilib-2027.1-1.0-beta"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49c0c2812c7c7ca1f0c4fa6664786e8b29e75cbb23d6a08a40e0e95df76f6acb"
+source = "git+https://github.com/carsonetb/robot-rust?branch=2027#7cf9d887ad9399bc5837850d5ba14f60807b6c92"
 dependencies = [
  "autocxx",
  "autocxx-build",

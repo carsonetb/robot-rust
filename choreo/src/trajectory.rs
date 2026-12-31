@@ -1,7 +1,10 @@
 use interpolation::lerp;
 use robot_rust::{
     fields::FieldDimensions,
-    math::{kinematics::ChassisVelocities, rkdp},
+    math::{
+        kinematics::{ChassisAccelerations, ChassisVelocities},
+        rkdp,
+    },
     prelude::*,
 };
 use serde::{Deserialize, Serialize};
@@ -28,9 +31,30 @@ impl EventMarker {
     }
 }
 
+pub trait Sample: Sized {
+    /// Returns the pose at this state.
+    fn pose(&self) -> Pose2D;
+    /// Returns the field-relative chassis velocites of this state.
+    fn chassis_velocities(&self) -> ChassisVelocities;
+    /// Returns the field-relative chassis velocites of this state.
+    fn chassis_accelerations(&self) -> ChassisAccelerations;
+    /// Interpolate between this state and the provided state.
+    fn interpolate(&self, end: Self, t: Time) -> Self;
+    /// Returns the current sample flipped based on the field year.
+    fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self;
+    /// Returns the current sample, mirrored to the other alliance.
+    fn mirror_x(&self, dimensions: FieldDimensions) -> Self;
+    /// Returns the current sample, mirrored left-to-right from the driver's
+    /// perspective.
+    fn mirror_y(&self, dimensions: FieldDimensions) -> Self;
+    /// Returns the current sample, rotated 180 degrees around the field center.
+    fn rotate_around(&self, dimensions: FieldDimensions) -> Self;
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Default)]
 pub struct DifferentialSample {
-    /// The timestamp of this state, relative to the beginning of the trajectory.
+    /// The timestamp of this state, relative to the beginning of the
+    /// trajectory.
     pub timestamp: Time,
     /// The X position of the state.
     pub x: Length,
@@ -56,14 +80,12 @@ pub struct DifferentialSample {
     pub fr: Force,
 }
 
-impl DifferentialSample {
-    /// Returns the pose at this state.
-    pub fn pose(&self) -> Pose2D {
+impl Sample for DifferentialSample {
+    fn pose(&self) -> Pose2D {
         Pose2D::new(Vec2::new(self.x, self.y), Rotation2D::new(self.heading))
     }
 
-    /// Returns the field-relative chassis velocites of this state.
-    pub fn chassis_velocities(&self) -> ChassisVelocities {
+    fn chassis_velocities(&self) -> ChassisVelocities {
         ChassisVelocities::new(
             (self.vl + self.vr) / 2.0,
             0.0.meters_per_second(),
@@ -71,8 +93,15 @@ impl DifferentialSample {
         )
     }
 
-    /// Interpolate between this state and the provided state.
-    pub fn interpolate(&self, end: DifferentialSample, t: Time) -> Self {
+    fn chassis_accelerations(&self) -> ChassisAccelerations {
+        ChassisAccelerations::new(
+            (self.al + self.ar) / 2.0,
+            0.0.meters_per_second_squared(),
+            self.alpha,
+        )
+    }
+
+    fn interpolate(&self, end: DifferentialSample, t: Time) -> Self {
         let scale = (t - self.timestamp) / (end.timestamp - self.timestamp);
         let initial_state = nalgebra::vector![
             self.x.value,
@@ -123,8 +152,7 @@ impl DifferentialSample {
         }
     }
 
-    /// Returns the current sample flipped based on the field year.
-    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
+    fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         match flipper {
             util::FlipperType::MirroredX => self.mirror_x(dimensions),
             util::FlipperType::MirroredY => self.mirror_y(dimensions),
@@ -132,8 +160,7 @@ impl DifferentialSample {
         }
     }
 
-    /// Returns the current sample, mirrored to the other alliance.
-    pub fn mirror_x(&self, dimensions: FieldDimensions) -> Self {
+    fn mirror_x(&self, dimensions: FieldDimensions) -> Self {
         DifferentialSample {
             timestamp: self.timestamp,
             x: FlipperType::MirroredX.flip_x(dimensions, self.x),
@@ -150,8 +177,7 @@ impl DifferentialSample {
         }
     }
 
-    /// Returns the current sample, mirrored left-to-right from the driver's perspective.
-    pub fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
+    fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
         DifferentialSample {
             timestamp: self.timestamp,
             x: FlipperType::MirroredY.flip_x(dimensions, self.x),
@@ -168,8 +194,7 @@ impl DifferentialSample {
         }
     }
 
-    /// Returns the current sample, rotated 180 degrees around the field center.
-    pub fn rotate_around(&self, dimensions: FieldDimensions) -> Self {
+    fn rotate_around(&self, dimensions: FieldDimensions) -> Self {
         DifferentialSample {
             timestamp: self.timestamp,
             x: FlipperType::RotateAround.flip_x(dimensions, self.x),
@@ -231,8 +256,8 @@ impl DifferentialTrajecotry {
         }
     }
 
-    /// Return an interpolated sample of the trajectory at the given timestamp. The year and field dimensions are used
-    /// for flipping.
+    /// Return an interpolated sample of the trajectory at the given timestamp.
+    /// The year and field dimensions are used for flipping.
     pub fn sample_at(
         &self,
         flipper: FlipperType,
@@ -249,7 +274,8 @@ impl DifferentialTrajecotry {
         })
     }
 
-    /// Returns the initial pose of the trajectory, if the trajectory is not empty.
+    /// Returns the initial pose of the trajectory, if the trajectory is not
+    /// empty.
     pub fn initial_pose(
         &self,
         flipper: FlipperType,
@@ -267,7 +293,8 @@ impl DifferentialTrajecotry {
         }
     }
 
-    /// Returns the final pose of the trajectory, if the trajectory is not empty.
+    /// Returns the final pose of the trajectory, if the trajectory is not
+    /// empty.
     pub fn final_pose(
         &self,
         flipper: FlipperType,
@@ -291,7 +318,8 @@ impl DifferentialTrajecotry {
         }
     }
 
-    /// Returns the total time of the trajectory (the timestamp of the last sample).
+    /// Returns the total time of the trajectory (the timestamp of the last
+    /// sample).
     pub fn total_time(&self) -> Time {
         if self.samples.is_empty() {
             0.0.seconds()
@@ -305,7 +333,8 @@ impl DifferentialTrajecotry {
         self.samples.iter().map(|x| x.pose()).collect()
     }
 
-    /// Returns this trajectory flipped based on the field year and field dimensions.
+    /// Returns this trajectory flipped based on the field year and field
+    /// dimensions.
     pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self
@@ -327,7 +356,8 @@ impl DifferentialTrajecotry {
         out
     }
 
-    /// Returns this trajectory mirrored left-to-right across the field from the driver's perspective.
+    /// Returns this trajectory mirrored left-to-right across the field from the
+    /// driver's perspective.
     pub fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self
@@ -386,7 +416,8 @@ impl Trajectory<DifferentialSample> for DifferentialTrajecotry {
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
 pub struct SwerveSample {
-    /// The timestamp of this state, relative to the beginning of the trajectory.
+    /// The timestamp of this state, relative to the beginning of the
+    /// trajectory.
     pub timestamp: Time,
     /// The X position of the state.
     pub x: Length,
@@ -406,27 +437,30 @@ pub struct SwerveSample {
     pub ay: Acceleration,
     /// The chassis angular acceleration of the state.
     pub alpha: AngularAcceleration,
-    /// The force on the swerve modules in the X direction. This is traditionally
-    /// going to be 4 modules, in which case the order is FL, FR, BL, BR.
+    /// The force on the swerve modules in the X direction. This is
+    /// traditionally going to be 4 modules, in which case the order is FL,
+    /// FR, BL, BR.
     pub fx: [Force; 4],
-    /// The force on the swerve modules in the Y direction. This is traditionally
-    /// going to be 4 modules, in which case the order is FL, FR, BL, BR.
+    /// The force on the swerve modules in the Y direction. This is
+    /// traditionally going to be 4 modules, in which case the order is FL,
+    /// FR, BL, BR.
     pub fy: [Force; 4],
 }
 
-impl SwerveSample {
-    /// Returns the pose at this state.
-    pub fn pose(&self) -> Pose2D {
+impl Sample for SwerveSample {
+    fn pose(&self) -> Pose2D {
         Pose2D::new(Vec2::new(self.x, self.y), Rotation2D::new(self.heading))
     }
 
-    /// Returns the field-relative chassis velocites of this state.
-    pub fn chassis_velocities(&self) -> ChassisVelocities {
+    fn chassis_velocities(&self) -> ChassisVelocities {
         ChassisVelocities::new(self.vx, self.vy, self.omega)
     }
 
-    /// Interpolate between this state and the provided state.
-    pub fn interpolate(&self, end: Self, t: Time) -> Self {
+    fn chassis_accelerations(&self) -> ChassisAccelerations {
+        ChassisAccelerations::new(self.ax, self.ay, self.alpha)
+    }
+
+    fn interpolate(&self, end: Self, t: Time) -> Self {
         let scale = (t - self.timestamp) / (end.timestamp - self.timestamp);
 
         let tau = t - self.timestamp;
@@ -454,8 +488,7 @@ impl SwerveSample {
         }
     }
 
-    /// Returns the current sample flipped based on the field year.
-    pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
+    fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         match flipper {
             util::FlipperType::MirroredX => self.mirror_x(dimensions),
             util::FlipperType::MirroredY => self.mirror_x(dimensions),
@@ -463,8 +496,7 @@ impl SwerveSample {
         }
     }
 
-    /// Returns the current sample, mirrored to the other alliance.
-    pub fn mirror_x(&self, dimensions: FieldDimensions) -> Self {
+    fn mirror_x(&self, dimensions: FieldDimensions) -> Self {
         Self {
             timestamp: self.timestamp,
             x: FlipperType::MirroredX.flip_x(dimensions, self.x),
@@ -481,8 +513,7 @@ impl SwerveSample {
         }
     }
 
-    /// Returns the current sample, mirrored left-to-right from the driver's perspective.
-    pub fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
+    fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
         Self {
             timestamp: self.timestamp,
             x: FlipperType::MirroredX.flip_x(dimensions, self.x),
@@ -499,8 +530,7 @@ impl SwerveSample {
         }
     }
 
-    /// Returns the current sample, rotated 180 degrees around the field center.
-    pub fn rotate_around(&self, dimensions: FieldDimensions) -> Self {
+    fn rotate_around(&self, dimensions: FieldDimensions) -> Self {
         Self {
             timestamp: self.timestamp,
             x: FlipperType::RotateAround.flip_x(dimensions, self.x),
@@ -562,8 +592,8 @@ impl SwerveTrajectory {
         }
     }
 
-    /// Return an interpolated sample of the trajectory at the given timestamp. The year and field dimensions are used
-    /// for flipping.
+    /// Return an interpolated sample of the trajectory at the given timestamp.
+    /// The year and field dimensions are used for flipping.
     pub fn sample_at(
         &self,
         flipper: FlipperType,
@@ -580,7 +610,8 @@ impl SwerveTrajectory {
         })
     }
 
-    /// Returns the initial pose of the trajectory, if the trajectory is not empty.
+    /// Returns the initial pose of the trajectory, if the trajectory is not
+    /// empty.
     pub fn initial_pose(
         &self,
         flipper: FlipperType,
@@ -598,7 +629,8 @@ impl SwerveTrajectory {
         }
     }
 
-    /// Returns the final pose of the trajectory, if the trajectory is not empty.
+    /// Returns the final pose of the trajectory, if the trajectory is not
+    /// empty.
     pub fn final_pose(
         &self,
         flipper: FlipperType,
@@ -622,7 +654,8 @@ impl SwerveTrajectory {
         }
     }
 
-    /// Returns the total time of the trajectory (the timestamp of the last sample).
+    /// Returns the total time of the trajectory (the timestamp of the last
+    /// sample).
     pub fn total_time(&self) -> Time {
         if self.samples.is_empty() {
             0.0.seconds()
@@ -636,7 +669,8 @@ impl SwerveTrajectory {
         self.samples.iter().map(|x| x.pose()).collect()
     }
 
-    /// Returns this trajectory flipped based on the field year and field dimensions.
+    /// Returns this trajectory flipped based on the field year and field
+    /// dimensions.
     pub fn flipped(&self, flipper: FlipperType, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self
@@ -658,7 +692,8 @@ impl SwerveTrajectory {
         out
     }
 
-    /// Returns this trajectory mirrored left-to-right across the field from the driver's perspective.
+    /// Returns this trajectory mirrored left-to-right across the field from the
+    /// driver's perspective.
     pub fn mirror_y(&self, dimensions: FieldDimensions) -> Self {
         let mut out = self.clone();
         out.samples = self

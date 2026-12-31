@@ -51,7 +51,7 @@ impl AutoLog for ChassisVelocities {
 }
 
 impl ChassisVelocities {
-    /// Create a new [`ChassisSpeeds`].
+    /// Create a new [`ChassisVelocities`].
     pub fn new(vx: Velocity, vy: Velocity, omega: AngularVelocity) -> Self {
         Self { vx, vy, omega }
     }
@@ -158,6 +158,93 @@ impl Div<f64> for ChassisVelocities {
 
     fn div(self, rhs: f64) -> Self::Output {
         Self::new(self.vx / rhs, self.vy / rhs, self.omega / rhs)
+    }
+}
+
+/// Represents the acceleration of any robot, in either robot-relative or
+/// field-relative coordiantes.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Add, AddAssign, Sub, SubAssign, Neg)]
+pub struct ChassisAccelerations {
+    /// Forward-backward movement relative to the robot.
+    pub ax: Acceleration,
+    /// Left-right movement relative to the robot.
+    pub ay: Acceleration,
+    /// Angular movement relative to forward on the robot.
+    pub alpha: AngularAcceleration,
+}
+
+impl AutoLog for ChassisAccelerations {
+    fn append_to(self, logger: &mut Logger, path: &str) {
+        self.ax.append_to(logger, &format!("{path}/ax"));
+        self.ay.append_to(logger, &format!("{path}/ay"));
+        self.alpha.append_to(logger, &format!("{path}/alpha"));
+    }
+}
+
+impl ChassisAccelerations {
+    /// Create a new [`ChassisAccelerations`].
+    pub fn new(ax: Acceleration, ay: Acceleration, alpha: AngularAcceleration) -> Self {
+        Self { ax, ay, alpha }
+    }
+
+    /// Build a robot-relative chassis speeds from field-relative velocities,
+    /// using the robot's rotation.
+    pub fn from_field_relative(
+        ax: Acceleration,
+        ay: Acceleration,
+        alpha: AngularAcceleration,
+        robot_angle: Rotation2D,
+    ) -> Self {
+        let rotated = Vec2::new(ax.value.meters(), ay.value.meters()).rotate_by(&-robot_angle);
+        Self::new(
+            rotated.x.value.meters_per_second_squared(),
+            rotated.y.value.meters_per_second_squared(),
+            alpha,
+        )
+    }
+
+    /// Build a robot-relative chassis accelerations from a field-relative
+    /// chassis accelerations, using the robot's rotation.
+    pub fn from_field_relative_speeds(speeds: Self, robot_angle: Rotation2D) -> Self {
+        Self::from_field_relative(speeds.ax, speeds.ay, speeds.alpha, robot_angle)
+    }
+
+    /// Build a field-relative accelerations speeds from robot-relative
+    /// accelerations, using the robot's rotation.
+    pub fn from_robot_relative(
+        ay: Acceleration,
+        ax: Acceleration,
+        alpha: AngularAcceleration,
+        robot_angle: Rotation2D,
+    ) -> Self {
+        let rotated = Vec2::new(ax.value.meters(), ay.value.meters()).rotate_by(&robot_angle);
+        Self::new(
+            rotated.x.value.meters_per_second_squared(),
+            rotated.y.value.meters_per_second_squared(),
+            alpha,
+        )
+    }
+
+    /// Build a field-relative accelerations speeds from a field-relative
+    /// chassis accelerations, using the robot's rotation.
+    pub fn from_robot_relative_speeds(speeds: Self, robot_angle: Rotation2D) -> Self {
+        Self::from_robot_relative(speeds.ax, speeds.ay, speeds.alpha, robot_angle)
+    }
+}
+
+impl Mul<f64> for ChassisAccelerations {
+    type Output = Self;
+
+    fn mul(self, rhs: f64) -> Self::Output {
+        Self::new(self.ax * rhs, self.ay * rhs, self.alpha * rhs)
+    }
+}
+
+impl Div<f64> for ChassisAccelerations {
+    type Output = Self;
+
+    fn div(self, rhs: f64) -> Self::Output {
+        Self::new(self.ax / rhs, self.ay / rhs, self.alpha / rhs)
     }
 }
 

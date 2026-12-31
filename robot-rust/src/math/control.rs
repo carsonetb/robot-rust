@@ -12,6 +12,9 @@
 
 use std::time::Instant;
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 use crate::prelude::*;
 
 #[inline]
@@ -31,6 +34,7 @@ fn signum_zero(val: f64) -> f64 {
 /// unecessary, too complex, and would have to be generic over linear
 /// and angular mechanisms.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct PIDGains {
     /// Proportional component, also written as Kp.
     pub p: f64,
@@ -57,6 +61,7 @@ impl PIDGains {
 /// unecessary, too complex, and would have to be generic over linear
 /// and angular mechanisms.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct FFGains {
     /// The static friction coefficient, written as Ks. The unit for kS is
     /// simply `voltage`.
