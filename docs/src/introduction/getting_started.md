@@ -12,6 +12,9 @@ You will also need to add the WPILib compiler toolchain to your PATH. On Mac and
 export PATH="[home directory here]/wpilib/2026/roborio/bin:$PATH"
 ```
 
+>[!NOTE]
+> The previous steps are not necessary if you use nix, the provided nix shell will handle that for you.
+
 > [!WARNING]
 > The home directory cannot be `~`, it must be `/Users/username` on Mac or `/home/username` on Linux.
 
