@@ -9,16 +9,16 @@ with pkgs; let
     src = fetchTarball {
       url = "https://packages.wpilib.org/installer/v2027.1-1.0-beta/WPILib_Linux-x64-2027.1-1.0-beta.tar.gz";
     };
-    buildPhase = ''
-
-    '';
+    dontBuild = true;
     installPhase = ''
       mkdir -p $out/bin
       tar -xf WPILibInstaller_Linux-2027.1-1.0-beta-artifacts.tar.gz
       ls
-      mv toolchain/2027-6/systemcore/bin $out/bin
+      mv toolchain/2027-6/systemcore/* $out/bin
     '';
   };
+
+  aarch64Glibc = pkgs.pkgsCross.aarch64-multiplatform.stdenv.cc.libc.dev;
 in
 pkgs.callPackage (
     {
@@ -49,8 +49,10 @@ pkgs.callPackage (
             openssl
             wpilib
         ];
-        LIBCLANG_PATH = ~/.nix-profile/lib;
-        HOST_CC = ~/.nix-profile/bin/gcc;
-        HOST_CXX = ~/.nix-profile/bin/g++;
+        LIBCLANG_PATH = "${pkgs.libclang.lib}/lib";
+        HOST_CC = "${pkgs.gcc}/bin/gcc";
+        HOST_CXX = "${pkgs.gcc}/bin/g++";
+        BINDGEN_EXTRA_CLANG_ARGS_aarch64_unknown_linux_gnu =
+          "-isystem ${aarch64Glibc}/include";
     }
 ) { }
