@@ -7,6 +7,8 @@ use std::sync::LazyLock;
 use std::time::Instant;
 
 use derive_more::{AddAssign, DivAssign, MulAssign, SubAssign};
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 use uom::typenum::P2;
 
 use crate::logging::packed::PackedStruct;
@@ -167,6 +169,7 @@ impl PackedStruct for Rotation2D {
     DivAssign,
     derive_more::Neg,
 )]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct Vec2 {
     /// The X component.
     pub x: Length,

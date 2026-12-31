@@ -1,0 +1,10 @@
+SwerveControllerParameters (
+    rotation_center: (0.0, 0.0),
+    module_positions: [
+        (0.9144, 0.9144),
+        (0.9144, -0.9144),
+        (-0.9144, 0.9144),
+        (-0.9144, -0.9144),
+    ],
+    wheel_radius: 0.0381,
+)

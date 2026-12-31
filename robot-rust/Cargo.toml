@@ -32,25 +32,25 @@ tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
 paste = "1.0.15"
 typenum = { version = "1.20.1", features = ["const-generics"] }
+serde = { version = "1.0.230", features = ["derive"], optional = true }
+serde_arrays = { version = "0.2.0", optional = true }
 
 [target.'cfg(not(all(target_os = "linux", any(target_arch = "arm", target_arch = "aarch64"))))'.dependencies]
 rand = "0.10.5"
 rand_distr = "0.6.0"
 
+[dev-dependencies]
+ron = "0.12.3"
+
 [features]
 ctre = []
 rev = []
 limelight = []
+serde = ["dep:serde", "dep:serde_arrays"]
 experimental = []
 public_ffi = []
 no_reporting = []
-
-# [profile.dev]
-# debug = true
-#
-# [profile.release]
-# debug = true
-# strip = "none"
+serde_arrays = ["dep:serde_arrays"]
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "allow"
@@ -79,11 +79,11 @@ required-features = ["ctre"]
 
 [[example]]
 name = "drivetrain"
-required-features = ["ctre", "limelight", "experimental"]
+required-features = ["ctre", "experimental", "serde"]
 
-# [[example]]
-# name = "logging"
-# required-features = ["ctre"]
+[[example]]
+name = "logging"
+required-features = ["ctre"]
 
 [[example]]
 name = "motor_ctre"
@@ -96,7 +96,3 @@ required-features = ["rev"]
 [[example]]
 name = "simulation"
 required-features = ["ctre"]
-
-[[example]]
-name = "mk5n_drivetrain"
-required-features = ["ctre", "limelight", "experimental"]

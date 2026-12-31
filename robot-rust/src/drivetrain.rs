@@ -1,5 +1,8 @@
 //! Experimental generic drivetrain types.
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 use crate::interface::*;
 use crate::math::estimator::{PoseEstimate, SwerveDrivePoseEstimator};
 use crate::math::kinematics::{
@@ -20,11 +23,13 @@ pub struct SwerveDriveState<const N: usize> {
 }
 
 /// Physical parameters of a swerve drivetrain.
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct SwerveControllerParameters<const N: usize> {
     /// The center of rotation of the drivetrain, usually the average of the
     /// swerve module positions.
     pub rotation_center: Vec2,
     /// An array of the positions of all the modules on the drivetrain.
+    #[cfg_attr(feature = "serde", serde(with = "serde_arrays"))]
     pub module_positions: [Vec2; N],
     /// The radius of the wheels on the robot.
     pub wheel_radius: Length,
@@ -43,13 +48,14 @@ pub struct SwerveControllerParameters<const N: usize> {
 ///     type DrivingMotor = KrakenX60;
 ///     type DrivingEncoder = KrakenX60;
 /// }
+/// ```
 pub trait SwerveControllerConfig {
     /// The motor used for turning the swerve modules.
     type TurningMotor: SetpointController<Rotation2D>;
     /// The encoder used for turning motor on the swerve modules.
     type TurningEncoder: MotorEncoder;
     /// The motor used for driving the swerve modules.
-    type DrivingMotor: SetpointController<Velocity>;
+    type DrivingMotor: SetpointController<AngularVelocity>;
     /// The encoder used for driving motor on the swerve modules.
     type DrivingEncoder: MotorEncoder;
 }
@@ -130,7 +136,7 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
             .zip(states.iter());
 
         for ((driving, turning), state) in iterator {
-            driving.set_target(state.speed);
+            driving.set_target(state.speed.to_angular(self.wheel_radius));
             turning.set_target(state.angle);
         }
     }

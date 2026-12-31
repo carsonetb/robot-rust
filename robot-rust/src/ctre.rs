@@ -15,9 +15,13 @@
 #![allow(missing_docs)]
 
 use autocxx::WithinUniquePtr;
+#[cfg(feature = "experimental")]
+use std::cell::RefCell;
 use std::ffi::CStr;
 use std::fmt::Display;
 use std::pin::Pin;
+#[cfg(feature = "experimental")]
+use std::rc::Rc;
 
 #[cfg(not(docsrs))]
 use crate::ffi::ctre as ffi;
@@ -466,6 +470,17 @@ impl MotorController for TalonFX {
 }
 
 #[cfg(feature = "experimental")]
+impl MotorEncoder for TalonFX {
+    fn get_position(&mut self) -> Angle {
+        self.get_position_direct()
+    }
+
+    fn get_velocity(&mut self) -> AngularVelocity {
+        self.get_velocity_direct()
+    }
+}
+
+#[cfg(feature = "experimental")]
 impl SetpointController<Angle> for TalonFX {
     fn set_target(&mut self, target: Angle) {
         self.set_position_voltage_value(target);
@@ -483,6 +498,53 @@ impl SetpointController<Rotation2D> for TalonFX {
 impl SetpointController<AngularVelocity> for TalonFX {
     fn set_target(&mut self, target: AngularVelocity) {
         self.set_velocity_voltage_value(target);
+    }
+}
+
+#[cfg(feature = "experimental")]
+impl MotorController for Rc<RefCell<TalonFX>> {
+    fn set(&mut self, speed: f64) {
+        self.borrow_mut().set(speed);
+    }
+
+    fn set_voltage(&mut self, voltage: Voltage) {
+        self.borrow_mut().set_voltage(voltage);
+    }
+
+    fn get(&mut self) -> f64 {
+        self.borrow_mut().get()
+    }
+}
+
+#[cfg(feature = "experimental")]
+impl MotorEncoder for Rc<RefCell<TalonFX>> {
+    fn get_position(&mut self) -> Angle {
+        self.borrow_mut().get_position_direct()
+    }
+
+    fn get_velocity(&mut self) -> AngularVelocity {
+        self.borrow_mut().get_velocity_direct()
+    }
+}
+
+#[cfg(feature = "experimental")]
+impl SetpointController<Angle> for Rc<RefCell<TalonFX>> {
+    fn set_target(&mut self, target: Angle) {
+        self.borrow_mut().set_position_voltage_value(target);
+    }
+}
+
+#[cfg(feature = "experimental")]
+impl SetpointController<Rotation2D> for Rc<RefCell<TalonFX>> {
+    fn set_target(&mut self, target: Rotation2D) {
+        self.borrow_mut().set_position_voltage_value(target.value);
+    }
+}
+
+#[cfg(feature = "experimental")]
+impl SetpointController<AngularVelocity> for Rc<RefCell<TalonFX>> {
+    fn set_target(&mut self, target: AngularVelocity) {
+        self.borrow_mut().set_velocity_voltage_value(target);
     }
 }
 
