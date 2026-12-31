@@ -6,6 +6,8 @@ use bevy_ecs::system::IntoSystem;
 use bevy_ecs::system::System;
 #[cfg(feature = "experimental")]
 use robot_rust::drivetrain::{Drivetrain, DrivetrainConfig};
+#[cfg(feature = "experimental")]
+use robot_rust::interface::DrivetrainController;
 use robot_rust::{
     fields::{Field, FieldDimensions},
     prelude::*,
@@ -18,14 +20,14 @@ use crate::util::FlipperType;
 /// Trait for a drivetrain that can follow a trajectory made up of the sample
 /// `S`. This is either [`DifferentialSample`] or [`SwerveSample`].
 pub trait AutonomousDrivetrain<S> {
-    fn pose(&self) -> Pose2D;
+    fn pose(&mut self) -> Pose2D;
     fn reset_odometry(&mut self, pose: Pose2D);
     fn follow_trajectory(&mut self, sample: S);
 }
 
 #[cfg(feature = "experimental")]
 impl<C: DrivetrainConfig> AutonomousDrivetrain<SwerveSample> for Drivetrain<C> {
-    fn pose(&self) -> Pose2D {
+    fn pose(&mut self) -> Pose2D {
         self.controller.get_pose()
     }
 
@@ -37,7 +39,7 @@ impl<C: DrivetrainConfig> AutonomousDrivetrain<SwerveSample> for Drivetrain<C> {
         self.controller.follow(
             sample.pose(),
             sample.chassis_velocities(),
-            RobotAcceleration2D::new(Acceleration2::new(sample.ax, sample.ay), sample.alpha),
+            sample.chassis_accelerations(),
         );
     }
 }

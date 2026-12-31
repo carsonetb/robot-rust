@@ -1,7 +1,10 @@
 use interpolation::lerp;
 use robot_rust::{
     fields::FieldDimensions,
-    math::{kinematics::ChassisVelocities, rkdp},
+    math::{
+        kinematics::{ChassisAccelerations, ChassisVelocities},
+        rkdp,
+    },
     prelude::*,
 };
 use serde::{Deserialize, Serialize};
@@ -33,6 +36,8 @@ pub trait Sample: Sized {
     fn pose(&self) -> Pose2D;
     /// Returns the field-relative chassis velocites of this state.
     fn chassis_velocities(&self) -> ChassisVelocities;
+    /// Returns the field-relative chassis velocites of this state.
+    fn chassis_accelerations(&self) -> ChassisAccelerations;
     /// Interpolate between this state and the provided state.
     fn interpolate(&self, end: Self, t: Time) -> Self;
     /// Returns the current sample flipped based on the field year.
@@ -85,6 +90,14 @@ impl Sample for DifferentialSample {
             (self.vl + self.vr) / 2.0,
             0.0.meters_per_second(),
             self.omega,
+        )
+    }
+
+    fn chassis_accelerations(&self) -> ChassisAccelerations {
+        ChassisAccelerations::new(
+            (self.al + self.ar) / 2.0,
+            0.0.meters_per_second_squared(),
+            self.alpha,
         )
     }
 
@@ -441,6 +454,10 @@ impl Sample for SwerveSample {
 
     fn chassis_velocities(&self) -> ChassisVelocities {
         ChassisVelocities::new(self.vx, self.vy, self.omega)
+    }
+
+    fn chassis_accelerations(&self) -> ChassisAccelerations {
+        ChassisAccelerations::new(self.ax, self.ay, self.alpha)
     }
 
     fn interpolate(&self, end: Self, t: Time) -> Self {

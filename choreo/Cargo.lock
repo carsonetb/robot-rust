@@ -2299,7 +2299,7 @@ dependencies = [
 [[package]]
 name = "robot-rust"
 version = "0.9.3-alpha+wpilib-2027.1-1.0-beta"
-source = "git+https://github.com/carsonetb/robot-rust?branch=2027#74cabe862bcbe507d30aab41bd6f1c23188ec45d"
+source = "git+https://github.com/carsonetb/robot-rust?branch=2027#7cf9d887ad9399bc5837850d5ba14f60807b6c92"
 dependencies = [
  "autocxx",
  "autocxx-build",
