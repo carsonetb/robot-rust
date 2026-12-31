@@ -4,9 +4,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::interface::*;
+use crate::math::control::{PIDController, PIDGains};
 use crate::math::estimator::{PoseEstimate, SwerveDrivePoseEstimator};
 use crate::math::kinematics::{
-    ChassisVelocities, SwerveDriveKinematics, SwerveModulePosition, SwerveModuleVelocity,
+    ChassisAccelerations, ChassisVelocities, SwerveDriveKinematics, SwerveModulePosition,
+    SwerveModuleVelocity,
 };
 use crate::math::{Pose2D, Rotation2D, Vec2};
 use crate::units::*;
@@ -33,6 +35,12 @@ pub struct SwerveControllerParameters<const N: usize> {
     pub module_positions: [Vec2; N],
     /// The radius of the wheels on the robot.
     pub wheel_radius: Length,
+    /// PID gains for the X and Y dimensions. This is a **velocity** controller,
+    /// not a voltage controller.
+    pub linear_pid: PIDGains,
+    /// Rotational PID gains for the chassis. This is a **velocity** controller,
+    /// not a voltage controller.
+    pub angular_pid: PIDGains,
 }
 
 /// Configuration trait for [`SwerveController`].
@@ -77,8 +85,11 @@ pub struct SwerveController<const N: usize, C: SwerveControllerConfig> {
     pub driving_motors: [C::DrivingMotor; N],
     /// The internal driving encoder objects.
     pub driving_encoders: [C::DrivingEncoder; N],
-    rotation_center: Vec2,
-    wheel_radius: Length,
+    /// Parameters for this controller.
+    pub parameters: SwerveControllerParameters<N>,
+    x_pid: PIDController,
+    y_pid: PIDController,
+    angular_pid: PIDController,
 }
 
 impl<const N: usize, C: SwerveControllerConfig> SwerveController<N, C> {
@@ -109,8 +120,10 @@ impl<const N: usize, C: SwerveControllerConfig> SwerveController<N, C> {
             turning_encoders,
             driving_motors,
             driving_encoders,
-            rotation_center: parameters.rotation_center,
-            wheel_radius: parameters.wheel_radius,
+            x_pid: PIDController::from_gains(parameters.linear_pid),
+            y_pid: PIDController::from_gains(parameters.linear_pid),
+            angular_pid: PIDController::from_gains(parameters.angular_pid),
+            parameters,
         }
     }
 }
@@ -127,7 +140,7 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
     fn drive(&mut self, speeds: ChassisVelocities) {
         let states = self
             .kinematics
-            .to_swerve_module_velocities(speeds, self.rotation_center);
+            .to_swerve_module_velocities(speeds, self.parameters.rotation_center);
 
         let iterator = self
             .driving_motors
@@ -136,7 +149,7 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
             .zip(states.iter());
 
         for ((driving, turning), state) in iterator {
-            driving.set_target(state.speed.to_angular(self.wheel_radius));
+            driving.set_target(state.speed.to_angular(self.parameters.wheel_radius));
             turning.set_target(state.angle);
         }
     }
@@ -145,7 +158,7 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
         std::array::from_fn(|i| SwerveModulePosition {
             distance: self.driving_encoders[i]
                 .get_position()
-                .to_linear(self.wheel_radius),
+                .to_linear(self.parameters.wheel_radius),
             angle: Rotation2D::new(self.turning_encoders[i].get_position()),
         })
     }
@@ -154,7 +167,7 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
         std::array::from_fn(|i| SwerveModuleVelocity {
             speed: self.driving_encoders[i]
                 .get_velocity()
-                .to_linear(self.wheel_radius),
+                .to_linear(self.parameters.wheel_radius),
             angle: Rotation2D::new(self.turning_encoders[i].get_position()),
         })
     }
@@ -166,6 +179,43 @@ impl<const N: usize, C: SwerveControllerConfig> DrivetrainController for SwerveC
     fn add_vision_measurement(&mut self, measurement: PoseEstimate) {
         self.estimator
             .add_vision_measurement(measurement.timestamp, measurement.pose);
+    }
+
+    fn follow(
+        &mut self,
+        pose: Pose2D,
+        velocity: ChassisVelocities,
+        _acceleration: ChassisAccelerations,
+    ) {
+        let current = self.get_pose();
+        let vx = self
+            .x_pid
+            .with_current(current.pos.x.value)
+            .with_setpoint(pose.pos.x.value)
+            .process()
+            .meters_per_second();
+        let vy = self
+            .y_pid
+            .with_current(current.pos.y.value)
+            .with_setpoint(pose.pos.y.value)
+            .process()
+            .meters_per_second();
+        let omega = self
+            .angular_pid
+            .with_current(current.rotation.value.value)
+            .with_setpoint(pose.rotation.value.value)
+            .process()
+            .radians_per_second();
+
+        self.drive(ChassisVelocities::new(
+            velocity.vx + vx,
+            velocity.vy + vy,
+            velocity.omega + omega,
+        ));
+    }
+
+    fn reset_pose(&mut self, pose: Pose2D) {
+        self.estimator.reset_pose(pose);
     }
 }
 
@@ -185,9 +235,12 @@ pub trait DrivetrainConfig {
 /// This is generic over any drivetrain type (swerve, mecanum, and tank), gyro,
 /// and vision. Vision is optional.
 pub struct Drivetrain<C: DrivetrainConfig> {
-    controller: C::Controller,
-    gyro: C::Gyro,
-    vision: C::Vision,
+    /// The controller used for driving and odometry.
+    pub controller: C::Controller,
+    /// The internal gyro object.
+    pub gyro: C::Gyro,
+    /// The internal vision object.
+    pub vision: C::Vision,
 }
 
 impl<C: DrivetrainConfig> Drivetrain<C> {

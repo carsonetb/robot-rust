@@ -50,7 +50,6 @@ serde = ["dep:serde", "dep:serde_arrays"]
 experimental = []
 public_ffi = []
 no_reporting = []
-serde_arrays = ["dep:serde_arrays"]
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "allow"

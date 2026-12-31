@@ -581,37 +581,6 @@ impl PackedStruct for Pose2D {
     }
 }
 
-#[allow(missing_docs)]
-#[derive(Debug, Default, Clone, Copy, PartialEq)]
-pub struct RobotVelocity2D {
-    pub velocity: Velocity2,
-    pub omega: AngularVelocity,
-}
-
-#[allow(missing_docs)]
-impl RobotVelocity2D {
-    pub fn new(velocity: Velocity2, omega: AngularVelocity) -> Self {
-        Self { velocity, omega }
-    }
-}
-
-#[allow(missing_docs)]
-#[derive(Debug, Default, Clone, Copy, PartialEq)]
-pub struct RobotAcceleration2D {
-    pub acceleration: Acceleration2,
-    pub omega: AngularAcceleration,
-}
-
-#[allow(missing_docs)]
-impl RobotAcceleration2D {
-    pub fn new(acceleration: Acceleration2, omega: AngularAcceleration) -> Self {
-        Self {
-            acceleration,
-            omega,
-        }
-    }
-}
-
 /// A change in distance along a 2D arc since the last pose update. We can use
 /// ideas from differential calculus (me copying this documentation down like I
 /// know what that is) to create new [`Pose2D`]s from a [`Twist2D`] and vice

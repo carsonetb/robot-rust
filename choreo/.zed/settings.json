@@ -1,0 +1,24 @@
+{
+  "lsp": {
+    "rust-analyzer": {
+      "initialization_options": {
+        "rustfmt": {
+          "extraArgs": ["+nightly"],
+        },
+        "cargo": {
+          "target": "aarch64-unknown-linux-gnu",
+          "buildScripts": {
+            "enable": true,
+          },
+          "features": ["experimental"],
+        },
+        "procMacro": {
+          "enable": true,
+        },
+        "inlayHints": {
+          "maxLength": 10,
+        },
+      },
+    },
+  },
+}

@@ -4,12 +4,43 @@ use std::{borrow::Borrow, collections::HashMap, marker::PhantomData};
 
 use bevy_ecs::system::IntoSystem;
 use bevy_ecs::system::System;
+#[cfg(feature = "experimental")]
+use robot_rust::drivetrain::{Drivetrain, DrivetrainConfig};
 use robot_rust::{
     fields::{Field, FieldDimensions},
     prelude::*,
 };
 
+#[cfg(feature = "experimental")]
+use crate::trajectory::{Sample, SwerveSample};
 use crate::util::FlipperType;
+
+/// Trait for a drivetrain that can follow a trajectory made up of the sample
+/// `S`. This is either [`DifferentialSample`] or [`SwerveSample`].
+pub trait AutonomousDrivetrain<S> {
+    fn pose(&self) -> Pose2D;
+    fn reset_odometry(&mut self, pose: Pose2D);
+    fn follow_trajectory(&mut self, sample: S);
+}
+
+#[cfg(feature = "experimental")]
+impl<C: DrivetrainConfig> AutonomousDrivetrain<SwerveSample> for Drivetrain<C> {
+    fn pose(&self) -> Pose2D {
+        self.controller.get_pose()
+    }
+
+    fn reset_odometry(&mut self, pose: Pose2D) {
+        self.controller.reset_pose(pose);
+    }
+
+    fn follow_trajectory(&mut self, sample: SwerveSample) {
+        self.controller.follow(
+            sample.pose(),
+            sample.chassis_velocities(),
+            RobotAcceleration2D::new(Acceleration2::new(sample.ax, sample.ay), sample.alpha),
+        );
+    }
+}
 
 /// Trait for trajectories that can be used in an [`AutoFactory`].
 pub trait Trajectory<S>: Clone {
@@ -40,14 +71,6 @@ pub trait Trajectory<S>: Clone {
     fn total_time(&self) -> Time;
 }
 
-/// Trait for a drivetrain that can follow a trajectory made up of the sample
-/// `S`. This is either [`DifferentialSample`] or [`SwerveSample`].
-pub trait AutonomousDrivetrain<S> {
-    fn pose(&self) -> Pose2D;
-    fn reset_odometry(&mut self, pose: Pose2D);
-    fn follow_trajectory(&mut self, sample: S);
-}
-
 /// Resource for following a trajectory. Use the static methods to composte
 /// commands.
 pub struct AutoFactory<S, T: Trajectory<S>, D: AutonomousDrivetrain<S>> {
@@ -59,8 +82,8 @@ pub struct AutoFactory<S, T: Trajectory<S>, D: AutonomousDrivetrain<S>> {
 
 impl<S, T: Trajectory<S>, D: AutonomousDrivetrain<S> + 'static> AutoFactory<S, T, D> {
     /// Create a new trajectory with flipping enabled, specifying which type of
-    /// flipping. Use [`util::get_flipper_for_year`] to get the flipper for whichever
-    /// year of FRC you are on.
+    /// flipping. Use [`util::get_flipper_for_year`] to get the flipper for
+    /// whichever year of FRC you are on.
     pub fn new(flipping: bool, flipper: FlipperType) -> Self {
         Self {
             flipping,
@@ -100,8 +123,8 @@ impl<S, T: Trajectory<S>, D: AutonomousDrivetrain<S> + 'static> AutoFactory<S, T
         )
     }
 
-    /// Generates a command to follow along a trajectory. The trajectory argument
-    /// must have been added using [`Self::with_trajectory`].
+    /// Generates a command to follow along a trajectory. The trajectory
+    /// argument must have been added using [`Self::with_trajectory`].
     pub fn follow_trajectory_command<C: 'static, F: BorrowMut<Self> + 'static>(
         trajectory: String,
     ) -> impl System + Clone {

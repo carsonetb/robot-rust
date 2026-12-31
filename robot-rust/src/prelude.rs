@@ -24,10 +24,7 @@ pub use crate::hid::Gamepad;
 pub use crate::limelight::Limelight;
 pub use crate::logging::{AutoLog, Loggable, Logger};
 pub use crate::math::control::*;
-pub use crate::math::{
-    Acceleration2, Pose2D, RobotAcceleration2D, RobotVelocity2D, Rotation2D, Vec2, Velocity2,
-    timestamp,
-};
+pub use crate::math::{Acceleration2, Pose2D, Rotation2D, Vec2, Velocity2, timestamp};
 pub use crate::pwm::PWMMotorController;
 #[cfg(feature = "rev")]
 pub use crate::rev::SparkMax;
