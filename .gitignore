@@ -1,6 +1,7 @@
 */target
 /wpilib
 /ctre_sim
+/.direnv
 
 *.zip
 *.wpilog

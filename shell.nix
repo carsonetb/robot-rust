@@ -11,10 +11,9 @@ with pkgs; let
     };
     dontBuild = true;
     installPhase = ''
-      mkdir -p $out/bin
+      mkdir -p $out
       tar -xf WPILibInstaller_Linux-2027.1-1.0-beta-artifacts.tar.gz
-      ls
-      mv toolchain/2027-6/systemcore/* $out/bin
+      mv toolchain/2027-6/systemcore/* $out
     '';
   };
 
@@ -41,13 +40,13 @@ pkgs.callPackage (
             llvm
             gcc
             cxx-rs
+            wpilib
         ];
 
         buildInputs = [
             libclang
             libudev-zero
             openssl
-            wpilib
         ];
         LIBCLANG_PATH = "${pkgs.libclang.lib}/lib";
         HOST_CC = "${pkgs.gcc}/bin/gcc";
