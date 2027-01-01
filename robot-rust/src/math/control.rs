@@ -15,7 +15,14 @@ use std::time::Instant;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
-use crate::prelude::*;
+use crate::{
+    math::{
+        angle_modulus, cost_matrix,
+        dare::dare,
+        system::{LinearSystem, discretize_ab},
+    },
+    prelude::*,
+};
 
 #[inline]
 fn signum_zero(val: f64) -> f64 {
@@ -353,5 +360,171 @@ impl ElevatorFeedfoward {
         velocity: Velocity,
     ) -> Acceleration {
         self.max_achievable_acceleration(-max_voltage, velocity)
+    }
+}
+
+/// Motor voltages for a differential drive.
+pub struct DifferentialDriveWheelVoltages {
+    /// Left wheel voltage.
+    pub left: Voltage,
+    /// Right wheel voltage.
+    pub right: Voltage,
+}
+
+/// A feedback controller for differential drives.
+///
+/// The linear time-varying differential drive controller has a similar form to
+/// the LQR, but the model used to compute the controller gain is the nonlinear
+/// differential drive model linearized around the drivetrain's current state.
+/// We precompute gains for important places in our state-space, then
+/// interpolate between them with a lookup table to save computational
+/// resources.
+///
+/// This controller has  flat hierarchy with pose and wheel velocity references
+/// and voltage outputs. This is different from a unicycle controller's nested
+/// hierarchy where the top-level controller has a pose reference and chassis
+/// velocity command outputs, and the low-level controller has wheel velocity
+/// references and voltage outputs. Flat hierarchies are easier to tune in one
+/// shot.
+#[derive(Debug, Clone)]
+pub struct LTVDifferentialDriveController {
+    track_width: Length,
+    // Continuous velocity dynamics
+    a: nalgebra::SMatrix<f64, 2, 2>,
+    b: nalgebra::SMatrix<f64, 2, 2>,
+
+    // LQR const matrices
+    q: nalgebra::SMatrix<f64, 5, 5>,
+    r: nalgebra::SMatrix<f64, 2, 2>,
+
+    dt: Time,
+
+    error: nalgebra::SVector<f64, 5>,
+    tolerance: nalgebra::SVector<f64, 5>,
+}
+
+impl LTVDifferentialDriveController {
+    /// Constructs a linear time-varying differential drive controller.
+    ///
+    /// See
+    /// https://docs.wpilib.org/en/stable/docs/software/advanced-controls/state-space/state-space-intro.html#lqr-tuning
+    /// for how to select the tolerances.
+    pub fn new(
+        plant: &LinearSystem<2, 2, 2>,
+        track_width: Length,
+        q_elems: [f64; 5],
+        r_elems: [f64; 2],
+        dt: Time,
+    ) -> Self {
+        Self {
+            track_width,
+            a: plant.a,
+            b: plant.b,
+            q: cost_matrix(q_elems),
+            r: cost_matrix(r_elems),
+            dt,
+            error: nalgebra::SVector::default(),
+            tolerance: nalgebra::vector![0.05, 0.05, 0.05, f64::INFINITY, f64::INFINITY],
+        }
+    }
+
+    /// Returns true if the pose error is within tolerance of the reference.
+    pub fn at_reference(&self) -> bool {
+        self.error[0].abs() < self.tolerance[0]
+            && self.error[1].abs() < self.tolerance[1]
+            && self.error[2].abs() < self.tolerance[2]
+            && self.error[3].abs() < self.tolerance[3]
+            && self.error[4].abs() < self.tolerance[4]
+    }
+
+    /// Sets the pose error which is considered tolerable for use with
+    /// [`Self::at_reference`].
+    pub fn set_tolerance(
+        &mut self,
+        pose_tolerance: Pose2D,
+        left_velocity_tolerance: Velocity,
+        right_velocity_tolerance: Velocity,
+    ) {
+        self.tolerance = nalgebra::vector![
+            pose_tolerance.pos.x.value,
+            pose_tolerance.pos.y.value,
+            pose_tolerance.rotation.value.value,
+            left_velocity_tolerance.value,
+            right_velocity_tolerance.value
+        ];
+    }
+
+    /// Returns the left and right output voltages of the LTV controller.
+    ///
+    /// The reference pose, linear velocity, and angular velocity should come
+    /// from a drivetrain trajectory.
+    pub fn calculate(
+        &self,
+        current_pose: Pose2D,
+        left_velocity: Velocity,
+        right_velocity: Velocity,
+        pose_ref: Pose2D,
+        left_velocity_ref: Velocity,
+        right_velocity_ref: Velocity,
+    ) -> DifferentialDriveWheelVoltages {
+        let velocity = (left_velocity + right_velocity) / 2.0;
+
+        let r = nalgebra::vector![
+            pose_ref.pos.x.value,
+            pose_ref.pos.y.value,
+            pose_ref.rotation.value.value,
+            left_velocity_ref.value,
+            right_velocity_ref.value
+        ];
+        let x = nalgebra::vector![
+            current_pose.pos.x.value,
+            current_pose.pos.y.value,
+            current_pose.rotation.value.value,
+            left_velocity.value,
+            right_velocity.value
+        ];
+
+        let mut error = r - x;
+        error[2] = angle_modulus(error[2].radians()).value;
+
+        const TAU: f64 = 20.0;
+        let a = nalgebra::matrix![
+            0.0, 0.0, 0.0, 0.5, 0.5;
+            0.0, -1.0 / TAU, velocity.value, 0.0, 0.0;
+            0.0, 0.0, 0.0, -1.0 / self.track_width.value, 1.0 / self.track_width.value;
+            0.0, 0.0, 0.0, self.a[(0, 0)], self.a[(0, 1)];
+            0.0, 0.0, 0.0, self.a[(1, 0)], self.a[(1, 1)];
+        ];
+        let b = nalgebra::matrix![
+            0.0, 0.0;
+            0.0, 0.0;
+            0.0, 0.0;
+            self.b[(0, 0)], self.b[(0, 1)];
+            self.b[(1, 0)], self.b[(1, 1)];
+        ];
+
+        let (disc_a, disc_b) = discretize_ab(a, b, self.dt);
+
+        let s = dare(&disc_a, &disc_b, &self.q, &self.r, false).unwrap();
+
+        let k = (disc_b.transpose() * s * disc_b + self.r)
+            .cholesky()
+            .unwrap()
+            .solve(&(disc_b.transpose() * s * disc_a));
+
+        let in_robot_frame = nalgebra::matrix![
+            x[2].cos(), x[2].sin(), 0.0, 0.0, 0.0;
+            -x[2].sin(), x[2].cos(), 0.0, 0.0, 0.0;
+            0.0, 0.0, 1.0, 0.0, 0.0;
+            0.0, 0.0, 0.0, 1.0, 0.0;
+            0.0, 0.0, 0.0, 0.0, 1.0;
+        ];
+
+        let u = k * in_robot_frame * self.error;
+
+        DifferentialDriveWheelVoltages {
+            left: u[0].volts(),
+            right: u[1].volts(),
+        }
     }
 }

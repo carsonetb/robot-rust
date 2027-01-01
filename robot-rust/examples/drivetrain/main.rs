@@ -3,7 +3,7 @@ use std::{cell::RefCell, rc::Rc};
 use robot_rust::{
     ctre::CANBus,
     drivetrain::{
-        Drivetrain, DrivetrainConfig, SwerveController, SwerveControllerConfig, SwerveDriveState,
+        Drivetrain, DrivetrainConfig, DrivetrainState, SwerveController, SwerveControllerConfig,
     },
     prelude::*,
 };
@@ -32,7 +32,7 @@ fn main() {
     let driving_motors =
         [4, 5, 6, 7].map(|id| Rc::new(RefCell::new(KrakenX44::new(id, CANBus::new("*")))));
 
-    let initial_state = SwerveDriveState {
+    let initial_state = DrivetrainState {
         gyro_angle: Rotation2D::new(gyro.get_yaw()),
         pose: Pose2D::default(),
     };

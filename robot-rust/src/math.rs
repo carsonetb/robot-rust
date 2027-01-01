@@ -1,6 +1,7 @@
 //! Pure-rust math ports from WPILib, containing basic math types, controllers,
 //! kinematics, odometry, pose estimation, and more.
 
+use std::f64::consts::PI;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 
 use std::sync::LazyLock;
@@ -15,9 +16,11 @@ use crate::logging::packed::PackedStruct;
 use crate::prelude::*;
 
 pub mod control;
+pub mod dare;
 pub mod estimator;
 pub mod interpolation;
 pub mod kinematics;
+pub mod models;
 pub mod odometry;
 pub mod prelude;
 pub mod system;
@@ -1442,4 +1445,50 @@ where
     }
 
     x
+}
+
+/// Creates a cost matrix from the given vector for use with LQR.
+///
+/// The cost matrix is constructed using Bryson's rule. The inverse square of
+/// each element in the input is placed on the cost matrix diagonal. If a
+/// tolerance is infinity, its cost matrix entry is set to zero.
+pub fn cost_matrix<const N: usize>(costs: [f64; N]) -> nalgebra::SMatrix<f64, N, N> {
+    let mut result: nalgebra::SMatrix<f64, N, N> = nalgebra::SMatrix::zeros();
+
+    for row in 0..N {
+        for col in 0..N {
+            if row == col {
+                if costs[row] == f64::INFINITY {
+                    result[(row, col)] = 0.0;
+                } else {
+                    result[(row, col)] = 1.0 / (costs[row] * costs[row]);
+                }
+            } else {
+                result[(row, col)] = 0.0;
+            }
+        }
+    }
+
+    result
+}
+
+/// Returns modulus of input.
+pub fn input_modulus<T>(mut input: T, minimum_input: T, maximum_input: T) -> T
+where
+    T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Div<Output = T> + Copy,
+{
+    let modulus = maximum_input - minimum_input;
+
+    let num_max = (input - minimum_input) / modulus;
+    input = input - num_max * modulus;
+
+    let num_min = (input - maximum_input) / modulus;
+    input = input - num_min * modulus;
+
+    input
+}
+
+/// Wraps an angle to the range of -pi to pi radians (-180 to 180 degrees).
+pub fn angle_modulus(angle: Angle) -> Angle {
+    input_modulus(angle.value, -PI, PI).radians()
 }

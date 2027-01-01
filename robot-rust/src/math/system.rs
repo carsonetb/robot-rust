@@ -2,8 +2,11 @@
 
 use crate::{prelude::*, sim::io::MotorType};
 use nalgebra::{DMatrix, SMatrix, SVector};
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 
-fn discretize_ab<const STATES: usize, const INPUTS: usize>(
+/// Discretizes the given continuous A and B matrices.
+pub fn discretize_ab<const STATES: usize, const INPUTS: usize>(
     cont_a: SMatrix<f64, STATES, STATES>,
     cont_b: SMatrix<f64, STATES, INPUTS>,
     dt: Time,
@@ -33,6 +36,7 @@ fn discretize_ab<const STATES: usize, const INPUTS: usize>(
 /// Using this type requires you to add the
 /// [nalgebra](https://crates.io/crates/nalgebra) crate.
 #[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct LinearSystem<const STATES: usize, const INPUTS: usize, const OUTPUTS: usize> {
     /// System matrix A.
     pub a: SMatrix<f64, STATES, STATES>,

@@ -1,7 +1,7 @@
 //! Experimental generic interface for devices.
 
 use crate::math::estimator::PoseEstimate;
-use crate::math::kinematics::{ChassisAccelerations, ChassisVelocities};
+use crate::math::kinematics::ChassisVelocities;
 use crate::math::{Pose2D, Rotation2D};
 use crate::units::*;
 
@@ -62,12 +62,7 @@ pub trait DrivetrainController {
     /// Drive the chassis at the speeds.
     fn drive(&mut self, speeds: ChassisVelocities);
     /// Follow a pose, velocity, and acceleration.
-    fn follow(
-        &mut self,
-        pose: Pose2D,
-        velocity: ChassisVelocities,
-        acceleration: ChassisAccelerations,
-    );
+    fn follow(&mut self, pose: Pose2D, speeds: Self::Speeds);
     /// Reset the odometry to this pose.
     fn reset_pose(&mut self, pose: Pose2D);
     /// Get the current positions of the drivetrain.
