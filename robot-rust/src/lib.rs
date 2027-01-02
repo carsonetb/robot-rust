@@ -50,6 +50,7 @@ pub mod ffi;
 pub(crate) mod ffi;
 pub mod fields;
 pub mod hal;
+pub mod hardware;
 pub mod hid;
 #[cfg(feature = "experimental")]
 pub mod interface;

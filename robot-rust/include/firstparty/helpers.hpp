@@ -6,7 +6,10 @@
 #include "wpi/fields/Field.hpp"
 #include "wpi/fields/FieldImage.hpp"
 #include "wpi/fields/FieldTag.hpp"
+#include "wpi/hardware/discrete/DutyCycle.hpp"
+#include "wpi/hardware/discrete/PWM.hpp"
 #include "wpi/sysid/SysIdRoutineLog.hpp"
+#include "wpi/units/time.hpp"
 #include <memory>
 #include <string>
 #include <string_view>
@@ -147,4 +150,23 @@ namespace helpers {
         return field.pose.Rotation().Z().value();
     }
 
+    inline double duty_cycle_get_frequency(const wpi::DutyCycle& duty) {
+        return duty.GetFrequency().value();
+    }
+
+    inline double duty_cycle_get_high_time(const wpi::DutyCycle& duty) {
+        return duty.GetHighTime().value();
+    }
+
+    inline void pwm_set_pulse_time(wpi::PWM& pwm, double time) {
+        pwm.SetPulseTime(wpi::units::time::microsecond_t{time});
+    }
+
+    inline double pwm_get_pulse_time(const wpi::PWM& pwm) {
+        return pwm.GetPulseTime().value();
+    }
+
+    inline void pwm_set_output_period(wpi::PWM& pwm, double period) {
+        pwm.SetOutputPeriod(wpi::units::time::microsecond_t{period});
+    }
 }

@@ -44,9 +44,13 @@ autocxx::include_cpp! {
     #include "wpi/driverstation/DriverStationDisplay.hpp"
     #include "wpi/driverstation/DSGamepadChooser.hpp"
 
+    #include "wpi/hardware/discrete/AnalogInput.hpp"
+    #include "wpi/hardware/discrete/DigitalInput.hpp"
+    #include "wpi/hardware/discrete/DigitalOutput.hpp"
+    #include "wpi/hardware/discrete/DutyCycle.hpp"
+    #include "wpi/hardware/discrete/PWM.hpp"
     #include "pwm_helpers.hpp"
     #include "wpi/hardware/motor/PWMMotorController.hpp"
-
     #include "wpi/hardware/bus/CANPort.hpp"
     #include "wpi/hardware/bus/CAN.hpp"
     #include "wpi/hal/CANAPITypes.h"
@@ -102,6 +106,13 @@ autocxx::include_cpp! {
     // generate!("helpers::gamepad_selectable_get_name")
     // generate!("helpers::gamepad_selectable_get_selected")
 
+    generate!("wpi::AnalogInput")
+    generate!("wpi::DigitalInput")
+    generate!("wpi::DigitalOutput")
+    generate!("wpi::DutyCycle")
+    generate!("helpers::duty_cycle_get_frequency")
+    generate!("helpers::duty_cycle_get_high_time")
+    generate!("wpi::PWM")
     generate!("pwm::set_voltage")
     generate!("pwm::get_voltage")
     generate!("pwm::create_spark")
@@ -170,14 +181,7 @@ pub use ffi::{
     HAL_PublishWpilibVersion1, HAL_RefreshDSData, HAL_ReportUsage1,
 };
 
-pub use ffi::wpi::{
-    CAN, CANPort, DriverStationDisplay, DriverStationDisplay_Mode, DualSenseController,
-    DualSenseController_Axis, DualSenseController_Button, Gamepad, Gamepad_Axis, Gamepad_Button,
-    GenericHID, GenericHID_HIDType, GenericHID_RumbleType, GenericHID_SupportedOutputs, Joystick,
-    Joystick_AxisType, Joystick_ButtonType, MatchState, MatchType, POVDirection,
-    PWMMotorController, Preferences, TouchpadFinger, XboxController, XboxController_Axis,
-    XboxController_Button,
-};
+pub use ffi::wpi::*;
 
 pub use ffi::wpi::fields::*;
 
