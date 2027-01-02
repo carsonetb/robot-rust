@@ -17,8 +17,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     math::{
-        angle_modulus, cost_matrix,
+        Rotation3D, Vec3, angle_modulus, cost_matrix,
         dare::dare,
+        kinematics::ChassisVelocities,
         rk4_with_constant, sgn,
         system::{LinearSystem, discretize_ab},
     },
@@ -695,5 +696,63 @@ impl LTVDifferentialDriveController {
             left: u[0].volts(),
             right: u[1].volts(),
         }
+    }
+}
+
+/// Provides a proportional correction system to prevent the robot from tipping
+/// over during operation.
+///
+/// It uses pitch and roll measurements to detect excessive inclination and
+/// computes a correlation velocity in the opposite direction of the tilt. The
+/// resulting correction can be added to the robot's translational velocity to
+/// help stabilize it.
+///
+/// ## Usage
+///
+/// - Instantiate with initial configuration parameters.
+/// - Call [`Self::calculate`] periodically.
+/// - Add the resulting correction to your drive command.
+pub struct AntiTipping {
+    /// The correction speed is kp * sin(angle), so kp controls how aggressively
+    /// the robot drives out from under a tilt. Start small and increase
+    /// until recovery is brisk without overshooting or oscillating.
+    pub kp: f64,
+    /// The threshold at which the robot is considered tipping.
+    pub threshold: Angle,
+    /// Maximum velocity to use to correct the tipping.
+    pub max_correction_speed: Velocity,
+}
+
+impl AntiTipping {
+    /// Creates a new [`AntiTipping`] instance.
+    pub fn new(kp: f64, tipping_threshold: Angle, max_correction_speed: Velocity) -> Self {
+        Self {
+            kp,
+            threshold: tipping_threshold,
+            max_correction_speed,
+        }
+    }
+
+    /// Updates tipping detection and computes the proportional correction.
+    pub fn calculate(&self, attitude: Rotation3D) -> ChassisVelocities {
+        let mut correction = Vec3::new(0.0.meters(), 0.0.meters(), self.kp.meters())
+            .rotate_by(attitude)
+            .to_vec2();
+
+        let speed = correction.length().value.meters_per_second();
+
+        let inclination_angle = (speed.value / self.kp).asin().radians();
+
+        if inclination_angle < self.threshold {
+            return ChassisVelocities::default();
+        } else if speed > self.max_correction_speed {
+            correction = correction * (self.max_correction_speed.value / speed.value);
+        }
+
+        ChassisVelocities::new(
+            correction.x.value.meters_per_second(),
+            correction.y.value.meters_per_second(),
+            0.0.radians_per_second(),
+        )
     }
 }
