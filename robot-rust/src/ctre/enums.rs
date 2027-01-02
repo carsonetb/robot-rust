@@ -26,10 +26,3 @@ pub enum Direction {
     CounterClockwise = 0,
     Clockwise = 1,
 }
-
-/// What to do when zero voltage is applied to a motor.
-#[allow(missing_docs)]
-pub enum NeutralMode {
-    Coast = 0,
-    Brake = 1,
-}

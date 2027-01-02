@@ -18,6 +18,7 @@ use uom::si::{
 use super::prelude::*;
 #[cfg(not(docsrs))]
 use crate::ffi::ctre as ffi;
+use crate::hardware::NeutralMode;
 
 /// Handles applying and refreshing configurations for the hardware.
 pub struct TalonFXConfigurator<'a> {
@@ -297,9 +298,7 @@ impl MotorOutputConfigs {
     }
 
     pub fn with_neutral_mode(mut self, mode: NeutralMode) -> Self {
-        self.conf
-            .pin_mut()
-            .WithNeutralMode(ffi::NeutralModeValue::new(c_int(mode as i32)).within_unique_ptr());
+        self.conf.pin_mut().WithNeutralMode(mode.to_ctre_ffi());
         self
     }
 }

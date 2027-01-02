@@ -49,6 +49,12 @@ autocxx::include_cpp! {
     #include "wpi/hardware/discrete/DigitalOutput.hpp"
     #include "wpi/hardware/discrete/DutyCycle.hpp"
     #include "wpi/hardware/discrete/PWM.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHub.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHubCRServo.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHubMotor.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHubPositionConstants.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHubServo.hpp"
+    #include "wpi/hardware/expansionhub/ExpansionHubVelocityConstants.hpp"
     #include "pwm_helpers.hpp"
     #include "wpi/hardware/motor/PWMMotorController.hpp"
     #include "wpi/hardware/bus/CANPort.hpp"
@@ -110,9 +116,15 @@ autocxx::include_cpp! {
     generate!("wpi::DigitalInput")
     generate!("wpi::DigitalOutput")
     generate!("wpi::DutyCycle")
-    generate!("helpers::duty_cycle_get_frequency")
-    generate!("helpers::duty_cycle_get_high_time")
     generate!("wpi::PWM")
+    generate!("wpi::ExpansionHub")
+    generate!("wpi::ExpansionHubServo")
+    generate!("wpi::ExpansionHubCRServo")
+    generate!("wpi::ExpansionHubMotor")
+    generate!("wpi::ExpansionHubVelocityConstants")
+    generate!("wpi::ExpansionHubPositionConstants")
+    generate!("wpi::ExpansionHubMotor_FollowDirection")
+    generate!("wpi::ExpansionHubMotor_NeutralMode")
     generate!("pwm::set_voltage")
     generate!("pwm::get_voltage")
     generate!("pwm::create_spark")
@@ -153,17 +165,14 @@ autocxx::include_cpp! {
     generate!("wpi::sysid::SysIdRoutineLog")
     generate!("wpi::sysid::SysIdRoutineLog_MotorLog")
     block_functions!("wpi::sysid::SysIdRoutineLog_MotorLog::value")
-    generate!("helpers::motorlog_value")
 
     generate!("wpi::fields::Field")
     generate!("wpi::fields::FieldImage")
     generate!("wpi::fields::FieldTag")
     generate!("wpi::fields::FieldId")
     generate!("wpi::fields::GetField")
-    generate!("helpers::field_get_name")
-    generate_ns!("helpers")
 
-    generate!("helpers::push_string")
+    generate_ns!("helpers")
 }
 
 pub mod sim {

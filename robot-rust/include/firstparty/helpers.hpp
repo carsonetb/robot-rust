@@ -8,8 +8,14 @@
 #include "wpi/fields/FieldTag.hpp"
 #include "wpi/hardware/discrete/DutyCycle.hpp"
 #include "wpi/hardware/discrete/PWM.hpp"
+#include "wpi/hardware/expansionhub/ExpansionHubCRServo.hpp"
+#include "wpi/hardware/expansionhub/ExpansionHubMotor.hpp"
+#include "wpi/hardware/expansionhub/ExpansionHubServo.hpp"
 #include "wpi/sysid/SysIdRoutineLog.hpp"
+#include "wpi/units/angle.hpp"
 #include "wpi/units/time.hpp"
+#include "wpi/units/voltage.hpp"
+#include <ctime>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -168,5 +174,46 @@ namespace helpers {
 
     inline void pwm_set_output_period(wpi::PWM& pwm, double period) {
         pwm.SetOutputPeriod(wpi::units::time::microsecond_t{period});
+    }
+
+    inline void expansionhub_servo_set_angle(wpi::ExpansionHubServo& servo, double angle) {
+        servo.SetAngle(wpi::units::angle::degree_t{angle});
+    }
+
+    inline void expansionhub_servo_set_pulse_width(wpi::ExpansionHubServo& servo, double value) {
+        servo.SetPulseWidth(wpi::units::time::second_t{value});
+    }
+
+    inline void expansionhub_servo_set_frame_period(wpi::ExpansionHubServo& servo, double angle) {
+        servo.SetFramePeriod(wpi::units::time::second_t{angle});
+    }
+
+    inline void expansionhub_servo_set_angle_range(wpi::ExpansionHubServo& servo, double a, double b) {
+        servo.SetAngleRange(wpi::units::angle::degree_t{a}, wpi::units::angle::degree_t{b});
+    }
+
+    inline void expansionhub_servo_set_pwm_range(wpi::ExpansionHubServo& servo, double a, double b) {
+        servo.SetPWMRange(wpi::units::time::second_t{a}, wpi::units::time::second_t{b});
+    }
+
+    inline void expansionhub_cr_servo_set_pulse_width(wpi::ExpansionHubCRServo& servo, double value) {
+        servo.SetPulseWidth(wpi::units::time::second_t{value});
+    }
+
+    inline void expansionhub_cr_servo_set_frame_period(wpi::ExpansionHubCRServo& servo, double angle) {
+        servo.SetFramePeriod(wpi::units::time::second_t{angle});
+    }
+
+
+    inline void expansionhub_cr_servo_set_pwm_range(wpi::ExpansionHubCRServo& servo, double a, double b) {
+        servo.SetPWMRange(wpi::units::time::second_t{a}, wpi::units::time::second_t{b});
+    }
+
+    inline void expansionhub_motor_set_voltage(wpi::ExpansionHubMotor& motor, double voltage) {
+        motor.SetVoltage(wpi::units::voltage::volt_t{voltage});
+    }
+
+    inline double expansionhub_motor_get_current(const wpi::ExpansionHubMotor& motor) {
+        return motor.GetCurrent().value();
     }
 }
