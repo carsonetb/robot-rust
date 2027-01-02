@@ -19,6 +19,7 @@ use crate::{
     math::{
         angle_modulus, cost_matrix,
         dare::dare,
+        rk4_with_constant, sgn,
         system::{LinearSystem, discretize_ab},
     },
     prelude::*,
@@ -363,7 +364,175 @@ impl ElevatorFeedfoward {
     }
 }
 
+/// A helper class that computes feedforward outputs for a simple arm (modeled
+/// as a motor acting against the force of gravity on a beam suspended at an
+/// angle).
+#[derive(Debug, Clone)]
+pub struct ArmFeedforward {
+    /// The Feedforward gains used.
+    pub gains: FFGains,
+    /// The gravity gain.
+    pub kg: f64,
+    /// The period.
+    pub dt: Time,
+}
+
+impl ArmFeedforward {
+    /// Create a new [`ArmFeedforward`] with the specified gains.
+    pub fn new(gains: FFGains, kg: f64) -> Self {
+        Self {
+            gains,
+            kg,
+            dt: 20.0.milliseconds(),
+        }
+    }
+
+    /// Calculates the feedforward from the gains and references assuming
+    /// discrete control.
+    pub fn calculate(
+        &self,
+        current_angle: Angle,
+        current_velocity: AngularVelocity,
+        next_velocity: AngularVelocity,
+    ) -> Voltage {
+        let accel = (next_velocity - current_velocity) / self.dt;
+        let mut u = self.gains.s * sgn(current_velocity.value)
+            + self.gains.v * current_velocity.value
+            + self.gains.a * accel.value
+            + self.kg * current_angle.value.cos();
+
+        if self.gains.a < 1e-1 {
+            return u.volts();
+        }
+
+        let inv_ka = 1.0 / self.gains.a;
+        let simulate_next_v = |u_val: f64| -> f64 {
+            let x0 = nalgebra::vector![current_angle.value, current_velocity.value];
+            let next_x = rk4_with_constant(
+                |x, u| {
+                    nalgebra::vector![
+                        x[1],
+                        (-self.gains.v * x[1] + u
+                            - self.gains.s * sgn(x[1])
+                            - self.kg * x[0].cos())
+                            * inv_ka,
+                    ]
+                },
+                x0,
+                &u_val,
+                self.dt,
+            );
+            next_x[1]
+        };
+
+        let mut err = next_velocity.value - simulate_next_v(u);
+        let eps = 1e-6;
+
+        for _ in 0..50 {
+            if err.abs() < 1e-9 {
+                break;
+            }
+
+            let dv_du = (simulate_next_v(u + eps) - simulate_next_v(u - eps)) / (2.0 * eps);
+            if dv_du.abs() < 1e-6 {
+                break;
+            }
+
+            let p_u = err / dv_du;
+
+            let mut alpha = 1.0;
+            let mut trial_u = u + alpha * p_u;
+            let mut trial_err = next_velocity.value - simulate_next_v(trial_u);
+            while trial_err.abs() > err.abs() && alpha > 1e-12 {
+                alpha *= 0.5;
+                trial_u = u + alpha * p_u;
+                trial_err = next_velocity.value - simulate_next_v(trial_u);
+            }
+
+            if trial_err.abs() >= (1.0 - 1e-10) * err.abs() {
+                break;
+            }
+
+            u = trial_u;
+            err = trial_err;
+        }
+
+        u.volts()
+    }
+
+    /// Calculates the maximum achievable velocity given a maximum voltage
+    /// supply, a position and an acceleration. Useful for ensuring that
+    /// velocity and acceleration constraints for a trapezoidal profile are
+    /// simultaneously achievable. Enter the acceleration constraint, and this
+    /// will give you a simultaneously-achievable velocity constraint.
+    pub fn max_achievable_velocity(
+        &self,
+        max_voltage: Voltage,
+        angle: Angle,
+        acceleration: AngularAcceleration,
+    ) -> AngularVelocity {
+        ((max_voltage.value
+            - self.gains.s
+            - self.kg * angle.value.cos()
+            - self.gains.a * acceleration.value)
+            / self.gains.v)
+            .radians_per_second()
+    }
+
+    /// Calculates the minimum achievable velocity given a maximum voltage
+    /// supply, a position and an acceleration. Useful for ensuring that
+    /// velocity and acceleration constraints for a trapezoidal profile are
+    /// simultaneously achievable. Enter the acceleration constraint, and this
+    /// will give you a simultaneously-achievable velocity constraint.
+    pub fn minimum_achievable_velocity(
+        &self,
+        max_voltage: Voltage,
+        angle: Angle,
+        acceleration: AngularAcceleration,
+    ) -> AngularVelocity {
+        ((-max_voltage.value + self.gains.s
+            - self.kg * angle.value.cos()
+            - self.gains.a * acceleration.value)
+            / self.gains.v)
+            .radians_per_second()
+    }
+
+    /// Calculates the maximum achievable acceleration given a maximum voltage
+    /// supply, a position and an velocity. Useful for ensuring that
+    /// acceleration and acceleration constraints for a trapezoidal profile are
+    /// simultaneously achievable. Enter the velocity constraint, and this
+    /// will give you a simultaneously-achievable acceleration constraint.
+    pub fn max_achievable_acceleration(
+        &self,
+        max_voltage: Voltage,
+        angle: Angle,
+        velocity: AngularVelocity,
+    ) -> AngularAcceleration {
+        ((max_voltage.value
+            - self.gains.s * sgn(velocity.value)
+            - self.kg * angle.value.cos()
+            - self.gains.v * velocity.value)
+            / self.gains.a)
+            .radians_per_second_squared()
+    }
+
+    /// Calculates the minimum achievable acceleration given a maximum voltage
+    /// supply, a position and an velocity. Useful for ensuring that
+    /// acceleration and acceleration constraints for a trapezoidal profile are
+    /// simultaneously achievable. Enter the velocity constraint, and this
+    /// will give you a simultaneously-achievable acceleration constraint.
+    pub fn min_achievable_acceleration(
+        &self,
+        max_voltage: Voltage,
+        angle: Angle,
+        velocity: AngularVelocity,
+    ) -> AngularAcceleration {
+        self.max_achievable_acceleration(-max_voltage, angle, velocity)
+    }
+}
+
 /// Motor voltages for a differential drive.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DifferentialDriveWheelVoltages {
     /// Left wheel voltage.
     pub left: Voltage,

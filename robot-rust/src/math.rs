@@ -1293,6 +1293,63 @@ impl PackedStruct for Twist3D {
     }
 }
 
+/// Gets the sign of a number. This is different than the standard
+/// implementation, and instead returns 0.0 if the number is 0.0.
+pub fn sgn(x: f64) -> f64 {
+    if x > 0.0 {
+        1.0
+    } else if x < 0.0 {
+        -1.0
+    } else {
+        0.0
+    }
+}
+
+/// Performs 4th order Runge-Kutta integration of dx/dt = f(x) for dt.
+pub fn rk4<T, F: Fn(T) -> T>(f: F, x: T, dt: Time) -> T
+where
+    T: Copy + Add<Output = T> + Mul<f64, Output = T> + Div<f64, Output = T>,
+{
+    let h = dt.value;
+
+    let k1 = f(x);
+    let k2 = f(x + k1 * h * 0.5);
+    let k3 = f(x + k2 * h * 0.5);
+    let k4 = f(x + k3 * h);
+
+    x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * h / 6.0
+}
+
+/// Performs 4th order Runge-Kutta integration of dx/dt = f(x, u) for dt.
+pub fn rk4_with_constant<T, U, F: Fn(T, &U) -> T>(f: F, x: T, u: &U, dt: Time) -> T
+where
+    T: Copy + Add<Output = T> + Mul<f64, Output = T> + Div<f64, Output = T>,
+{
+    let h = dt.value;
+
+    let k1 = f(x, &u);
+    let k2 = f(x + k1 * h * 0.5, &u);
+    let k3 = f(x + k2 * h * 0.5, &u);
+    let k4 = f(x + k3 * h, &u);
+
+    x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * h / 6.0
+}
+
+/// Performs 4th order Runge-Kutta integration of dx/dt = f(t, y) for dt.
+pub fn rk4_with_time<T, F: Fn(Time, T) -> T>(f: F, t: Time, y: T, dt: Time) -> T
+where
+    T: Copy + Add<Output = T> + Mul<f64, Output = T> + Div<f64, Output = T>,
+{
+    let h = dt.value;
+
+    let k1 = f(t, y);
+    let k2 = f(t + dt * 0.5, y + k1 * h * 0.5);
+    let k3 = f(t + dt * 0.5, y + k2 * h * 0.5);
+    let k4 = f(t + dt, y + k3 * h);
+
+    y + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * h / 6.0
+}
+
 /// Used for [`rkdp`], a type that can compute its magnitude, or length. This is
 /// implemented already for [`nalgebra::SVector`], so you should use that.
 pub trait Norm {
